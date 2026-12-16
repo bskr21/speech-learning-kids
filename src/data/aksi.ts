@@ -2,15 +2,15 @@ import { normalisasi } from '../lib/match'
 
 export const tingkat = ['Mudah', 'Sedang', 'Menantang']
 export const aksi = [
+  { kata: 'dorong', level: 2, misi: 'Ketik PUSH 3 kali untuk mendorong!', hasil: 'Hore! Batunya menggelinding!' },
+  { kata: 'lompat', level: 2, misi: 'Ketik agar kita melompat!', hasil: 'Hup! Kita melompati balok kayu.' },
+  { kata: 'menyeberang', level: 3, misi: 'Ketik untuk memasang papan!', hasil: 'Jembatan jadi! Ayo menyeberang!' },
   { kata: 'lari', level: 1, misi: 'Ayo ke bendera merah!', hasil: 'Kiko dan Bubu berlari ke garis akhir.' },
   { kata: 'tiup', level: 1, misi: 'Buat kincir berputar!', hasil: 'Tiupanmu memutar kincir!' },
   { kata: 'naik', level: 1, misi: 'Ayo naik ke atas pohon!', hasil: 'Kiko dan Bubu naik bersama.' },
-  { kata: 'lompat', level: 2, misi: 'Ada balok kayu di jalan!', hasil: 'Hup! Kita melompati balok kayu.' },
-  { kata: 'dorong', level: 2, misi: 'Geser peti ke kanan!', hasil: 'Kiko dan Bubu mendorong peti.' },
   { kata: 'putar', level: 2, misi: 'Putar roda warna!', hasil: 'Roda berputar sampai berhenti.' },
   { kata: 'menari', level: 3, misi: 'Ayo ikuti irama musik!', hasil: 'Asyik! Kiko dan Bubu menari.' },
   { kata: 'berjinjit', level: 3, misi: 'Ssst, ada kucing tidur!', hasil: 'Kita berjinjit. Kucing tetap tidur.' },
-  { kata: 'menyeberang', level: 3, misi: 'Lewati sungai lewat jembatan!', hasil: 'Kita berhasil menyeberang!' },
 ] as const
 export type Aksi = typeof aksi[number]
 

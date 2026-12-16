@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
-import { aksi, tingkat, type Aksi } from '../data/aksi'
+import { aksi, type Aksi } from '../data/aksi'
 import { useLanskap } from '../lib/layar'
 import { Lentera, Panggung } from '../components/Panggung'
 import { Ronde, type Mode } from '../components/Ronde'
@@ -9,7 +9,7 @@ import { berikutnya, raihBintang, sisa, tahap, wilayah, type Tahap } from '../da
 import { Nada } from '../lib/nada'
 import { bacaProgres, simpanProgres, type Progres } from '../lib/progres'
 import { usePengaturan } from '../lib/settings'
-import { dukungMikrofon, dukungSuara, ucapkan } from '../lib/speech'
+import { dukungSuara, ucapkan } from '../lib/speech'
 import './main.css'
 import '../components/jalur.css'
 
@@ -25,14 +25,16 @@ const akhir = 'Enam lentera menyala! Kiko menari, Bubu bernyanyi, dan seluruh bu
 export default function Main() {
   const { p, set, tampil } = usePengaturan()
   const [progres, setProgres] = useState(bacaProgres)
-  const [layar, setLayar] = useState<Layar>({ jenis: 'peta' })
-  const [mode, setMode] = useState<Mode>(() => dukungMikrofon() ? 'mic' : 'tombol')
+  const [layar, setLayar] = useState<Layar>(() => window.location.hash === '#ketik'
+    ? { jenis: 'aksi', gerak: aksi[0] } : { jenis: 'peta' })
+  const [mode, setMode] = useState<Mode>('eja')
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
   const awal = useRef(layar)
   const tujuan = berikutnya(progres)
   const bab = 'bab' in layar ? layar.bab : null
   const mendatar = useLanskap()
+  const nomor = layar.jenis === 'aksi' ? aksi.indexOf(layar.gerak) + 1 : 0
   const hasil = layar.jenis === 'hasil'
   const tertunda = hasil && layar.lewati.length > 0
   const pesta = hasil && !tertunda && !tujuan
@@ -65,6 +67,7 @@ export default function Main() {
     window.speechSynthesis?.cancel()
     setLayar(baru)
     if (p.suara) {
+      if (baru.jenis === 'aksi' && layar.jenis === 'peta') nada.mainkan(1, 4)
       if (baru.jenis === 'cerita') nada.mainkan(0, 2, 4)
       if (baru.jenis === 'hasil' && !baru.lewati.length) nada.mainkan(2, 4, 5, 6, 5, 7)
     }
@@ -113,7 +116,7 @@ export default function Main() {
         {layar.jenis !== 'peta' && <button className="tombol polos" onClick={() => buka({ jenis: 'peta' })}>← Peta</button>}
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
           {layar.jenis === 'aksi'
-            ? `${tingkat[layar.gerak.level - 1]} · ${aksi.indexOf(layar.gerak) + 1}/${aksi.length}`
+            ? `Jalur Aksi · ${nomor}/${aksi.length}`
             : bab ? `${bab.id + 1}. ${bab.nama}` : 'Pesta Lentera'}
         </h1>
         <div className="alat">
@@ -144,8 +147,8 @@ export default function Main() {
           <Peta progres={progres} pilih={bab => buka({ jenis: 'cerita', bab })} />
         </>
       ) : layar.jenis === 'aksi' ? (
-        <Tantangan gerak={layar.gerak} tuntas={progres.selesai} pilih={gerak => buka({ jenis: 'aksi', gerak })}
-          kembali={() => buka({ jenis: 'peta' })} diam={diam}
+        <Tantangan key={layar.gerak.kata} gerak={layar.gerak} nada={nada}
+          lanjut={() => buka(aksi[nomor] ? { jenis: 'aksi', gerak: aksi[nomor] } : { jenis: 'peta' })}
           hadiah={kata => hadiah(kata, 2, 4, 5, 7)}
           bunyi={bunyi} />
       ) : layar.jenis === 'main' ? (

@@ -1,14 +1,15 @@
 # Petualangan Kata
 
-Game bicara untuk anak usia 3–8 tahun, seluruhnya berbahasa Indonesia. Ucapkan kata bersama Kiko (kancil) dan Bubu (burung hantu).
+Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan Bubu (burung hantu).
 
 ## Bermain dalam posisi mendatar
 
 Buka `/main` di jendela yang lebih lebar daripada tinggi. Saat layar tegak, permainan disembunyikan, suara dan mikrofon dihentikan. Putar kembali untuk melanjutkan soal dan huruf yang sama. Memuat ulang halaman hanya memulihkan progres kata yang sudah selesai.
 
-- **Jalur Aksi** berisi sembilan tantangan, dari *lari* sampai *menyeberang*. Pilih *lompat*, ketuk Ucapkan lalu katakan “lompat” untuk membantu Kiko dan Bubu melewati balok. Ulangi gerakan tidak menambah bintang.
-- **Eja huruf** tersedia untuk sembilan aksi dan 30 kata Pesta Lentera. Ketuk Ucapkan untuk satu huruf setiap kali, atau pilih huruf yang disorot dari tiga tombol. Misalnya, ucapkan “el” untuk L. Tanda hubung pada *kupu-kupu* dilewati otomatis.
-- Mikrofon hanya aktif saat diminta. Tanpa pengenalan suara, gunakan tombol “Aku sudah bilang” bersama pendamping atau pilih huruf.
+- Buka `/main#ketik` untuk langsung mencoba **Jalur Aksi**. Gunakan keyboard fisik atau ketuk papan ketik di layar. Tidak perlu mikrofon, tombol mulai, atau Enter setelah setiap kata.
+- Ketik **PUSH** tiga kali agar batu menggelinding, **LOMPAT** untuk melewati balok, lalu **JEMBATAN** untuk memasang delapan papan. Enam aksi berikutnya menyusul otomatis. Satu bintang diberikan per rintangan. Salah ketik tidak mengurangi progres.
+- Huruf kapital dan kecil sama-sama diterima. Menahan tombol tidak mengisi huruf berikutnya. Tekan jeda atau putar ke posisi tegak untuk beristirahat.
+- **Pesta Lentera** di peta tetap menyediakan 30 kata untuk latihan tambahan. Mode Eja huruf menerima keyboard, pilihan huruf, atau mikrofon opsional. Tanda hubung dilewati otomatis.
 
 ## Fitur
 - Halaman: Beranda, Main, Orang Tua, Pengaturan, Privasi, Ketentuan

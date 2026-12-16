@@ -1,9 +1,18 @@
 import type { Aksi } from '../data/aksi'
 import { Bubu, Kiko } from './Karakter'
-import { Hutan } from './Panggung'
+import { Lembah } from './Lembah'
+import { Batu, Jembatan } from './Rintangan'
 import './adegan.css'
 
-function Benda({ kata }: { kata: Aksi['kata'] }) {
+interface Props {
+  gerak: Aksi
+  progres: number
+  jumlah: number
+  kata: string
+}
+
+function Benda({ gerak, progres, jumlah, kata: teks }: Props) {
+  const { kata } = gerak
   switch (kata) {
     case 'lompat':
       return <svg viewBox="0 0 160 62" className="balok">
@@ -23,7 +32,7 @@ function Benda({ kata }: { kata: Aksi['kata'] }) {
     case 'putar':
       return <svg viewBox="0 0 140 180" className="kincir">
         <path fill="#fbc477" d="M65 70H75V175H65Z" />
-        <g className="roda">
+        <g className="roda" style={{transform: `rotate(${progres * 810}deg)`}}>
           {['#fb7667', '#fee467', '#58d6bc', '#b597ff'].map((warna,i) =>
             <path key={warna} fill={warna} transform={`rotate(${90 * i} 70 70)`}
               d={kata === 'tiup' ? 'M70 70Q22 38 70 6L130 9Z' : 'M70 70V7A63 63 0 0 1 133 70Z'} />)}
@@ -36,10 +45,7 @@ function Benda({ kata }: { kata: Aksi['kata'] }) {
         <rect x="4" y="278" width="222" height="18" fill="#df8854" rx="6" />
       </svg>
     case 'dorong':
-      return <svg viewBox="0 0 100 100" className="peti">
-        <rect x="4" y="4" width="92" height="92" rx="8" fill="#dc824a" />
-        <path fill="#ffd17e" fillRule="evenodd" d="M12 12H88V88H12ZM22 22V64L64 22ZM78 36L36 78H78Z" />
-      </svg>
+      return <Batu bangun={jumlah > 0} selesai={progres === 1} />
     case 'menari':
       return <div className="musik">♫　♪　♫</div>
     case 'berjinjit':
@@ -49,24 +55,40 @@ function Benda({ kata }: { kata: Aksi['kata'] }) {
         <path d="M21 68q7 8 14 0M53 68q7 8 14 0M41 76h6M101 36h14l-14 14h14M82 3h16L82 19h16" fill="none" />
       </svg>
     case 'menyeberang':
-      return <svg className="jembatan" viewBox="0 0 320 130" preserveAspectRatio="none">
-        <path fill="#56c8f7" stroke="none" d="M70 0H252L300 130H21Z" />
-        <path d="M94 104h38m41-18h49" stroke="#fff" />
-        <path d="M19 13Q160 84 301 13" fill="none" />
-        <path d="M17 70V10M303 70V10" strokeWidth="10" />
-        <rect x="5" y="58" width="310" height="18" rx="6" fill="#eda75e" />
-        <path d="M40 59v16m40-16v16m40-16v16m40-16v16m40-16v16m40-16v16m40-16v16" />
-      </svg>
+      return <Jembatan kata={teks} jumlah={jumlah} />
   }
 }
 
-export function Adegan({ gerak, berhasil }: { gerak: Aksi; berhasil: boolean }) {
+export function Adegan(props: Props) {
+  const { gerak: { kata }, jumlah, progres } = props
+  const selesai = progres === 1
+  const posisi = {
+    lari: [58 * progres, 0],
+    tiup: [9 * progres, 0],
+    naik: [0, -25 * progres],
+    lompat: [selesai ? 56 : 18 * progres, 0],
+    dorong: [selesai ? 48 : 22 * progres, 0],
+    putar: [9 * progres, 0],
+    menari: [jumlah % 2 ? -3 : 3, 0],
+    berjinjit: [58 * progres, 0],
+    menyeberang: [selesai ? 60 : 6 * progres, 0],
+  }[kata]
+  const gerakan = { transform: `translate(${posisi[0]}%,${posisi[1]}%)` }
+  const benda = kata === 'dorong' && selesai ? { transform: 'translateX(85%)' } :
+    kata === 'dorong' || kata === 'naik' ? gerakan : undefined
+
   return (
-    <div className={`panggung adegan ${gerak.kata} ${berhasil ? 'jalan' : ''}`} aria-hidden="true">
-      <Hutan level={gerak.level} />
-      <div className="benda"><Benda kata={gerak.kata} /></div>
-      <div className="pelari teman"><Bubu /></div>
-      <div className="pelari pemimpin"><Kiko senang={berhasil} /></div>
+    <div className={`adegan ${kata} ${selesai ? 'jalan' : ''}`} aria-hidden="true">
+      <Lembah />
+      <div className="benda" style={benda}><Benda {...props} /></div>
+      <div className="rombongan">
+        <div className="pelari teman" style={gerakan}>
+          <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />
+        </div>
+        <div className="pelari pemimpin" style={gerakan}>
+          <Kiko key={jumlah} className={jumlah ? 'gerak' : ''} senang={selesai} dorong={kata === 'dorong' && jumlah > 0 && !selesai} />
+        </div>
+      </div>
     </div>
   )
 }

@@ -24,6 +24,31 @@ export class Nada {
     } catch { /* Permainan tetap berjalan jika audio diblokir. */ }
   }
 
+  // Kicau pendek dan ketukan kayu ikut memakai pengaturan suara permainan.
+  efek(jenis: 'burung' | 'papan' | 'batu') {
+    const ctx = this.audio
+    if (!ctx || ctx.state !== 'running') return
+    const urutan = {
+      burung: [[1350, 1970, .12], [1600, 1260, .18]],
+      papan: [[220, 95, .09]],
+      batu: [[105, 65, .22], [90, 55, .24], [75, 48, .32]],
+    }
+    urutan[jenis].forEach(([dari, ke, durasi], i) => {
+      const mulai = ctx.currentTime + i * .18
+      const osilator = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osilator.type = jenis === 'burung' ? 'sine' : 'triangle'
+      osilator.frequency.setValueAtTime(dari, mulai)
+      osilator.frequency.exponentialRampToValueAtTime(ke, mulai + durasi)
+      gain.gain.setValueAtTime(0, mulai)
+      gain.gain.linearRampToValueAtTime(jenis === 'burung' ? .018 : .09, mulai + .02)
+      gain.gain.exponentialRampToValueAtTime(.0001, mulai + durasi)
+      osilator.connect(gain).connect(ctx.destination)
+      osilator.start(mulai)
+      osilator.stop(mulai + durasi)
+    })
+  }
+
   tutup() {
     void this.audio?.close().catch(() => {})
     this.audio = undefined

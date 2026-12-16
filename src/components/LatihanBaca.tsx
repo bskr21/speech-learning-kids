@@ -1,27 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { cocokAksi, namaHuruf, pilihanHuruf } from '../data/aksi'
 import { usePengaturan } from '../lib/settings'
 import { dukungMikrofon, dukungSuara, ucapkan } from '../lib/speech'
+import { hurufKetik } from '../lib/ketik'
+import { lanskap } from '../lib/layar'
 import { useMikrofon } from '../lib/useMikrofon'
 
 interface Props {
   kata: string
-  eja: boolean
-  setEja?: (eja: boolean) => void
   diam: () => void
   bunyi: (pos: number) => void
   benar: () => void
 }
 
-export function LatihanBaca({ kata, eja, setEja, diam, bunyi, benar }: Props) {
+export function LatihanBaca({ kata, diam, bunyi, benar }: Props) {
   const { p, tampil } = usePengaturan()
   const [pos, setPos] = useState(0)
   const [pesan, setPesan] = useState('')
   const mic = useMikrofon(diam)
   const huruf = kata.replaceAll('-', '')
-  const sasaran = eja ? huruf[pos] : kata
+  const sasaran = huruf[pos]
   const [opsi, setOpsi] = useState(() => pilihanHuruf(huruf, 0))
-  const petunjuk = eja ? `Huruf ${pos + 1} dari ${huruf.length} · ${tampil(sasaran)}` : 'Baca kata ini'
+  const petunjuk = `Huruf ${pos + 1} dari ${huruf.length} · ${tampil(sasaran)}`
 
   function siap() {
     mic.berhenti()
@@ -31,11 +31,26 @@ export function LatihanBaca({ kata, eja, setEja, diam, bunyi, benar }: Props) {
 
   function jawab() {
     siap()
-    if (!eja || pos + 1 === huruf.length) return benar()
+    if (pos + 1 === huruf.length) return benar()
     setPos(pos + 1)
     setOpsi(pilihanHuruf(huruf, pos + 1))
     bunyi(pos)
   }
+
+  function pilih(h: string) {
+    if (h === sasaran) jawab()
+    else setPesan(`Coba lagi. Cari huruf ${tampil(sasaran)}.`)
+  }
+
+  const ketik = useEffectEvent((e: KeyboardEvent) => {
+    const h = hurufKetik(e)
+    if (h && !mic.aktif && lanskap() && !document.hidden) pilih(h)
+  })
+  useEffect(() => {
+    const tekan = (e: KeyboardEvent) => ketik(e)
+    window.addEventListener('keydown', tekan)
+    return () => window.removeEventListener('keydown', tekan)
+  }, [])
 
   function dengar() {
     setPesan('')
@@ -45,15 +60,8 @@ export function LatihanBaca({ kata, eja, setEja, diam, bunyi, benar }: Props) {
   return (
     <div className="latihan">
       <div className="petunjuk">
-        {setEja &&
-          <div className="mode" role="group" aria-label="Cara membaca">
-            {[false, true].map(pilihEja =>
-              <button key={String(pilihEja)} aria-pressed={pilihEja} onClick={() => { siap(); setEja(pilihEja) }}>
-                {pilihEja ? 'Eja huruf' : 'Baca kata'}
-              </button>)}
-          </div>}
         <h2 id="kata" tabIndex={-1} autoFocus className="perintah" aria-label={tampil(kata)}>
-          {eja ? [...kata].map((h, i) => {
+          {[...kata].map((h, i) => {
             if (h === '-') return <span key={i} aria-hidden="true">-</span>
             const indeks = i - (kata.slice(0, i).match(/-/g)?.length ?? 0)
             return (
@@ -61,7 +69,7 @@ export function LatihanBaca({ kata, eja, setEja, diam, bunyi, benar }: Props) {
                 {tampil(h)}
               </span>
             )
-          }) : tampil(kata)}
+          })}
         </h2>
         <p role="status">{mic.aktif ? `Bubu mendengarkan… ${tampil(sasaran)}` : pesan || petunjuk}</p>
       </div>
@@ -72,20 +80,15 @@ export function LatihanBaca({ kata, eja, setEja, diam, bunyi, benar }: Props) {
           </button>}
         {p.suara && dukungSuara() &&
           <button className="tombol polos" disabled={mic.aktif} onClick={() =>
-            ucapkan(eja ? namaHuruf(sasaran) : kata, p.kecepatan)}>
+            ucapkan(namaHuruf(sasaran), p.kecepatan)}>
             Dengarkan
           </button>}
-        {eja ? (
-          <div className="pilih-huruf" role="group" aria-label="Pilih huruf">
-            {opsi.map((h,i) =>
-              <button className="tombol" key={i} disabled={mic.aktif} onClick={() => {
-                if (h === sasaran) jawab()
-                else setPesan(`Coba lagi. Cari huruf ${tampil(sasaran)}.`)
-              }}>{tampil(h)}</button>)}
-          </div>
-        ) : (
-          <button className="tombol" disabled={mic.aktif} onClick={jawab}>✓ Aku sudah bilang</button>
-        )}
+        <div className="pilih-huruf" role="group" aria-label="Pilih huruf">
+          {opsi.map((h,i) =>
+            <button className="tombol" key={i} disabled={mic.aktif} onClick={() => pilih(h)}>
+              {tampil(h)}
+            </button>)}
+        </div>
       </div>
     </div>
   )

@@ -107,7 +107,7 @@ export function Ronde({ bab, soal, mode, setMode, diam, bunyi, benar, selesai }:
           </div>
         </div>
         {mode === 'eja' && !berhasil ? (
-          <LatihanBaca key={i} kata={kata.kata} eja diam={diam} bunyi={bunyi} benar={berhasilJawab} />
+          <LatihanBaca key={i} kata={kata.kata} diam={diam} bunyi={bunyi} benar={berhasilJawab} />
         ) : (
           <>
             <div className="soal muncul" key={i}>

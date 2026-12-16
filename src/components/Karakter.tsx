@@ -1,5 +1,5 @@
 /** Ilustrasi SVG buatan sendiri: Kiko (kancil) dan Bubu (burung hantu). */
-export function Kiko({ className = '', senang = false }: { className?: string; senang?: boolean }) {
+export function Kiko({ className = '', senang = false, dorong = false }: { className?: string; senang?: boolean; dorong?: boolean }) {
   return (
     <svg viewBox="0 0 200 220" className={className} role="img" aria-label="Kiko si kancil">
       <ellipse cx="100" cy="205" rx="55" ry="9" fill="#3f3156" opacity=".15" />
@@ -12,7 +12,9 @@ export function Kiko({ className = '', senang = false }: { className?: string; s
       <path fill="#ed6146" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" d="M50 124L100 166L150 124L146 110H54Z" />
       <circle cx="100" cy="89" r="56" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" />
       <path d="M82 49l8 15 4-19 6 17 6-17 4 19 8-15" fill="#fff0c9" />
-      <path fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" d="M55 135Q25 146 48 166Q66 184 76 150M145 135Q175 146 152 166Q134 184 124 150" />
+      <path fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" d={dorong
+        ? 'M55 135Q25 146 48 166Q66 184 76 150M140 133Q190 94 192 122Q201 143 135 159'
+        : 'M55 135Q25 146 48 166Q66 184 76 150M145 135Q175 146 152 166Q134 184 124 150'} />
       <ellipse cx="100" cy="112" rx="24" ry="17" fill="#fbe3b4" stroke="#3f3156" strokeWidth="3" />
       <ellipse cx="100" cy="105" rx="8" ry="6" fill="#3f3156" />
       <circle cx="80" cy="88" r="8" fill="#3f3156" /><circle cx="120" cy="88" r="8" fill="#3f3156" />

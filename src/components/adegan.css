@@ -1,12 +1,34 @@
 .adegan {
-  height: clamp(12rem, min(34vw, 42dvh), 22rem);
+  position: absolute;
+  inset: 0 0 31%;
+  overflow: hidden;
   container-type: size;
+  background: #8fd3ed;
 }
-.adegan .tepi { max-width: 24%; }
-.benda, .pelari { inset: 0; }
+.adegan > *, .pelari {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.adegan .pohon, .awan, .benda > *, .pelari svg { filter: drop-shadow(0 .8cqh .3cqh #33405c30); }
+.bunga-liar svg { position: absolute; height: 6%; }
+.surya { transform-origin: 0 0; animation: siang 38s linear infinite; }
+.awan { animation: mengapung 14s ease-in-out alternate infinite; }
+.kupu { animation: terbang 8s ease-in-out alternate infinite; transform: translate(1110px, 308px); }
+@keyframes siang { to { transform: rotate(360deg); } }
+@keyframes mengapung { to { transform: translate(83px, 12px); } }
+@keyframes terbang {
+  0% { transform: translate(1170px, 347px) rotate(-18deg); }
+  40% { transform: translate(1050px, 262px) rotate(12deg); }
+  100% { transform: translate(845px, 326px) rotate(-12deg); }
+}
+
+.benda, .pelari, .roda { transition: transform .25s ease-out; }
 .benda > * {
   position: absolute;
-  bottom: 19%;
+  bottom: 14%;
   left: 50%;
   transform: translateX(-50%);
   stroke: var(--color-tinta);
@@ -14,78 +36,95 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.balok { width: 16%; max-height: 19%; }
-.bendera { left: 83%; height: 55%; }
-.kincir { left: 66%; height: 60%; }
+.balok { width: 15%; left: 56%; max-height: 17%; }
+.bendera { left: 84%; height: 48%; }
+.kincir { left: 66%; height: 55%; }
 .roda { transform-origin: 70px 70px; }
-.lift { width: 34%; left: 22%; bottom: 14%; height: 94%; }
-.peti { left: calc(28% + 32cqh); height: 36%; }
-.musik { color: #ffea72; bottom: 56%; font-size: 16cqh; }
-.kucing { bottom: 5%; height: 23%; }
-.jembatan { width: 39%; height: 42%; bottom: 0; }
+.lift { width: 34%; left: 20%; bottom: 9%; height: 94%; }
+.musik { color: #633281; bottom: 50%; font-size: 14cqh; }
+.kucing { bottom: 2%; height: 21%; }
+.batu { left: calc(32% + 33cqh); height: 41%; stroke: none; }
+.batu svg { height: 100%; width: auto; overflow: visible; }
+.dengkur {
+  position: absolute;
+  left: 93%;
+  top: -16%;
+  color: #352955;
+  font: 800 6cqh var(--font-judul);
+  white-space: nowrap;
+  animation: tidur 2.6s ease-in-out infinite;
+}
+@keyframes tidur { 50% { transform: translate(20%, -25%); opacity: .5; } }
+.sungai { left: 53%; bottom: 0; height: 33%; width: 36%; stroke: none; }
+.sungai svg { width: 100%; height: 100%; }
+.papan-jembatan { position: absolute; inset: 52% 0 auto; display: flex; }
+.papan-jembatan span {
+  flex: 1; text-align: center; color: #5f3425;
+  border: .45cqh dashed #fff9; border-radius: .8cqh;
+  font: 800 min(3cqw, 7cqh)/1.35 var(--font-judul);
+  height: 10cqh;
+}
+.papan-jembatan .terpasang {
+  background: #ffcb7a;
+  border: .45cqh solid #824526;
+  box-shadow: inset 0 1cqh #ffdf97, 0 1cqh #904726;
+  animation: pasang .25s ease-out;
+}
+@keyframes pasang { from { opacity: 0; transform: translateY(-150%) rotate(10deg); } }
+
 .pelari svg {
   position: absolute;
-  bottom: 19%;
-  height: min(46%, 21cqw);
+  bottom: 13%;
+  height: min(39%, 18cqw);
   transform: translateX(-50%);
   transform-origin: 50% 95%;
-  left: 28%;
+  left: 25%;
 }
-.teman svg { left: 15%; height: min(33%, 15cqw); }
-.menari .teman svg { left: 38%; }
-.menari .pemimpin svg { left: 62%; }
-:is(.tiup,.putar) .pemimpin svg { left: 44%; }
-:is(.tiup,.putar) .teman svg { left: 29%; }
-
-/* Posisi akhir tetap terlihat saat gerak dikurangi. */
-.jalan:is(.lari,.lompat,.berjinjit,.menyeberang) .pelari { transform: translateX(54%); }
-.jalan.dorong :is(.pelari,.benda) { transform: translateX(35%); }
-.jalan.naik :is(.pelari,.benda) { transform: translateY(-28%); }
-.jalan .roda { transform: rotate(45deg); }
-.jalan.menari .pemimpin svg { transform: translateX(-50%) rotate(12deg); }
-.jalan.menari .teman svg { transform: translateX(-50%) rotate(-12deg); }
-.jalan.menari .musik { bottom: 70%; }
+.teman svg { left: 13%; height: min(29%, 14cqw); }
+.dorong .pemimpin svg { left: 32%; }
+.dorong .teman svg { left: calc(32% - 27cqh); }
+.menari .teman svg { left: 42%; }
+.menari .pemimpin svg { left: 60%; }
+:is(.tiup,.putar) .pemimpin svg { left: 39%; }
+:is(.tiup,.putar) .teman svg { left: 26%; }
+.jalan.menari .musik { bottom: 62%; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .jalan:is(.lari,.lompat,.berjinjit,.menyeberang) .pelari {
-    animation: melintas 1.2s linear both;
-  }
-  .jalan.lompat .pelari svg { animation: melompat 1.2s linear both; }
-  .jalan.lompat .teman, .jalan.lompat .teman svg { animation-delay: .18s; }
-  .jalan.lari .pelari svg { animation: langkah .2s ease-in-out 6; }
-  .jalan.menyeberang .pelari svg { animation: langkah .3s ease-in-out 4; }
-  .jalan.berjinjit .pelari svg { animation: jinjit .4s ease-in-out 3; }
-  .jalan.dorong :is(.pelari,.benda), .jalan.naik :is(.pelari,.benda) {
-    animation: pindah 1.2s ease-in-out;
-  }
-  .jalan.dorong .pelari svg { animation: condong .4s ease-in-out 3; }
-  .jalan .roda { animation: putar 1.6s ease-out; }
-  .jalan.tiup .pelari svg { animation: condong .54s ease-in-out 2; }
-  .jalan.menari .pelari svg { animation: tari .54s ease-in-out 3 alternate; }
-  .jalan.menari .teman svg { animation-direction: alternate-reverse; }
-  .jalan.menari .musik { animation: nada .54s ease-out 3; }
+  .rombongan { animation: tiba .8s ease-out; }
+  .pelari svg:not(.gerak) { animation: melangkah .3s ease-in-out 4; }
+  .pelari svg.gerak { animation: melangkah .25s ease-in-out; }
+  :is(.dorong,.tiup) .pelari svg.gerak { animation-name: condong; }
+  .jalan.dorong .benda { transition: transform 1.6s ease-in; }
+  .jalan.dorong .batu svg { animation: berguling 1.6s ease-in both; }
+  .jalan.dorong .pelari, .jalan.menyeberang .pelari { transition: transform 1.2s ease-in-out .4s; }
+  .jalan:is(.dorong,.menyeberang) .pelari svg.gerak { animation: melangkah .3s ease-in-out .4s 4; }
+  .jalan.lompat .pelari { transition: transform 1.2s linear; }
+  .jalan.lompat .pelari svg.gerak { animation: lompatan 1.2s linear both; }
+  .jalan.lompat .teman { transition-delay: .15s; }
+  .jalan.lompat .teman svg.gerak { animation-delay: .15s; }
+  .jalan.menari .pelari svg.gerak { animation: tari .54s ease-in-out 3 alternate; }
+  .jalan.menari .teman svg.gerak { animation-direction: alternate-reverse; }
 }
-@keyframes melintas { from { transform: translateX(0); } to { transform: translateX(54%); } }
-@keyframes pindah { from { transform: none; } }
-@keyframes melompat {
+@keyframes tiba { from { transform: translateX(-16%); } }
+@keyframes melangkah { 50% { transform: translate(-50%, -9%) rotate(7deg); } }
+@keyframes condong { 50% { transform: translateX(-50%) rotate(15deg); } }
+@keyframes berguling { to { transform: rotate(540deg); } }
+@keyframes lompatan {
   0%, 100% { transform: translateX(-50%); }
-  8% { transform: translateX(-50%) scaleY(.92); animation-timing-function: ease-out; }
-  50% { transform: translate(-50%, -30cqh) rotate(7deg); animation-timing-function: ease-in; }
-  92% { transform: translateX(-50%) scaleY(.94); }
+  7% { transform: translateX(-50%) scaleY(.92); animation-timing-function: ease-out; }
+  50% { transform: translate(-50%, -26cqh) rotate(7deg); animation-timing-function: ease-in; }
+  93% { transform: translateX(-50%) scaleY(.94); }
 }
-@keyframes langkah {
-  50% { transform: translate(-50%, -9%) rotate(7deg); }
-}
-@keyframes jinjit {
-  50% { transform: translate(-50%, -4%) rotate(-6deg); }
-}
-@keyframes condong {
-  50% { transform: translateX(-50%) rotate(14deg); }
-}
-@keyframes putar { from { transform: rotate(0); } to { transform: rotate(1125deg); } }
 @keyframes tari {
   from { transform: translateX(-50%) rotate(-12deg); }
   50% { transform: translate(-50%, -15%); }
   to { transform: translateX(-50%) rotate(12deg); }
 }
-@keyframes nada { from { transform: translate(-50%, 45%); opacity: .2; } }
+.adegan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/serat.svg');
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}

@@ -3,25 +3,25 @@ import { Panggung } from '../components/Panggung'
 import { Bubu, Kiko } from '../components/Karakter'
 
 const langkah = [
-  { n: 1, judul: 'Lihat kata', teks: 'Kiko menunjukkan gambar dan kata yang akan diucapkan.', ikon: '👀' },
-  { n: 2, judul: 'Ucapkan lantang', teks: 'Baca kata atau eja satu per satu. Gunakan mikrofon atau tombol di layar.', ikon: '🎤' },
-  { n: 3, judul: 'Raih bintang', teks: 'Setiap kata yang berhasil memberi satu bintang!', ikon: '⭐' },
+  { n: 1, judul: 'Temukan rintangan', teks: 'Bantu Kiko dan Bubu membuka jalan di lembah.', ikon: '👀' },
+  { n: 2, judul: 'Ketik hurufnya', teks: 'Ikuti huruf kuning di papan ketik. Setiap huruf membuat sesuatu bergerak!', ikon: '⌨️' },
+  { n: 3, judul: 'Raih bintang', teks: 'Selesaikan rintangan untuk meraih bintang dan melanjutkan perjalanan.', ikon: '⭐' },
 ]
 
 export default function Beranda() {
   return (
     <>
-      <title>Petualangan Kata: game bicara untuk anak</title>
+      <title>Petualangan Kata: belajar mengetik untuk anak</title>
       <section className="grid items-center gap-6 py-6 md:grid-cols-2 md:py-12">
         <div className="muncul">
           <h1 className="font-judul text-4xl font-extrabold leading-tight sm:text-5xl">
-            Ayo ucapkan kata bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
+            Ayo mengetik bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
           </h1>
           <p className="mt-4 text-xl">
-            Ucapkan “lompat” atau eja hurufnya untuk membantu Kiko dan Bubu melewati balok kayu. Mainkan dalam posisi mendatar!
+            Dorong batu tidur, lompati balok, lalu bangun jembatan. Putar layar ke posisi mendatar dan ketik hurufnya satu per satu!
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/main" className="tombol text-2xl">▶ Main</Link>
+            <Link to="/main#ketik" className="tombol text-2xl">▶ Main</Link>
             <Link to="/orang-tua" className="tombol polos">Untuk orang tua</Link>
           </div>
         </div>
