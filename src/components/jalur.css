@@ -95,7 +95,7 @@
 .ucapan {
   position: absolute;
   left: 50%;
-  top: 9%;
+  top: 9dvh;
   transform: translateX(-50%);
   font-size: clamp(1rem, min(3.3dvh, 2.5vw), 1.8rem);
   line-height: 1.22;
@@ -109,10 +109,15 @@
 .ucapan::after {
   content: '';
   position: absolute;
-  left: 16%;
-  bottom: -.68em;
-  border-top: .8em solid #fffbeb;
-  border-right: .9em solid transparent;
+  /* Jarak titik tengah kedua tokoh dari pusat balon. Jaga pangkal ekor di dalam sudut bulat. */
+  --arah: calc((var(--kiko) + var(--bubu)) / 2 + var(--maju) + var(--masuk-x, 0px) - 50cqw);
+  left: clamp(1.6em, 50% + var(--arah), 100% - 1.6em);
+  bottom: -.85em;
+  border-top: 1em solid #fffbeb;
+  border-inline: .62em solid transparent;
+  transform-origin: top;
+  transform: translateX(-50%) skewX(clamp(-45deg, atan2(var(--arah), 22cqw), 45deg));
+  transition: left var(--tempo), transform var(--tempo);
   filter: drop-shadow(0 .16em #bc8652);
 }
 .ejaan, .dorongan, .papan-ketik > div { display: flex; justify-content: center; }
@@ -173,7 +178,7 @@
 .papan-ketik .petunjuk-ketik { right: 1.4vw; }
 .papan-ketik .bantuan:disabled { visibility: hidden; }
 @media (max-aspect-ratio: 3/2) {
-  .ucapan { top: 11%; }
+  .ucapan { top: 11dvh; }
 }
 @media (max-height: 520px), (max-width: 850px) {
   .permainan:has(.tantangan) .baris-atas h1 { position: absolute; clip-path: inset(50%); }
@@ -183,11 +188,11 @@
   }
   .permainan:has(.tantangan) .alat { margin-right: 2.9rem; gap: .4rem; }
   .kendali-jeda { width: 2.45rem; }
-  .ucapan { top: 7%; font-size: clamp(.85rem, 3.6dvh, 1.1rem); }
+  .ucapan { top: 7dvh; font-size: clamp(.85rem, 3.6dvh, 1.1rem); }
 }
 @media (max-width: 730px) {
   .permainan:has(.tantangan) .skor { position: absolute; top: 100%; left: .5rem; font-size: .95rem; }
-  .ucapan { top: 10%; font-size: min(3.6dvh, 2.2vw); }
+  .ucapan { top: 10dvh; font-size: min(3.6dvh, 2.2vw); }
 }
 .ucapan.sukses { max-width: 58vw; text-wrap: balance; }
 .bacaan span { padding-inline: .14em; }
@@ -207,7 +212,7 @@
 }
 
 .ucapan.dialog {
-  top: 14%;
+  top: 14dvh;
   max-width: 48vw;
   text-wrap: balance;
   font-size: min(3.8dvh, 2.6vw);

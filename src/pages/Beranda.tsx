@@ -40,7 +40,7 @@ export default function Beranda() {
             <span className="nomor">Cerita {i + 1}</span>
             <h2>{judul}</h2>
             {i === 0 ? (
-              <Link to={lanjut ? '/main#' + lanjut.kata : '/main#ketik'} className="putar">
+              <Link to={lanjut ? '/main#' + lanjut.kata : '/main#ketik'} className="main-cerita">
                 <span aria-hidden="true">▶</span>
                 {!berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
                 <span className="sr-only"> Batu Tidur</span>
