@@ -2,10 +2,12 @@
 type SR = {
   lang: string; interimResults: boolean; maxAlternatives: number
   start(): void; stop(): void; abort(): void
-  onresult: ((e: any) => void) | null; onerror: ((e: any) => void) | null; onend: (() => void) | null
+  onresult: ((e: { results: SpeechRecognitionResultList }) => void) | null
+  onerror: ((e: { error: string }) => void) | null
+  onend: (() => void) | null
 }
 function ctor(): (new () => SR) | null {
-  const w = window as any
+  const w = window as Window & { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 export const dukungMikrofon = () => typeof window !== 'undefined' && !!ctor()
@@ -19,7 +21,8 @@ export function dengarkan(
 ): Pendengar | null {
   const C = ctor()
   if (!C) return null
-  const r = new C()
+  let r: SR
+  try { r = new C() } catch { return null }
   r.lang = 'id-ID'
   r.interimResults = false
   r.maxAlternatives = 5
@@ -32,7 +35,13 @@ export function dengarkan(
   r.onerror = (e) => { galat = e.error }
   r.onend = () => onSelesai(galat)
   try { r.start() } catch { onSelesai('gagal-mulai'); return null }
-  return { stop: () => r.abort() }
+  return {
+    stop() {
+      // Abaikan hasil tertunda sesudah pindah mode, soal, atau halaman.
+      r.onresult = r.onerror = r.onend = null
+      r.abort()
+    },
+  }
 }
 
 export function ucapkan(teks: string, kecepatan = 0.85) {

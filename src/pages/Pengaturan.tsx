@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { usePengaturan, type Kapital } from '../lib/settings'
 import { dukungMikrofon, dukungSuara, ucapkan } from '../lib/speech'
 
 export default function Pengaturan() {
   const { p, set, tampil } = usePengaturan()
+  useEffect(() => () => window.speechSynthesis?.cancel(), [p.suara])
   const opsi: Kapital[] = ['kecil', 'KAPITAL']
   return (
     <div className="max-w-2xl py-4">
@@ -24,15 +26,15 @@ export default function Pengaturan() {
       </section>
 
       <section aria-labelledby="sw" className="kartu mt-5 p-5">
-        <h2 id="sw" className="font-judul text-2xl font-extrabold">Suara contoh</h2>
+        <h2 id="sw" className="font-judul text-2xl font-extrabold">Suara permainan</h2>
         {!dukungSuara() && <p className="mt-1 text-lg">Peramban ini tidak mendukung suara contoh.</p>}
         <label className="mt-3 flex min-h-11 items-center gap-3 text-lg font-bold">
           <input type="checkbox" className="size-6 accent-koral" checked={p.suara} onChange={(e) => set({ suara: e.target.checked })} />
-          Tampilkan tombol "Dengarkan"
+          Aktifkan cerita, contoh ucapan, dan nada permainan
         </label>
         <label className="mt-3 block text-lg font-bold" htmlFor="kec">Kecepatan bicara: {Math.round(p.kecepatan * 100)}%</label>
         <input id="kec" type="range" min={0.6} max={1.2} step={0.05} value={p.kecepatan} onChange={(e) => set({ kecepatan: Number(e.target.value) })} className="mt-1 h-8 w-full accent-koral" />
-        <button type="button" className="tombol polos mt-3" disabled={!dukungSuara()} onClick={() => ucapkan('Halo, aku Kiko!', p.kecepatan)}>🔊 Coba suara</button>
+        <button type="button" className="tombol polos mt-3" disabled={!p.suara || !dukungSuara()} onClick={() => ucapkan('Halo, aku Kiko!', p.kecepatan)}>🔊 Coba suara</button>
       </section>
 
       <section aria-labelledby="mic" className="kartu mt-5 p-5">

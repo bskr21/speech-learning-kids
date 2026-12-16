@@ -3,11 +3,16 @@ export function Kiko({ className = '', senang = false }: { className?: string; s
   return (
     <svg viewBox="0 0 200 220" className={className} role="img" aria-label="Kiko si kancil">
       <ellipse cx="100" cy="205" rx="55" ry="9" fill="#3f3156" opacity=".15" />
-      <path d="M70 70 L52 8 L84 58Z" fill="#c98a4b" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
-      <path d="M130 70 L148 8 L116 58Z" fill="#c98a4b" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M77 69 Q32 52 40 9 Q78 10 91 53Z" fill="#c98a4b" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M123 69 Q168 52 160 9 Q122 10 109 53Z" fill="#c98a4b" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M56 24Q68 27 78 50Q60 44 56 24M144 24Q132 27 122 50Q140 44 144 24" fill="#ffada0" />
+      <path fill="#784437" stroke="#3f3156" strokeWidth="4" d="M69 179V201Q77 212 91 201V179ZM109 179V201Q123 212 131 201V179Z" />
       <ellipse cx="100" cy="150" rx="52" ry="50" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" />
-      <circle cx="100" cy="95" r="48" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" />
-      <circle cx="82" cy="146" r="6" fill="#fbe3b4" /><circle cx="110" cy="160" r="7" fill="#fbe3b4" /><circle cx="124" cy="140" r="5" fill="#fbe3b4" />
+      <ellipse cx="100" cy="166" rx="24" ry="28" fill="#fff0c9" />
+      <path fill="#ed6146" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" d="M50 124L100 166L150 124L146 110H54Z" />
+      <circle cx="100" cy="89" r="56" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" />
+      <path d="M82 49l8 15 4-19 6 17 6-17 4 19 8-15" fill="#fff0c9" />
+      <path fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" d="M55 135Q25 146 48 166Q66 184 76 150M145 135Q175 146 152 166Q134 184 124 150" />
       <ellipse cx="100" cy="112" rx="24" ry="17" fill="#fbe3b4" stroke="#3f3156" strokeWidth="3" />
       <ellipse cx="100" cy="105" rx="8" ry="6" fill="#3f3156" />
       <circle cx="80" cy="88" r="8" fill="#3f3156" /><circle cx="120" cy="88" r="8" fill="#3f3156" />
@@ -24,6 +29,8 @@ export function Bubu({ className = '' }: { className?: string }) {
       <ellipse cx="100" cy="205" rx="50" ry="8" fill="#3f3156" opacity=".15" />
       <path d="M48 60 L60 22 L88 48Z M152 60 L140 22 L112 48Z" fill="#7a5a9a" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
       <ellipse cx="100" cy="125" rx="62" ry="78" fill="#9b7bbd" stroke="#3f3156" strokeWidth="4" />
+      <path fill="#ffbc4c" stroke="#3f3156" strokeWidth="4" d="M67 191Q46 213 94 204L95 192M133 191Q154 213 106 204L105 192" />
+      <path fill="#7153a7" stroke="#3f3156" strokeWidth="4" d="M40 114Q-2 125 15 175Q46 170 55 137M160 114Q202 125 185 175Q154 170 145 137" />
       <ellipse cx="100" cy="150" rx="38" ry="44" fill="#e8d9f3" />
       <path d="M78 140 q6 6 12 0 M98 150 q6 6 12 0 M84 164 q6 6 12 0 M108 168 q6 6 12 0" fill="none" stroke="#9b7bbd" strokeWidth="3" strokeLinecap="round" />
       <circle cx="72" cy="94" r="24" fill="#fffaf0" stroke="#3f3156" strokeWidth="4" />
