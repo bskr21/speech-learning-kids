@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-judul: 'Baloo 2', 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --color-krem: #fff3d6;
+  --color-kartu: #fffaf0;
+  --color-tinta: #3f3156;
+  --color-surya: #ffd550;
+  --color-surya-tua: #f5b82e;
+  --color-koral: #ff8b7b;
+  --color-koral-tua: #c2412f;
+  --color-daun: #90d26a;
+  --color-daun-tua: #2f7a1f;
+  --color-langit: #6fc0f7;
+  --color-kraft: #e5aa6b;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--color-krem);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+:focus-visible { outline: 4px solid var(--color-tinta); outline-offset: 3px; border-radius: 12px; }
+
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: .6rem 1.4rem; border-radius: 999px;
+  font-family: var(--font-judul); font-weight: 800; font-size: 1.15rem;
+  border: 3px solid var(--color-tinta); background: var(--color-surya); color: var(--color-tinta);
+  box-shadow: 0 4px 0 var(--color-tinta); cursor: pointer; touch-action: manipulation;
+  transition: transform .12s ease-out, box-shadow .12s ease-out;
+}
+.tombol:active { transform: translateY(4px); box-shadow: 0 0 0 var(--color-tinta); }
+.tombol[aria-pressed='true'] { background: var(--color-daun); }
+.tombol.koral { background: var(--color-koral); }
+.tombol.polos { background: var(--color-kartu); }
+.tombol:disabled { opacity: .5; cursor: not-allowed; }
+@media (hover: hover) { .tombol:hover:not(:disabled) { filter: brightness(1.05); } }
+
+.kartu { background: var(--color-kartu); border: 3px solid var(--color-tinta); border-radius: 1.5rem; box-shadow: 0 5px 0 rgba(63,49,86,.25); }
+
+@keyframes napas { 0%,100% { transform: scale(1) } 50% { transform: scale(1.04) } }
+@keyframes goyang { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes muncul { from { opacity: 0; transform: translateY(12px) scale(.96) } to { opacity: 1; transform: none } }
+@keyframes denyut { 0% { box-shadow: 0 0 0 0 rgba(255,139,123,.7) } 100% { box-shadow: 0 0 0 22px rgba(255,139,123,0) } }
+.napas { animation: napas 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.goyang { animation: goyang 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.muncul { animation: muncul .4s cubic-bezier(.2,.8,.2,1) both; }
+.denyut { animation: denyut 1.2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
