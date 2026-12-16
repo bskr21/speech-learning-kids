@@ -32,88 +32,9 @@
   .daftar-aksi button:hover { background: var(--color-surya); }
 }
 .daftar-aksi button:last-child { flex-basis: 100%; }
-.latihan {
-  display: grid;
-  grid-template-columns: 55fr 45fr;
-  gap: 1rem;
-  align-items: center;
-  padding: 1.25rem;
-  text-align: center;
-  font-weight: 800;
-  font-size: 1.15rem;
-}
-.petunjuk .mode { margin-inline: auto; width: fit-content; }
-.perintah {
-  display: flex;
-  justify-content: center;
-  gap: .07em;
-  font: 800 clamp(1.4rem, 4.25vw, 2.75rem)/1.25 var(--font-judul);
-  margin-block: .3rem;
-  outline: none;
-}
-.perintah span {
-  background: #f6e9d5;
-  width: .85em;
-  border-radius: .18em;
-  border-bottom: 3px solid #c7a685;
-}
-.perintah .sekarang { background: var(--color-surya); outline: 2px solid var(--color-tinta); }
-.perintah .tepat { background: #b7e992; border-color: #477633; }
-.jawab, .pilih-huruf { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
-.pilih-huruf { width: 100%; }
-.jawab .tombol { padding-inline: .9rem; }
-.pilih-huruf .tombol { padding: 0; width: 3.75rem; font-size: 1.75rem; }
 @media (orientation: landscape) {
-  body:has(.tantangan,.ronde,.cerita) :is(header,footer) { display: none; }
-  body:has(.tantangan,.ronde,.cerita) #utama { padding-bottom: .5rem; }
-  .baris-atas:has(> button) h1 { width: auto; order: 0; font-size: clamp(1.15rem, 3.1vw, 2rem); }
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  body:has(.permainan) #utama { padding-inline: .6rem; }
-  .permainan { padding-block: .3rem; }
-  .baris-atas { margin-bottom: .5rem; gap: .5rem; }
-  .baris-atas .tombol { padding: 0 .65rem; font-size: 1rem; }
-  .baris-atas .alat { gap: .4rem; }
-  .latihan { font-size: 1rem; padding: .45rem; gap: .3rem; }
-  .perintah { margin-block: .2rem; }
-  .petunjuk .mode, .mode button { padding-block: 0; }
-  .mode button { padding-inline: .6rem; }
-  .jawab .tombol { padding: .1rem .5rem; min-height: 2.75rem; font-size: 1rem; }
-  .pilih-huruf .tombol { font-size: 1.55rem; }
-  .jawab, .pilih-huruf { gap: .6rem; }
-  .cerita, .ronde { max-width: none; }
-  .cerita { display: grid; grid-template-columns: 32% 1fr; }
-  .cerita .panggung { height: 100%; border-radius: 1.25rem 0 0 1.25rem; border: none; }
-  .cerita .kiko { left: 30%; height: 44%; }
-  .cerita .bubu { left: 71%; height: 32%; }
-  .isi-cerita { padding: .6rem; }
-  .isi-cerita .lentera { position: absolute; left: -3.5rem; top: 0; width: 3rem; margin: 0; }
-  .narasi { margin: .4rem auto .75rem; font-size: 1rem; }
-  .aksi .tombol { min-height: 2.75rem; padding: .3rem .65rem; font-size: 1rem; }
-  .ronde .panggung { height: clamp(3.6rem, 100dvh - 17.25rem, 10rem); }
-  .isi-ronde { display: grid; grid-template-columns: 42% 1fr; padding: .25rem .4rem .55rem; }
-  .kontrol { grid-column: 1 / -1; justify-content: center; }
-  .soal { margin: .4rem 0; gap: .25rem; }
-  #kata:not(.perintah) { font-size: clamp(1.65rem, 5vw, 2.5rem); }
-  .gambar, .pilihan .gambar { font-size: 2rem; }
-  .pesan { margin: .15rem; font-size: 1rem; grid-column: 1; }
-  .isi-ronde .aksi { grid-column: 2; grid-row: 2 / span 2; align-content: center; gap: .55rem; }
-  .pilihan button { font-size: .85rem; padding-block: .2rem; }
-  .isi-ronde:has(.pilihan) .aksi { display: contents; }
-  .isi-ronde .pilihan { grid-column: 2; grid-row: 2 / span 3; align-self: center; }
-  .isi-ronde:has(.pilihan) .tombol { grid-column: 1; justify-self: center; }
-  .isi-ronde:has(.pilihan) .soal { margin: 0; }
-  .isi-ronde:has(.pilihan) .pesan:empty { display: none; }
-  .isi-ronde:has(.pilihan) .pesan { line-height: 1.1; min-height: 0; }
-  .isi-ronde:has(.pilihan) .aksi .tombol + .tombol { grid-column: 2; grid-row: 5; }
-  .isi-ronde .kontrol { margin-bottom: .2rem; }
-  .isi-ronde .soal { font-size: 1rem; }
-  .isi-ronde .pesan { line-height: 1.15; }
-}
-.isi-ronde .latihan { grid-column: 1 / -1; padding-inline: 0; }
-@media (orientation: landscape) and (max-height: 600px) {
-  .ronde:has(.latihan) .panggung { height: clamp(4rem, 100dvh - 17.5rem, 10rem); }
-  .isi-ronde .latihan { padding-block: .2rem; }
+  body:has(.tantangan) :is(header,footer) { display: none; }
+  body:has(.tantangan) #utama { padding-bottom: 0; }
 }
 @media (max-width: 50rem) {
   .tingkat { gap: .3rem; }

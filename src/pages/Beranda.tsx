@@ -1,59 +1,56 @@
 import { Link } from 'react-router-dom'
-import { Panggung } from '../components/Panggung'
-import { Bubu, Kiko } from '../components/Karakter'
+import { Bintang, Hutan, Layang, Paus } from '../components/Sampul'
+import { aksi } from '../data/aksi'
+import { bacaProgres, progresCerita } from '../lib/progres'
+import './beranda.css'
 
-const langkah = [
-  { n: 1, judul: 'Temukan rintangan', teks: 'Ada kue stroberi di puncak bukit! Bantu Kiko dan Bubu membuka jalan.', ikon: '👀' },
-  { n: 2, judul: 'Ketik hurufnya', teks: 'Ketik satu per satu. Kalau sulit menemukan huruf, tekan Petunjuk.', ikon: '⌨️' },
-  { n: 3, judul: 'Raih bintang', teks: 'Selesaikan rintangan untuk meraih bintang dan melanjutkan perjalanan.', ikon: '⭐' },
+const cerita = [
+  { judul: 'Batu Tidur', langit: '#56c9fa', dasar: '#115a52', Gambar: Hutan },
+  { judul: 'Layang Merah', langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
+  { judul: 'Paus Kecil', langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
+  { judul: 'Bintang Jatuh', langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
 ]
 
 export default function Beranda() {
+  const { jumlah, berikut } = progresCerita(bacaProgres())
+  const lanjut = jumlah > 0 && berikut
   return (
-    <>
-      <title>Petualangan Kata: belajar mengetik untuk anak</title>
-      <section className="grid items-center gap-6 py-6 md:grid-cols-2 md:py-12">
-        <div className="muncul">
-          <h1 className="font-judul text-4xl font-extrabold leading-tight sm:text-5xl">
-            Ayo mengetik bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
-          </h1>
-          <p className="mt-4 text-xl">
-            Dorong batu tidur, lompati balok, lalu bangun jembatan. Putar layar ke posisi mendatar dan ketik hurufnya satu per satu!
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/main#ketik" className="tombol text-2xl">▶ Main</Link>
-            <Link to="/orang-tua" className="tombol polos">Untuk orang tua</Link>
-          </div>
-        </div>
-        <div className="kartu sampul"><Panggung level={3} pesta senang /></div>
-      </section>
-
-      <section aria-labelledby="cara" className="py-6">
-        <h2 id="cara" className="font-judul text-3xl font-extrabold">Cara bermain</h2>
-        <ol className="mt-4 grid gap-4 sm:grid-cols-3">
-          {langkah.map((l) => (
-            <li key={l.n} className="kartu p-5">
-              <div className="text-4xl" aria-hidden>{l.ikon}</div>
-              <h3 className="mt-2 font-judul text-xl font-extrabold">{l.n}. {l.judul}</h3>
-              <p className="mt-1 text-lg">{l.teks}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="kenal" className="py-6">
-        <h2 id="kenal" className="font-judul text-3xl font-extrabold">Kenalan dulu</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="kartu flex items-center gap-4 p-5">
-            <Kiko className="w-24 shrink-0" senang />
-            <p className="text-lg"><strong>Kiko</strong> si kancil kecil. Ia suka berlari dan selalu penasaran dengan kata baru.</p>
-          </div>
-          <div className="kartu flex items-center gap-4 p-5">
-            <Bubu className="w-24 shrink-0" />
-            <p className="text-lg"><strong>Bubu</strong> si burung hantu pemandu. Ia sabar menunggu dan memberi semangat.</p>
-          </div>
-        </div>
-      </section>
-    </>
+    <section className="bioskop">
+      <title>Pilih cerita · Petualangan Kata</title>
+      <h1>Pilih cerita, Ken!</h1>
+      <ul className="film">
+        {cerita.map(({ judul, langit, dasar, Gambar }, i) => (
+          <li key={judul} style={{ background: dasar }}>
+            <svg viewBox="0 0 260 280" aria-hidden="true">
+              <defs>
+                <linearGradient id={`langit${i}`} x2="0" y2="1">
+                  <stop stopColor={langit} />
+                  <stop offset="1" stopColor={i === 3 ? '#fa94c4' : '#fff6c8'} />
+                </linearGradient>
+                <linearGradient id={`kabut${i}`} x2="0" y2="1">
+                  <stop stopColor={dasar} stopOpacity="0" />
+                  <stop offset="1" stopColor={dasar} />
+                </linearGradient>
+              </defs>
+              <rect width="260" height="280" fill={`url(#langit${i})`} />
+              <Gambar />
+              <rect y="274" width="260" height="6" fill={dasar} />
+              <rect y="185" width="260" height="90" fill={`url(#kabut${i})`} />
+            </svg>
+            <span className="nomor">Cerita {i + 1}</span>
+            <h2>{judul}</h2>
+            {i === 0 ? (
+              <Link to={lanjut ? '/main#' + lanjut.kata : '/main#ketik'} className="putar">
+                <span aria-hidden="true">▶</span>
+                {!berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
+                <span className="sr-only"> Batu Tidur</span>
+                <span className="jumlah">{jumlah}/{aksi.length} aksi</span>
+              </Link>
+            ) : <p>Segera hadir</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="cara">Ketuk Batu Tidur, lalu mainkan dengan layar mendatar.</p>
+    </section>
   )
 }

@@ -26,6 +26,7 @@ body {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+#utama:focus { outline: none; }
 :focus-visible { outline: 4px solid var(--color-tinta); outline-offset: 3px; border-radius: 12px; }
 
 .tombol {

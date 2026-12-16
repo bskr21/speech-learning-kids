@@ -4,6 +4,7 @@ import { lanskap, useLanskap } from '../lib/layar'
 import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
 import { klip, type Klip } from '../data/suara'
 import { usePengaturan } from '../lib/settings'
+import { progresCerita } from '../lib/progres'
 import type { Nada } from '../lib/nada'
 import { Adegan } from './Adegan'
 
@@ -14,15 +15,15 @@ interface JalurProps {
 
 export function PetaAksi({ tuntas, pilih }: JalurProps) {
   const { tampil } = usePengaturan()
-  const jumlah = aksi.filter(a => tuntas.includes(a.kata)).length
+  const { jumlah, berikut } = progresCerita(tuntas)
   return (
     <section className="jalur kartu" aria-labelledby="jalur">
       <div className="pengantar">
-        <h2 className="judul-bab" id="jalur">Jalur Aksi</h2>
+        <h2 className="judul-bab" id="jalur">Peta aksi</h2>
         <p>Bantu Kiko dan Bubu mencapai pesta kue stroberi.</p>
         <strong>{jumlah}/{aksi.length} aksi</strong>
       </div>
-      <button className="tombol mb-4" onClick={() => pilih(aksi[0])}>Mulai dari batu tidur →</button>
+      <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{!berikut ? 'Main lagi' : jumlah ? 'Lanjut bermain' : 'Mulai bermain'} →</button>
       <div className="tingkat">
         {wilayahAksi.map((nama, i) => (
           <div key={nama}>
@@ -45,7 +46,7 @@ export function PetaAksi({ tuntas, pilih }: JalurProps) {
 interface TantanganProps {
   gerak: Aksi
   nada: Nada
-  hadiah: (kata: string) => void
+  hadiah: () => void
   bunyi: (n: number) => void
   lanjut: () => void
 }
@@ -92,7 +93,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
       else if (salah > 1) nada.ucap(h, 'semangat')
       else nada.ucap(h)
     }
-    if (lengkap) hadiah(gerak.kata)
+    if (lengkap) hadiah()
     else bunyi(jumlah)
     if (p.suara && gerak.kata === 'menyeberang') nada.efek('papan')
     if (p.suara && gerak.kata === 'dorong' && (posisi + 1 === kata.length)) nada.efek('batu')
