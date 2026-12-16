@@ -1,9 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { Aksi } from '../data/aksi'
+import { aksi, type Aksi } from '../data/aksi'
 import { Bubu, Kiko } from './Karakter'
-import { Lembah } from './Lembah'
+import { Lembah, TepiJalan } from './Lembah'
 import { Batu, Jembatan, Kue } from './Rintangan'
+import { perintah } from '../lib/ketik'
 import './adegan.css'
+
+export const durasiLintasan = 4600
 
 interface Props {
   gerak: Aksi
@@ -13,7 +16,7 @@ interface Props {
   kata: string
 }
 
-function Benda({ gerak, progres, jumlah, kata: teks }: Props) {
+function Benda({ gerak, progres, jumlah, kata: teks }: Omit<Props, 'tujuan'>) {
   const { kata } = gerak
   switch (kata) {
     case 'lompat':
@@ -61,8 +64,22 @@ function Benda({ gerak, progres, jumlah, kata: teks }: Props) {
   }
 }
 
+// Batu dan kedua tokoh tetap di garis awal. Aksi terakhir (menari) diwakili kue.
+function Pratinjau() {
+  return (
+    <>
+      {aksi.slice(1, -1).map(gerak => (
+        <div key={gerak.kata} className={`benda pos-${gerak.kata}`}>
+          <Benda gerak={gerak} kata={perintah(gerak)} progres={0} jumlah={0} />
+        </div>
+      ))}
+      <Kue />
+    </>
+  )
+}
+
 export function Adegan({ children, ...props }: Props & { children: ReactNode }) {
-  const { gerak: { kata }, jumlah, progres } = props
+  const { gerak: { kata }, jumlah, progres, tujuan } = props
   const selesai = progres === 1
   const posisi = {
     lari: [58 * progres, 0],
@@ -75,23 +92,31 @@ export function Adegan({ children, ...props }: Props & { children: ReactNode }) 
     berjinjit: [58 * progres, 0],
     menyeberang: [selesai ? 60 : 6 * progres, 0],
   }[kata]
-  const langkah = { '--maju': `${posisi[0]}cqw` } as CSSProperties
+  const langkah = {
+    '--maju': `${posisi[0]}cqw`,
+    '--durasi-lintasan': `${durasiLintasan}ms`,
+  } as CSSProperties
   const gerakan = { transform: `translate(var(--maju), ${posisi[1]}%)` }
   const benda = kata === 'dorong' && selesai ? { transform: 'translateX(85%)' } :
     kata === 'dorong' || kata === 'naik' ? gerakan : undefined
 
   return (
-    <div className={`adegan ${kata} ${selesai ? 'jalan' : ''}`} style={langkah}>
+    <div className={`adegan ${kata} ${selesai ? 'jalan' : tujuan ? 'pratinjau' : ''}`} style={langkah}>
       <div className="pemandangan" aria-hidden="true">
         <Lembah />
-        <div className="benda" style={benda}><Benda {...props} /></div>
-        {(props.tujuan || kata === 'lari' || kata === 'menari') && <Kue />}
-        <div className="rombongan">
-          <div className="pelari teman" style={gerakan}>
-            <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />
-          </div>
-          <div className="pelari pemimpin" style={gerakan}>
-            <Kiko key={jumlah} className={jumlah ? 'gerak' : ''} senang={selesai} dorong={kata === 'dorong' && jumlah > 0 && !selesai} />
+        <div className="lintasan">
+          <TepiJalan halaman={0} />
+          {tujuan && [1, 2, 3].map(i => <TepiJalan key={i} halaman={i} />)}
+          <div className="benda" style={benda}><Benda {...props} /></div>
+          {tujuan && <Pratinjau />}
+          {(kata === 'lari' || kata === 'menari') && <Kue />}
+          <div className="rombongan">
+            <div className="pelari teman" style={gerakan}>
+              <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />
+            </div>
+            <div className="pelari pemimpin" style={gerakan}>
+              <Kiko key={jumlah} className={jumlah ? 'gerak' : ''} senang={selesai} dorong={kata === 'dorong' && jumlah > 0 && !selesai} />
+            </div>
           </div>
         </div>
       </div>

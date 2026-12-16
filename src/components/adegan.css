@@ -8,7 +8,7 @@
   container-type: size;
   background: #8fd3ed;
 }
-.pemandangan, .pemandangan > *, .pelari {
+.pemandangan, .pemandangan > *, .lintasan > *, .tepi-jalan > *, .pelari {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -155,3 +155,26 @@
   to { transform: scale(1.12); }
 }
 .menari:not(.jalan) .musik { left: 23%; bottom: 35%; font-size: min(11cqh, 5cqw); }
+
+/* Kamera pergi, berhenti di bendera, lalu kembali lebih cepat ke batu. */
+.pratinjau .ucapan::after { display: none; }
+.pratinjau .ucapan.dialog { top: 10dvh; }
+.pratinjau .balok { left: 111%; }
+.pratinjau .sungai { left: 146%; width: 33%; }
+.pratinjau .kucing { left: 180%; bottom: 13%; height: 27%; }
+.pos-tiup .kincir { left: 210%; height: 46%; }
+.pos-putar .kincir { left: 241%; height: 43%; }
+.pratinjau .lift { left: 273%; width: 20%; height: 56%; bottom: 12%; }
+.pratinjau .bendera { left: 329%; height: min(46%, 26cqw); }
+.pratinjau .kue { left: 338%; right: auto; animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pratinjau .lintasan { animation: menyusuri var(--durasi-lintasan) ease-in-out; }
+}
+@keyframes menyusuri {
+  0%, 100% { transform: translateX(0); }
+  50%, 75% { transform: translateX(-285%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pratinjau .lintasan { transform: translateX(-285%); }
+}
