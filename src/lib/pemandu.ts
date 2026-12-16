@@ -1,12 +1,17 @@
 import rekaman from '../data/dayyana.mp3'
 import { klip, type Klip } from '../data/suara'
 
+interface Pesan {
+  nama: Klip
+  ejaan: boolean
+}
+
 // Satu rekaman lokal untuk seluruh jalur agar tiap ketikan tidak perlu jaringan.
 export class Pemandu {
   private rekaman?: Promise<AudioBuffer>
-  private antrean: Klip[] = []
+  private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
-  private aktif?: Klip
+  private aktif?: Pesan
 
   get berbicara() {
     return this.aktif !== undefined
@@ -25,18 +30,20 @@ export class Pemandu {
   ucap(ctx: AudioContext, ...pesan: Klip[]) {
     // Huruf yang benar tetap terdengar berurutan. Ketikan baru boleh
     // memotong instruksi atau semangat yang sudah tidak relevan.
-    if (this.aktif?.length === 1) {
-      this.antrean = this.antrean.filter(k => k.length === 1)
+    if (this.aktif?.ejaan) {
+      this.antrean = this.antrean.filter(k => k.ejaan)
     } else {
       this.diam()
     }
-    this.antrean.push(...pesan)
+    // Huruf yang mengikuti pengingat ikut dibatalkan saat anak sudah menjawab.
+    this.antrean.push(...pesan.map((nama, i) => ({ nama, ejaan: i === 0 && nama.length === 1 })))
     if (!this.aktif) void this.putar(ctx)
   }
 
   private async putar(ctx: AudioContext) {
-    const nama = this.aktif = this.antrean.shift()
-    if (!nama) return
+    this.aktif = this.antrean.shift()
+    if (!this.aktif) return
+    const { nama } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
       this.rekaman ??= fetch(rekaman)

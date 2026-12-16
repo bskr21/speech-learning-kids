@@ -6,8 +6,10 @@ Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan 
 
 Buka `/main` di jendela yang lebih lebar daripada tinggi. Saat layar tegak, permainan disembunyikan, suara dan mikrofon dihentikan. Putar kembali untuk melanjutkan soal dan huruf yang sama. Memuat ulang halaman hanya memulihkan progres kata yang sudah selesai.
 
-- Buka `/main#ketik` untuk langsung mencoba **Jalur Aksi**. Gunakan keyboard fisik atau ketuk papan ketik di layar. Tidak perlu mikrofon, tombol mulai, atau Enter setelah setiap kata.
-- Ketik **PUSH** tiga kali agar batu menggelinding, **LOMPAT** untuk melewati balok, lalu **JEMBATAN** untuk memasang delapan papan. Enam aksi berikutnya menyusul otomatis. Satu bintang diberikan per rintangan. Salah ketik tidak mengurangi progres.
+- Pilih **Main** di beranda untuk mendengar perkenalan Kiko dan Bubu di Jalur Aksi. Setiap adegan menampilkan dialog sebelum kata dan papan ketik muncul otomatis. **Lanjut** mempercepat dialog. Gunakan keyboard fisik atau papan ketik di layar.
+- Ketik **DORONG** tiga kali agar batu menggelinding, **LOMPAT** untuk melewati balok, lalu **JEMBATAN** untuk memasang delapan papan. Setelah melewati kucing tidur, hidupkan kincir dan buka kunci lift. Naik ke puncak, lari ke bendera lalu menari di pesta kue stroberi.
+- Satu bintang diberikan per rintangan. Salah ketik tidak mengurangi progres. Setelah dua kesalahan di posisi yang sama, panduan mengingatkan hurufnya. Hanya **Petunjuk** yang menyorot tombol sampai ketikan berikutnya.
+- Rekaman Dayyana dari ElevenLabs ada di `src/data/dayyana.mp3` dengan indeks dalam milidetik di `src/data/suara.ts`. Dialog, nama, dan instruksi dalam rekaman harus disesuaikan bersama teks di `src/data/aksi.ts`. Jalur Aksi tidak memerlukan mikrofon atau akses API ElevenLabs ketika dimainkan.
 - Huruf kapital dan kecil sama-sama diterima. Menahan tombol tidak mengisi huruf berikutnya. Tekan jeda atau putar ke posisi tegak untuk beristirahat.
 - **Pesta Lentera** di peta tetap menyediakan 30 kata untuk latihan tambahan. Mode Eja huruf menerima keyboard, pilihan huruf, atau mikrofon opsional. Tanda hubung dilewati otomatis.
 

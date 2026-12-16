@@ -1,13 +1,14 @@
 import type { Aksi } from '../data/aksi'
 import { Bubu, Kiko } from './Karakter'
 import { Lembah } from './Lembah'
-import { Batu, Jembatan } from './Rintangan'
+import { Batu, Jembatan, Kue } from './Rintangan'
 import './adegan.css'
 
 interface Props {
   gerak: Aksi
   progres: number
   jumlah: number
+  tujuan: boolean
   kata: string
 }
 
@@ -81,6 +82,7 @@ export function Adegan(props: Props) {
     <div className={`adegan ${kata} ${selesai ? 'jalan' : ''}`} aria-hidden="true">
       <Lembah />
       <div className="benda" style={benda}><Benda {...props} /></div>
+      {(props.tujuan || kata === 'lari' || kata === 'menari') && <Kue />}
       <div className="rombongan">
         <div className="pelari teman" style={gerakan}>
           <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />

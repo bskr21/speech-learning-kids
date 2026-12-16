@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
-import { aksi, tingkat, type Aksi } from '../data/aksi'
+import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
 import { klip, type Klip } from '../data/suara'
 import { usePengaturan } from '../lib/settings'
 import type { Nada } from '../lib/nada'
@@ -19,16 +19,16 @@ export function PetaAksi({ tuntas, pilih }: JalurProps) {
     <section className="jalur kartu" aria-labelledby="jalur">
       <div className="pengantar">
         <h2 className="judul-bab" id="jalur">Jalur Aksi</h2>
-        <p>Ketik setiap huruf untuk membantu Kiko dan Bubu.</p>
+        <p>Bantu Kiko dan Bubu mencapai pesta kue stroberi.</p>
         <strong>{jumlah}/{aksi.length} aksi</strong>
       </div>
       <button className="tombol mb-4" onClick={() => pilih(aksi[0])}>Mulai dari batu tidur →</button>
       <div className="tingkat">
-        {tingkat.map((nama, i) => (
+        {wilayahAksi.map((nama, i) => (
           <div key={nama}>
             <h3>{i + 1} · {nama}</h3>
             <div className="daftar-aksi">
-              {aksi.filter(a => a.level === i + 1).map(a => (
+              {aksi.slice(i * 3, i * 3 + 3).map(a => (
                 <button key={a.kata} onClick={() => pilih(a)}>
                   {tampil(perintah(a))}
                   {tuntas.includes(a.kata) && <span aria-label="selesai"> ✓</span>}
@@ -51,7 +51,6 @@ interface TantanganProps {
 }
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
-const semangat = ['coba', 'hampir', 'semangat', 'pelan', 'bisa'] as const
 const pujian = ['hore', 'hebat', 'asyik', 'keren'] as const
 const huruf = (h: string): h is Klip => h.length === 1 && h in klip
 
@@ -61,7 +60,10 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   const [jumlah, setJumlah] = useState(0)
   const [salah, setSalah] = useState(0)
   const [petunjuk, setPetunjuk] = useState(false)
-  const disapa = useRef(false)
+  const [urutan, setUrutan] = useState(0)
+  const pengantar = gerak.pembuka[urutan]
+  const pesta = gerak.kata === 'menari'
+  const nomor = aksi.indexOf(gerak)
   const responsTerakhir = useRef(-Infinity)
   const [jeda, setJeda] = useState(false)
   const [tersembunyi, setTersembunyi] = useState(document.hidden)
@@ -69,25 +71,25 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   const { kata, posisi, selesai, target, kali, putaran, progres } = langkahKetik(gerak, jumlah)
 
   function ketik(h: string) {
-    if (!aktif || !lanskap() || document.hidden || selesai || !huruf(h)) return
+    if (!aktif || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
     setPetunjuk(false)
     if (h !== target) {
-      const sekarang = performance.now()
-      if (sekarang - responsTerakhir.current > 1200) {
-        if (p.suara) nada.ucap(semangat[salah % semangat.length])
-        responsTerakhir.current = sekarang
-        setSalah(salah + 1)
+      setSalah(salah + 1)
+      if (!p.suara || !huruf(target)) return
+      if (salah === 0) nada.ucap('coba')
+      else if (salah === 1 || performance.now() - responsTerakhir.current > 3000) {
+        nada.ucap(salah === 1 ? 'ingat' : 'cari', target)
+        responsTerakhir.current = performance.now()
       }
       return
     }
-    responsTerakhir.current = -Infinity
     setSalah(0)
     setJumlah(jumlah + 1)
     const lengkap = langkahKetik(gerak, jumlah + 1).selesai
     if (p.suara) {
-      const nomor = aksi.indexOf(gerak)
-      if (lengkap) nada.ucap(h, nomor === aksi.length - 1 ? 'menang' : pujian[nomor % pujian.length])
+      if (lengkap) nada.ucap(h, pesta ? 'akhir' : pujian[nomor % pujian.length])
       else if (posisi + 1 === kata.length) nada.ucap(h, putaran === 1 ? 'dua' : 'satu')
+      else if (salah > 1) nada.ucap(h, 'semangat')
       else nada.ucap(h)
     }
     if (lengkap) hadiah(gerak.kata)
@@ -104,7 +106,10 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     if (document.hidden) nada.tutup()
     setTersembunyi(document.hidden)
   })
-  const pindah = useEffectEvent(lanjut)
+  const maju = useEffectEvent(() => {
+    if (pengantar) setUrutan(urutan + 1)
+    else lanjut()
+  })
 
   useEffect(() => {
     const tombol = (e: KeyboardEvent) => tekan(e)
@@ -118,16 +123,17 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   }, [])
 
   useEffect(() => {
-    if (!aktif || !selesai) return
-    // Pertahankan waktu animasi dan tunggu pujian, dengan batas jika audio macet.
-    const batas = performance.now() + 8000
+    if (!aktif || (!pengantar && !selesai)) return
+    // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
+    const durasi = pengantar ? klip[pengantar][1] + 300 : pesta ? 5400 : 2300
+    const batas = performance.now() + (pengantar ? durasi + 2000 : 11000)
     function cek() {
       if (nada.pemandu.berbicara && performance.now() < batas) timer = window.setTimeout(cek, 100)
-      else pindah()
+      else maju()
     }
-    let timer = window.setTimeout(cek, 2300)
+    let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, selesai, nada])
+  }, [aktif, selesai, nada, pengantar, pesta])
 
   function ulangi() {
     if (putaran > 1) nada.ucap(putaran === 2 ? 'dua' : 'satu')
@@ -135,42 +141,59 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   }
   const pandu = useEffectEvent(() => {
     if (selesai) return
-    if (gerak.kata === 'dorong' && !disapa.current && !jumlah) nada.ucap('sapa', gerak.kata)
+    if (pengantar) nada.ucap(pengantar)
     else ulangi()
-    disapa.current = true
   })
 
   useEffect(() => {
     if (!aktif || !p.suara) return
-    const mulai = window.setTimeout(() => pandu(), 0)
-    const timer = window.setInterval(() => nada.efek('burung'), 5100)
-    return () => {
-      window.clearTimeout(mulai)
-      window.clearInterval(timer)
-      nada.pemandu.diam()
-    }
-  }, [aktif, p.suara, nada])
+    pandu()
+    return () => nada.pemandu.diam()
+  }, [aktif, p.suara, nada, pengantar])
 
-  const pesan = selesai ? gerak.hasil : salah ? `Coba huruf ${tampil(target)}, ya!` : gerak.misi.replace('PUSH', tampil('push'))
+  useEffect(() => {
+    if (!aktif || !p.suara) return
+    if (pesta) return nada.musik()
+    const timer = window.setInterval(() => nada.efek('burung'), 5100)
+    return () => window.clearInterval(timer)
+  }, [aktif, p.suara, nada, pesta])
+
+  const pesan = pengantar ? dialog[pengantar] : selesai ? gerak.hasil
+    : salah > 1 ? `Ingat, Ken. Tekan huruf ${tampil(target)}!`
+    : salah ? 'Yuk, coba lagi!' : gerak.misi.replace('DORONG', tampil('dorong'))
   return (
     <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
-      <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} />
-      <div className={selesai ? 'ucapan sukses' : 'ucapan'}>
+      <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'} />
+      <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
         <p role="status">{pesan}</p>
-        <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
+        {!pengantar && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
           {[...kata].map((h, i) =>
             <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
               {tampil(h)}
             </span>)}
-        </div>
-        {kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
+        </div>}
+        {!pengantar && kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
           {[1, 2, 3].map(n => <span key={n} className={n < putaran || selesai ? 'penuh' : n === putaran ? 'kini' : ''}>{n}</span>)}
         </div>}
       </div>
       <button className="kendali-jeda" aria-label={jeda ? 'Teruskan' : 'Jeda'} aria-pressed={jeda}
         onClick={() => { nada.tutup(); setJeda(!jeda) }}>{jeda ? '▶' : 'Ⅱ'}</button>
       {jeda && <div className="istirahat"><button className="tombol" onClick={() => setJeda(false)}>▶ Lanjut bermain</button></div>}
-      <div className="papan-ketik" role="group" aria-label="Papan ketik">
+      {pengantar || (pesta && selesai) ? (
+        <div className="jalur-cerita">
+          <div>
+            <p>{pengantar === 'sapa' ? 'Kiko dan Bubu' : selesai ? 'Pesta kue stroberi' : 'Menuju kue stroberi'}</p>
+            <ol aria-label="Perjalanan">
+              {aksi.map((a, i) => <li key={a.kata} aria-current={i === nomor ? 'step' : undefined}>
+                {i < nomor || selesai ? '✓' : i + 1}
+              </li>)}
+            </ol>
+          </div>
+          <button className="tombol" disabled={!aktif} onClick={() => pengantar ? setUrutan(urutan + 1) : lanjut()}>
+            {pengantar ? 'Lanjut' : 'Peta'} →
+          </button>
+        </div>
+      ) : <div className="papan-ketik" role="group" aria-label="Papan ketik">
         <p className="sr-only" aria-live="polite">{selesai ? gerak.hasil : `Huruf berikutnya ${tampil(target)}`}</p>
         {baris.map(teks =>
           <div key={teks}>
@@ -191,7 +214,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
           }}>
           <span aria-hidden="true">💡</span> Petunjuk
         </button>
-      </div>
+      </div>}
     </section>
   )
 }

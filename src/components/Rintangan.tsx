@@ -37,3 +37,21 @@ export function Jembatan({ kata, jumlah }: { kata: string; jumlah: number }) {
     </div>
   )
 }
+
+export function Kue() {
+  return (
+    <svg className="kue" viewBox="0 0 180 152" stroke="#602e45" strokeWidth="4" strokeLinejoin="round">
+      <path d="M76 114L71 136H52Q45 136 45 144H135Q135 136 128 136H109L104 114" fill="#70cfc5" />
+      <rect x="6" y="102" width="168" height="17" rx="9" fill="#aff3ec"/>
+      <rect x="19" y="48" width="142" height="56" rx="9" fill="#ffbf69"/>
+      <path d="M20 78H160V91H20Z" fill="#ff7291" strokeWidth="3"/>
+      <path d="M16 62V51Q16 38 32 38H148Q164 38 164 51V62Q157 76 144 61Q132 56 129 72Q119 87 109 69Q105 55 93 62Q81 75 69 62Q61 54 53 70Q42 85 35 66Q23 75 16 62Z" fill="#fff8db"/>
+      {[47, 90, 133].map(x =>
+        <g key={x} transform={`translate(${x} 28)`}>
+          <path d="M-16 4Q-16-15 0-15T16 4Q14 21 0 21T-16 4" fill="#fa495e"/>
+          <path d="M-10-10L-16-21L-3-18L0-25L5-17L16-22L10-10Z" fill="#89c84d" strokeWidth="3"/>
+          <path d="M-6-2V3M6-2V3M0 8V13" stroke="#ffefac" strokeWidth="3"/>
+        </g>)}
+    </svg>
+  )
+}

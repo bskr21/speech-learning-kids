@@ -2,7 +2,6 @@ import type { Aksi } from '../data/aksi'
 
 // Pertahankan kunci progres lama walau perintah yang diketik berubah.
 export function perintah(gerak: Aksi) {
-  if (gerak.kata === 'dorong') return 'push'
   if (gerak.kata === 'menyeberang') return 'jembatan'
   return gerak.kata
 }

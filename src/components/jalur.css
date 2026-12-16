@@ -279,3 +279,37 @@
   .permainan:has(.tantangan) .skor { top: 115%; }
   .tantangan .ucapan.sukses { top: 5%; }
 }
+
+.ucapan.dialog {
+  top: 14%;
+  max-width: 48vw;
+  text-wrap: balance;
+  font-size: min(3.8dvh, 2.6vw);
+  padding: .7em 1em;
+}
+.jalur-cerita {
+  position: absolute;
+  inset: 69% 0 0;
+  border-top: .65dvh solid #77432f;
+  box-shadow: inset 0 .7dvh #ffc77b;
+  background: linear-gradient(#ac6944, #824330);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6vw;
+  padding-bottom: env(safe-area-inset-bottom);
+  font-size: min(4.1dvh, 3vw, 2rem);
+}
+.jalur-cerita p { color: #fff9dd; text-shadow: 0 .1em #602e45; }
+.jalur-cerita ol { display: flex; gap: .48em; margin-top: .35em; }
+.jalur-cerita li {
+  border-radius: 50%;
+  width: 1.7em;
+  text-align: center;
+  line-height: 1.7;
+  background: #b8ec96;
+  box-shadow: 0 .14em #633933;
+}
+.jalur-cerita li[aria-current] { background: #ffce42; outline: .1em solid #fffbeb; }
+.jalur-cerita li[aria-current] ~ li { background: #ffe6c0; }
+.jalur-cerita .tombol { font-size: .93em; min-height: 2.6em; padding: .5em .9em; }

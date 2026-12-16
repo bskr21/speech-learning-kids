@@ -66,6 +66,46 @@ export class Nada {
     })
   }
 
+  musik() {
+    const ctx = this.buka()
+    if (!ctx) return
+    const keluaran = ctx.createGain()
+    keluaran.connect(ctx.destination)
+    // Dua birama melodi pentatonik dan bas bergantian pada 120 BPM.
+    const melodi = [2, 4, 5, 4, 3, -1, 2, 3, 4, 5, 7, 5, 4, -1, 3, 1]
+    const bas = [2, 0, 3, 1, 2, 4, 0, 0]
+    let langkah = 0
+    const petik = (hz: number, waktu: number, volume: number) => {
+      const nada = ctx.createOscillator()
+      const amplop = ctx.createGain()
+      nada.frequency.value = hz
+      nada.type = 'triangle'
+      amplop.gain.setValueAtTime(0, waktu)
+      amplop.gain.linearRampToValueAtTime(volume, waktu + .012)
+      amplop.gain.exponentialRampToValueAtTime(.0001, waktu + .36)
+      nada.connect(amplop).connect(keluaran)
+      nada.start(waktu)
+      nada.stop(waktu + .38)
+    }
+    const ketuk = () => {
+      if (ctx.state !== 'running') return
+      const t = ctx.currentTime
+      keluaran.gain.setTargetAtTime(this.pemandu.berbicara ? .025 : .07, t, .035)
+      petik(tangga[bas[langkah / 2]] / 4, t, 1)
+      petik(tangga[melodi[langkah]], t, .8)
+      const sela = melodi[langkah + 1]
+      if (sela >= 0) petik(tangga[sela], t + .25, .55)
+      langkah = (langkah + 2) % melodi.length
+    }
+    keluaran.gain.value = .025
+    ketuk()
+    const timer = window.setInterval(ketuk, 500)
+    return () => {
+      window.clearInterval(timer)
+      keluaran.disconnect()
+    }
+  }
+
   tutup() {
     this.pemandu.diam()
     void this.audio?.close().catch(() => {})

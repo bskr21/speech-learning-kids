@@ -1,16 +1,30 @@
 import { normalisasi } from '../lib/match'
 
-export const tingkat = ['Mudah', 'Sedang', 'Menantang']
+export const wilayahAksi = ['Tepi sungai', 'Kaki bukit', 'Puncak pesta']
+export const dialog = {
+  sapa: 'Hai, Kenzra! Aku Kiko, dan ini temanku Bubu.',
+  kue: 'Ada kue stroberi di garis akhir! Mau ikut, Ken?',
+  batu: 'Wah, batu tidur ini menutup jalan kita!',
+  balok: 'Awas, Ken! Ada balok di tepi sungai!',
+  sungai: 'Oh, papannya hilang! Bagaimana kita menyeberang?',
+  kucing: 'Ssst, Ken. Ada kucing tidur di seberang sungai.',
+  kincir: 'Lihat, Ken! Kincir penggerak lift ini berhenti.',
+  roda: 'Kincirnya hidup! Roda warna ini kunci liftnya.',
+  lift: 'Klik! Liftnya siap membawa kita ke puncak.',
+  bendera: 'Itu bendera merahnya, Ken! Kuemu sudah dekat!',
+  pesta: 'Hore, kita sampai! Yuk, rayakan sebelum makan kue!',
+}
+
 export const aksi = [
-  { kata: 'dorong', level: 2, misi: 'Ketik PUSH 3 kali untuk mendorong!', hasil: 'Hore! Batunya menggelinding!' },
-  { kata: 'lompat', level: 2, misi: 'Ketik agar kita melompat!', hasil: 'Hup! Kita melompati balok kayu.' },
-  { kata: 'menyeberang', level: 3, misi: 'Ketik untuk memasang papan!', hasil: 'Jembatan jadi! Ayo menyeberang!' },
-  { kata: 'lari', level: 1, misi: 'Ayo ke bendera merah!', hasil: 'Kiko dan Bubu berlari ke garis akhir.' },
-  { kata: 'tiup', level: 1, misi: 'Buat kincir berputar!', hasil: 'Tiupanmu memutar kincir!' },
-  { kata: 'naik', level: 1, misi: 'Ayo naik ke atas pohon!', hasil: 'Kiko dan Bubu naik bersama.' },
-  { kata: 'putar', level: 2, misi: 'Putar roda warna!', hasil: 'Roda berputar sampai berhenti.' },
-  { kata: 'menari', level: 3, misi: 'Ayo ikuti irama musik!', hasil: 'Asyik! Kiko dan Bubu menari.' },
-  { kata: 'berjinjit', level: 3, misi: 'Ssst, ada kucing tidur!', hasil: 'Kita berjinjit. Kucing tetap tidur.' },
+  { kata: 'dorong', pembuka: ['sapa', 'kue', 'batu'], misi: 'Ketik DORONG tiga kali, ya!', hasil: 'Hore! Batunya menggelinding!' },
+  { kata: 'lompat', pembuka: ['balok'], misi: 'Ketik agar kita melompat!', hasil: 'Hup! Kita sampai di sungai.' },
+  { kata: 'menyeberang', pembuka: ['sungai'], misi: 'Ketik untuk memasang papan!', hasil: 'Jembatan jadi! Ayo menyeberang!' },
+  { kata: 'berjinjit', pembuka: ['kucing'], misi: 'Pelan-pelan, ya!', hasil: 'Kita lewat tanpa membangunkan kucing.' },
+  { kata: 'tiup', pembuka: ['kincir'], misi: 'Buat kincir berputar!', hasil: 'Kincirnya berputar lagi!' },
+  { kata: 'putar', pembuka: ['roda'], misi: 'Buka kunci lift!', hasil: 'Kunci lift terbuka!' },
+  { kata: 'naik', pembuka: ['lift'], misi: 'Ayo naik ke puncak!', hasil: 'Kita sampai di puncak!' },
+  { kata: 'lari', pembuka: ['bendera'], misi: 'Ayo ke bendera merah!', hasil: 'Kita sampai di garis akhir!' },
+  { kata: 'menari', pembuka: ['pesta'], misi: 'Ayo ikuti irama musik!', hasil: 'Selamat, Ken! Ini kue stroberi untukmu!' },
 ] as const
 export type Aksi = typeof aksi[number]
 

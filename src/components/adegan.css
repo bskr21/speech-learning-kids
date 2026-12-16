@@ -128,3 +128,21 @@
   mix-blend-mode: multiply;
   pointer-events: none;
 }
+
+.adegan .kue {
+  inset: auto 6% 15% auto;
+  width: min(17cqw, 40cqh);
+  height: auto;
+  filter: drop-shadow(0 1cqh .4cqh #66332f44);
+}
+.lari .kue { right: 1%; width: min(11cqw, 25cqh); }
+.menari .kue { right: 9%; }
+@media (prefers-reduced-motion: no-preference) {
+  .kue { animation: pasang .5s ease-out; }
+  .jalan.menari .kue { animation: hadiah .65s ease-out both; transform-origin: bottom center; }
+}
+@keyframes hadiah {
+  50% { transform: translateY(-10%) scale(1.25); }
+  to { transform: scale(1.12); }
+}
+.menari:not(.jalan) .musik { left: 23%; bottom: 35%; font-size: min(11cqh, 5cqw); }

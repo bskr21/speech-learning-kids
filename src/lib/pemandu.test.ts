@@ -63,3 +63,24 @@ it('melepas antrean ketika rekaman tidak tersedia', async () => {
   p.ucap(ctx, 'h', 'hore')
   await vi.waitFor(() => expect(p.berbicara).toBe(false))
 })
+
+it('mengganti pengingat dengan jawaban benar tanpa membacakan huruf dua kali', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  p.ucap(ctx, 'd')
+  p.ucap(ctx, 'ingat', 'o')
+  p.ucap(ctx, 'o', 'semangat')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  await lanjut()
+  expect(putar.mock.calls.map(([, awal]) => Math.round(awal * 1000))).toEqual(
+    [klip.d[0], klip.o[0], klip.semangat[0]],
+  )
+})
+
+it('menyebut huruf sasaran sesudah pengingat', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  p.ucap(ctx, 'ingat', 'a')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  expect(putar).toHaveBeenLastCalledWith(0, klip.a[0] / 1000, klip.a[1] / 1000)
+})
