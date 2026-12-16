@@ -1,3 +1,5 @@
+export const jedaEjaMs = 650
+
 // Suara Dayyana (ElevenLabs). Waktu mulai dan durasi dalam milidetik.
 export const klip = {
   sapa: [0, 3800],

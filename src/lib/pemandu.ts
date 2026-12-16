@@ -1,5 +1,5 @@
 import rekaman from '../data/dayyana.mp3'
-import { klip, type Klip } from '../data/suara'
+import { jedaEjaMs, klip, type Klip } from '../data/suara'
 
 interface Pesan {
   nama: Klip
@@ -52,7 +52,7 @@ export class Pemandu {
   baca(ctx: AudioContext, urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {
     this.tambah(ctx, urutan.map((nama, i) => ({
       nama, ejaan: false,
-      jeda: i < urutan.length - 1 ? 150 : 0,
+      jeda: i < urutan.length - 1 ? jedaEjaMs : 0,
       mulai: () => mulai(i),
       selesai: i === urutan.length - 1 ? selesai : undefined,
     })))

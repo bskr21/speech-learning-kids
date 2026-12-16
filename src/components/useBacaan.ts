@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { Aksi } from '../data/aksi'
-import { klip } from '../data/suara'
+import { jedaEjaMs, klip } from '../data/suara'
 import { bacaan, type Bagian } from '../lib/bacaan'
 import type { Nada } from '../lib/nada'
 
@@ -26,7 +26,7 @@ export function useBacaan(gerak: Aksi, aktif: boolean, suara: boolean, nada: Nad
       const item = urutan[++indeks]
       if (!item) return selesaiBaca()
       setBagian(item)
-      timer = window.setTimeout(tanpaSuara, item.nama === 'ikutiAku' ? 1800 : item.kotak ? 580 : 2300)
+      timer = window.setTimeout(tanpaSuara, item.indeks !== undefined ? 430 + jedaEjaMs : 2300)
     }
 
     // Selama antrean masih berkurang, tunggu sampai huruf terakhir dibaca.
@@ -43,7 +43,7 @@ export function useBacaan(gerak: Aksi, aktif: boolean, suara: boolean, nada: Nad
         window.clearTimeout(timer)
         indeks = i
         setBagian(urutan[i])
-        timer = window.setTimeout(tanpaSuara, klip[urutan[i].nama][1] + 1000)
+        timer = window.setTimeout(tanpaSuara, klip[urutan[i].nama][1] + jedaEjaMs + 1000)
       }, selesaiBaca)
     } else tanpaSuara()
 

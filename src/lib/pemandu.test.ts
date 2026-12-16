@@ -85,21 +85,22 @@ it('menyebut huruf sasaran sesudah pengingat', async () => {
   expect(putar).toHaveBeenLastCalledWith(0, klip.a[0] / 1000, klip.a[1] / 1000)
 })
 
-it('menyinkronkan tampilan dengan klip dan menunggu kalimat terakhir selesai', async () => {
+it('menunggu 650 ms antarklip ejaan dan menyelesaikan bacaan sesudah kalimat terakhir', async () => {
   const { p, ctx, putar, lanjut } = pemutar()
   const mulai = vi.fn()
   const selesai = vi.fn()
   p.ucap(ctx, 'a', 'mantap', 't')
   p.ucap(ctx, 't')
-  p.baca(ctx, ['lom', 'pat', 'contohLompat'], mulai, selesai)
+  const urutan = ['ikutiAku', 't', 'i', 'u', 'p', 'ti', 'up', 'contohTiup'] as const
+  p.baca(ctx, [...urutan], mulai, selesai)
   await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
   await lanjut()
   expect(mulai).not.toHaveBeenCalled()
   vi.useFakeTimers()
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < urutan.length; i++) {
     await lanjut()
     if (i > 0) {
-      await vi.advanceTimersByTimeAsync(149)
+      await vi.advanceTimersByTimeAsync(649)
       expect(mulai).toHaveBeenCalledTimes(i)
       await vi.advanceTimersByTimeAsync(1)
     }
@@ -120,7 +121,7 @@ it('tidak meneruskan sorotan atau pindah adegan setelah jeda', async () => {
   vi.useFakeTimers()
   await lanjut()
   p.diam()
-  await vi.advanceTimersByTimeAsync(200)
+  await vi.advanceTimersByTimeAsync(700)
   expect(mulai).toHaveBeenCalledOnce()
   expect(selesai).not.toHaveBeenCalled()
 })
