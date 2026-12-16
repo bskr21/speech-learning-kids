@@ -3,7 +3,7 @@ import { aksi } from '../data/aksi'
 import { klip } from '../data/suara'
 import { Pemandu } from './pemandu'
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 function pemutar() {
   const putar = vi.fn()
@@ -83,4 +83,59 @@ it('menyebut huruf sasaran sesudah pengingat', async () => {
   await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
   await lanjut()
   expect(putar).toHaveBeenLastCalledWith(0, klip.a[0] / 1000, klip.a[1] / 1000)
+})
+
+it('menunggu 650 ms antarklip ejaan dan menyelesaikan bacaan sesudah kalimat terakhir', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  const mulai = vi.fn()
+  const selesai = vi.fn()
+  p.ucap(ctx, 'a', 'mantap', 't')
+  p.ucap(ctx, 't')
+  const urutan = ['ikutiAku', 't', 'i', 'u', 'p', 'ti', 'up', 'contohTiup'] as const
+  p.baca(ctx, [...urutan], mulai, selesai)
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  expect(mulai).not.toHaveBeenCalled()
+  vi.useFakeTimers()
+  for (let i = 0; i < urutan.length; i++) {
+    await lanjut()
+    if (i > 0) {
+      await vi.advanceTimersByTimeAsync(649)
+      expect(mulai).toHaveBeenCalledTimes(i)
+      await vi.advanceTimersByTimeAsync(1)
+    }
+    expect(mulai).toHaveBeenLastCalledWith(i)
+    expect(selesai).not.toHaveBeenCalled()
+  }
+  await lanjut()
+  expect(selesai).toHaveBeenCalledOnce()
+  expect(p.berbicara).toBe(false)
+})
+
+it('tidak meneruskan sorotan atau pindah adegan setelah jeda', async () => {
+  const { p, ctx, lanjut } = pemutar()
+  const mulai = vi.fn()
+  const selesai = vi.fn()
+  p.baca(ctx, ['do', 'rong'], mulai, selesai)
+  await vi.waitFor(() => expect(mulai).toHaveBeenCalledWith(0))
+  vi.useFakeTimers()
+  await lanjut()
+  p.diam()
+  await vi.advanceTimersByTimeAsync(700)
+  expect(mulai).toHaveBeenCalledOnce()
+  expect(selesai).not.toHaveBeenCalled()
+})
+
+it('hanya menandai pujian yang sempat diputar setelah hurufnya', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  const batal = vi.fn()
+  const mulai = vi.fn()
+  p.instruksi(ctx, ['t', 'mantap', 'i'], batal)
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  p.instruksi(ctx, ['i', 'sipMana', 'u'], mulai)
+  await lanjut()
+  expect(mulai).not.toHaveBeenCalled()
+  await lanjut()
+  expect(mulai).toHaveBeenCalledOnce()
+  expect(batal).not.toHaveBeenCalled()
 })

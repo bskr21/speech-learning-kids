@@ -189,8 +189,14 @@
   .permainan:has(.tantangan) .skor { position: absolute; top: 100%; left: .5rem; font-size: .95rem; }
   .ucapan { top: 10%; font-size: min(3.6dvh, 2.2vw); }
 }
-.tantangan .ucapan.sukses { top: 1.8%; padding-block: .4em; }
-.tantangan .sukses .ejaan, .tantangan .sukses .dorongan { display: none; }
+.ucapan.sukses { max-width: 58vw; text-wrap: balance; }
+.bacaan span { padding-inline: .14em; }
+.bacaan .dibaca {
+  background: #ffce4b;
+  box-shadow: 0 .08em #bc7425;
+  outline: .07em solid;
+  transform: translateY(-.08em);
+}
 .permainan:has(.tantangan) .skor {
   display: flex; align-items: center; gap: .22em;
   background: #fff7dc; border-radius: 2em; padding: .05em .55em;
@@ -198,7 +204,6 @@
 .istirahat { z-index: 1; }
 @media (max-width: 730px) {
   .permainan:has(.tantangan) .skor { top: 115%; }
-  .tantangan .ucapan.sukses { top: 5%; }
 }
 
 .ucapan.dialog {

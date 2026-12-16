@@ -1,9 +1,12 @@
 import rekaman from '../data/dayyana.mp3'
-import { klip, type Klip } from '../data/suara'
+import { jedaEjaMs, klip, type Klip } from '../data/suara'
 
 interface Pesan {
   nama: Klip
   ejaan: boolean
+  jeda?: number
+  mulai?: () => void
+  selesai?: () => void
 }
 
 // Satu rekaman lokal untuk seluruh jalur agar tiap ketikan tidak perlu jaringan.
@@ -12,12 +15,18 @@ export class Pemandu {
   private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
+  private jeda?: ReturnType<typeof setTimeout>
 
   get berbicara() {
     return this.aktif !== undefined
   }
 
+  get sisaHuruf() {
+    return (this.aktif?.ejaan ? 1 : 0) + this.antrean.filter(k => k.ejaan).length
+  }
+
   diam() {
+    clearTimeout(this.jeda)
     this.antrean = []
     this.aktif = undefined
     if (this.sumber) {
@@ -27,7 +36,29 @@ export class Pemandu {
     }
   }
 
-  ucap(ctx: AudioContext, ...pesan: Klip[]) {
+  ucap(ctx: AudioContext, ...audio: Klip[]) {
+    this.instruksi(ctx, audio)
+  }
+
+  instruksi(ctx: AudioContext, audio: Klip[], mulai?: () => void) {
+    // Tandai variasi saat frasanya benar-benar berbunyi, sesudah huruf jika benar.
+    const frasa = audio.findIndex(nama => nama.length > 1)
+    this.tambah(ctx, audio.map((nama, i) => ({
+      nama, ejaan: i === 0 && nama.length === 1,
+      mulai: i === frasa ? mulai : undefined,
+    })))
+  }
+
+  baca(ctx: AudioContext, urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {
+    this.tambah(ctx, urutan.map((nama, i) => ({
+      nama, ejaan: false,
+      jeda: i < urutan.length - 1 ? jedaEjaMs : 0,
+      mulai: () => mulai(i),
+      selesai: i === urutan.length - 1 ? selesai : undefined,
+    })))
+  }
+
+  private tambah(ctx: AudioContext, pesan: Pesan[]) {
     // Huruf yang benar tetap terdengar berurutan. Ketikan baru boleh
     // memotong instruksi atau semangat yang sudah tidak relevan.
     if (this.aktif?.ejaan) {
@@ -35,15 +66,14 @@ export class Pemandu {
     } else {
       this.diam()
     }
-    // Huruf yang mengikuti pengingat ikut dibatalkan saat anak sudah menjawab.
-    this.antrean.push(...pesan.map((nama, i) => ({ nama, ejaan: i === 0 && nama.length === 1 })))
+    this.antrean.push(...pesan)
     if (!this.aktif) void this.putar(ctx)
   }
 
   private async putar(ctx: AudioContext) {
     this.aktif = this.antrean.shift()
     if (!this.aktif) return
-    const { nama } = this.aktif
+    const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
       this.rekaman ??= fetch(rekaman)
@@ -58,11 +88,17 @@ export class Pemandu {
       sumber.buffer = buffer
       sumber.connect(ctx.destination)
       sumber.onended = () => {
+        if (this.sumber !== sumber) return
         this.sumber = undefined
-        void this.putar(ctx)
+        if (jeda) this.jeda = setTimeout(() => void this.putar(ctx), jeda)
+        else {
+          void this.putar(ctx)
+          selesai?.()
+        }
       }
       const [mulai, durasi] = klip[nama]
       sumber.start(0, mulai / 1000, durasi / 1000)
+      tampil?.()
     } catch {
       // Jika unduhan gagal, permainan berjalan dan ketukan berikut dapat mencoba lagi.
       if (this.sumber === sumber) this.diam()
