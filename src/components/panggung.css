@@ -1,0 +1,59 @@
+/* Panggung berlapis. Posisi Kiko mengikuti lima titik pada jalan. */
+.panggung {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(8rem, 24vw, 14rem);
+  border-radius: 1.25rem 1.25rem 0 0;
+  border-bottom: 3px solid var(--color-tinta);
+}
+.panggung > * { position: absolute; }
+.latar { inset: 0; width: 100%; height: 100%; }
+.tepi { bottom: 0; height: 100%; left: -3%; }
+.tepi.kanan { left: auto; right: -3%; transform: scaleX(-1); }
+.kiko, .bubu {
+  bottom: 20%;
+  height: 61%;
+  transform: translateX(-50%);
+  transition: left .52s cubic-bezier(.35,0,.3,1);
+  filter: drop-shadow(0 3px 1px #30174633);
+}
+.kiko svg, .bubu svg { height: 100%; width: auto; }
+.kiko { left: 42%; }
+.bubu { left: 60%; height: 42%; bottom: 39%; }
+.bubu .goyang { animation-iteration-count: 1; }
+.kiko .lompat { animation: lompat .54s ease-in-out; }
+@keyframes lompat {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-24%) rotate(6deg); }
+  82% { transform: translateY(1%) scaleY(.94); }
+}
+.jejak {
+  inset: auto 23% 2% 25%;
+  font-size: clamp(1rem, 3vw, 1.65rem);
+  line-height: 1;
+}
+.jejak span {
+  position: absolute;
+  bottom: 0;
+  background: var(--color-kartu);
+  border: 2px solid var(--color-tinta);
+  color: #82678b;
+  padding: .08em;
+  border-radius: 50%;
+  width: 1.4em;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.jejak .isi { background: #ffca37; color: #653444; box-shadow: 0 0 1rem #fff488; }
+.pesta { inset: 0 12% auto; display: flex; justify-content: space-between; height: 30%; }
+.pesta .lentera { height: 100%; width: auto; max-width: 15%; }
+.pesta ~ .kiko { height: 47%; }
+.pesta ~ .bubu { height: 36%; bottom: 27%; }
+.lentera { width: 2.3rem; flex: none; }
+.lentera.nyala { filter: drop-shadow(0 0 8px #ffcd4e); }
+.sampul .panggung { height: clamp(12rem, 34vw, 19rem); border: none; border-radius: 1.25rem; }
+
+.wilayah .wilayah-2 .kiko { left: 69%; }
+.wilayah .wilayah-2 .bubu { left: 29%; bottom: 31%; }
+.wilayah .wilayah-3 .bubu { bottom: 48%; }

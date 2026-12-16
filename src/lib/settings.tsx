@@ -7,7 +7,7 @@ export interface Pengaturan {
   kecepatan: number // 0.6 – 1.2
 }
 const KUNCI = 'pk:pengaturan'
-const awal: Pengaturan = { kapital: 'kecil', suara: true, kecepatan: 0.85 }
+const awal: Pengaturan = { kapital: 'KAPITAL', suara: true, kecepatan: 0.85 }
 
 function baca(): Pengaturan {
   try {

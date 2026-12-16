@@ -1,33 +1,31 @@
 import { Link } from 'react-router-dom'
+import { Panggung } from '../components/Panggung'
 import { Bubu, Kiko } from '../components/Karakter'
 
 const langkah = [
-  { n: 1, judul: 'Lihat kata', teks: 'Kiko menunjukkan gambar dan kata yang akan diucapkan.', ikon: '👀' },
-  { n: 2, judul: 'Ucapkan lantang', teks: 'Tekan tombol mikrofon lalu ucapkan kata itu.', ikon: '🎤' },
-  { n: 3, judul: 'Raih bintang', teks: 'Setiap kata yang berhasil memberi satu bintang!', ikon: '⭐' },
+  { n: 1, judul: 'Temukan rintangan', teks: 'Ada kue stroberi di puncak bukit! Bantu Kiko dan Bubu membuka jalan.', ikon: '👀' },
+  { n: 2, judul: 'Ketik hurufnya', teks: 'Ketik satu per satu. Kalau sulit menemukan huruf, tekan Petunjuk.', ikon: '⌨️' },
+  { n: 3, judul: 'Raih bintang', teks: 'Selesaikan rintangan untuk meraih bintang dan melanjutkan perjalanan.', ikon: '⭐' },
 ]
 
 export default function Beranda() {
   return (
     <>
-      <title>Petualangan Kata: game bicara untuk anak</title>
+      <title>Petualangan Kata: belajar mengetik untuk anak</title>
       <section className="grid items-center gap-6 py-6 md:grid-cols-2 md:py-12">
         <div className="muncul">
           <h1 className="font-judul text-4xl font-extrabold leading-tight sm:text-5xl">
-            Ayo ucapkan kata bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
+            Ayo mengetik bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
           </h1>
           <p className="mt-4 text-xl">
-            Game mengucapkan kata untuk anak usia 3–8 tahun. Anak melihat gambar, mengucapkan katanya, dan Kiko maju di jalur petualangan.
+            Dorong batu tidur, lompati balok, lalu bangun jembatan. Putar layar ke posisi mendatar dan ketik hurufnya satu per satu!
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/main" className="tombol text-2xl">▶ Main</Link>
+            <Link to="/main#ketik" className="tombol text-2xl">▶ Main</Link>
             <Link to="/orang-tua" className="tombol polos">Untuk orang tua</Link>
           </div>
         </div>
-        <div className="flex items-end justify-center gap-2" aria-hidden={false}>
-          <Kiko className="napas w-40 sm:w-52" senang />
-          <Bubu className="goyang w-32 sm:w-44" />
-        </div>
+        <div className="kartu sampul"><Panggung level={3} pesta senang /></div>
       </section>
 
       <section aria-labelledby="cara" className="py-6">
