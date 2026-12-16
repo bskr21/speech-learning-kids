@@ -26,7 +26,7 @@ export function useBacaan(gerak: Aksi, aktif: boolean, suara: boolean, nada: Nad
       const item = urutan[++indeks]
       if (!item) return selesaiBaca()
       setBagian(item)
-      timer = window.setTimeout(tanpaSuara, item.kotak ? 430 : 2300)
+      timer = window.setTimeout(tanpaSuara, item.nama === 'ikutiAku' ? 1800 : item.kotak ? 580 : 2300)
     }
 
     // Selama antrean masih berkurang, tunggu sampai huruf terakhir dibaca.

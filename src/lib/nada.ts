@@ -1,4 +1,5 @@
 import type { Klip } from '../data/suara'
+import { Panduan, type Respons } from './panduan'
 import { Pemandu } from './pemandu'
 
 // Nada kayu lembut. Satu konteks per sesi bermain, dibuka oleh ketukan pemain.
@@ -6,6 +7,7 @@ const tangga = [392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5]
 
 export class Nada {
   private audio?: AudioContext
+  readonly panduan = new Panduan()
   readonly pemandu = new Pemandu()
 
   private buka() {
@@ -20,6 +22,11 @@ export class Nada {
   ucap(...pesan: Klip[]) {
     const ctx = this.buka()
     if (ctx) this.pemandu.ucap(ctx, ...pesan)
+  }
+
+  tanggapi(respons: Respons) {
+    const ctx = this.buka()
+    if (ctx) this.pemandu.instruksi(ctx, respons.audio, respons.mulai)
   }
 
   baca(urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {

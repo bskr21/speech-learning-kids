@@ -3,7 +3,7 @@ import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
 import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
 import { klip } from '../data/suara'
-import { huruf, panduan } from '../lib/bacaan'
+import { huruf, type Respons } from '../lib/panduan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
 import { progresCerita } from '../lib/progres'
@@ -59,7 +59,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   const { p, tampil } = usePengaturan()
   const mendatar = useLanskap()
   const [jumlah, setJumlah] = useState(0)
-  const [respons, setRespons] = useState<{ h: string, benar: boolean }>()
+  const [respons, setRespons] = useState<Respons>()
   const [membaca, setMembaca] = useState(false)
   const [petunjuk, setPetunjuk] = useState(false)
   const [urutan, setUrutan] = useState(0)
@@ -83,9 +83,10 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     // Pada dua dorongan awal, anak boleh langsung mulai mengetik lagi.
     if (membaca) setMembaca(false)
     setPetunjuk(false)
-    setRespons({ h, benar: h === target })
+    const jawaban = nada.panduan.ketik(h, target, kata[posisi + 1])
+    setRespons(jawaban)
     const akhirKata = posisi + 1 === kata.length
-    if (p.suara) nada.ucap(...panduan(h, target, akhirKata ? '' : kata[posisi + 1], posisi))
+    if (p.suara) nada.tanggapi(jawaban)
     if (h !== target) return
     setJumlah(jumlah + 1)
     if (akhirKata) setMembaca(true)
@@ -158,12 +159,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     if (bagian) return bagian.teks
     if (membaca) return selesai ? gerak.hasil : 'Berhasil!'
     if (!respons) return gerak.misi.replace('DORONG', tampil('dorong'))
-    const h = tampil(respons.h)
-    const cari = tampil(target)
-    if (!respons.benar) return `Wah, itu huruf ${h}. Ayo cari huruf ${cari}!`
-    return posisi % 2
-      ? `${h}, mantap! Sekarang cari huruf ${cari}.`
-      : `${h}, betul! Selanjutnya huruf ${cari}.`
+    return respons.teks(tampil)
   }
 
   return (

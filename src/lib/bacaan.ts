@@ -1,5 +1,6 @@
 import type { Aksi } from '../data/aksi'
-import { klip, type Klip } from '../data/suara'
+import type { Klip } from '../data/suara'
+import { huruf } from './panduan'
 import { perintah } from './ketik'
 
 const contoh = {
@@ -14,17 +15,6 @@ const contoh = {
   menari: [['me', 'na', 'ri'], 'contohMenari', 'Kiko dan Bubu menari di pesta kue!'],
 } as const satisfies Record<Aksi['kata'], [Klip[], Klip, string]>
 
-export function huruf(h: string): h is Klip {
-  return h.length === 1 && h in klip
-}
-
-export function panduan(tekan: string, target: string, berikut: string, posisi: number): Klip[] {
-  if (!huruf(tekan) || !huruf(target)) return []
-  if (tekan !== target) return ['ituHuruf', tekan, 'ayoCari', target]
-  if (!huruf(berikut)) return [tekan]
-  return [tekan, posisi % 2 ? 'betul' : 'mantap', berikut]
-}
-
 export interface Bagian {
   nama: Klip
   teks: string
@@ -36,7 +26,7 @@ export function bacaan(gerak: Aksi): Bagian[] {
   const [suku, kalimat, teks] = contoh[gerak.kata]
   const abjad = [...perintah(gerak)].filter(huruf)
   const bagian: Bagian[] = [
-    { nama: 'berhasil', teks: 'Berhasil!', kotak: abjad },
+    { nama: 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
     ...abjad.map((nama, indeks) => ({ nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
     ...suku.map((nama, indeks) => ({ nama, indeks, teks: 'Baca per suku kata', kotak: suku })),
     { nama: kalimat, teks },

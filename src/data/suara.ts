@@ -90,6 +90,23 @@ export const klip = {
   contohLari: [135195, 2150],
   me: [137485, 685],
   contohMenari: [138310, 2570],
+  kamuTekan: [141232, 1270],
+  yukTemukan: [142642, 1157],
+  ohItu: [143939, 1600],
+  kitaCari: [145679, 1265],
+  kenItu: [147084, 1375],
+  cobaTekan: [148599, 934],
+  upsPilih: [149673, 1722],
+  yangDicari: [151535, 1471],
+  bagusCari: [153146, 1915],
+  hebatLanjut: [155201, 2045],
+  tepatTekan: [157386, 1832],
+  sipMana: [159358, 1372],
+  pintarSekarang: [160870, 2031],
+  kerenTemukan: [163041, 1949],
+  asyikBerikut: [165130, 2128],
+  benarCari: [167398, 1652],
+  ikutiAku: [169190, 2885],
 } as const
 
 export type Klip = keyof typeof klip

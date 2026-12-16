@@ -4,6 +4,7 @@ import { klip, type Klip } from '../data/suara'
 interface Pesan {
   nama: Klip
   ejaan: boolean
+  jeda?: number
   mulai?: () => void
   selesai?: () => void
 }
@@ -14,6 +15,7 @@ export class Pemandu {
   private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
+  private jeda?: ReturnType<typeof setTimeout>
 
   get berbicara() {
     return this.aktif !== undefined
@@ -24,6 +26,7 @@ export class Pemandu {
   }
 
   diam() {
+    clearTimeout(this.jeda)
     this.antrean = []
     this.aktif = undefined
     if (this.sumber) {
@@ -33,14 +36,23 @@ export class Pemandu {
     }
   }
 
-  ucap(ctx: AudioContext, ...pesan: Klip[]) {
-    // Hanya huruf yang sudah diketik yang tetap dibaca saat mengetik cepat.
-    this.tambah(ctx, pesan.map((nama, i) => ({ nama, ejaan: i === 0 && nama.length === 1 })))
+  ucap(ctx: AudioContext, ...audio: Klip[]) {
+    this.instruksi(ctx, audio)
+  }
+
+  instruksi(ctx: AudioContext, audio: Klip[], mulai?: () => void) {
+    // Tandai variasi saat frasanya benar-benar berbunyi, sesudah huruf jika benar.
+    const frasa = audio.findIndex(nama => nama.length > 1)
+    this.tambah(ctx, audio.map((nama, i) => ({
+      nama, ejaan: i === 0 && nama.length === 1,
+      mulai: i === frasa ? mulai : undefined,
+    })))
   }
 
   baca(ctx: AudioContext, urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {
     this.tambah(ctx, urutan.map((nama, i) => ({
       nama, ejaan: false,
+      jeda: i < urutan.length - 1 ? 150 : 0,
       mulai: () => mulai(i),
       selesai: i === urutan.length - 1 ? selesai : undefined,
     })))
@@ -61,7 +73,7 @@ export class Pemandu {
   private async putar(ctx: AudioContext) {
     this.aktif = this.antrean.shift()
     if (!this.aktif) return
-    const { nama, mulai: tampil, selesai } = this.aktif
+    const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
       this.rekaman ??= fetch(rekaman)
@@ -78,8 +90,11 @@ export class Pemandu {
       sumber.onended = () => {
         if (this.sumber !== sumber) return
         this.sumber = undefined
-        void this.putar(ctx)
-        selesai?.()
+        if (jeda) this.jeda = setTimeout(() => void this.putar(ctx), jeda)
+        else {
+          void this.putar(ctx)
+          selesai?.()
+        }
       }
       const [mulai, durasi] = klip[nama]
       sumber.start(0, mulai / 1000, durasi / 1000)

@@ -3,7 +3,7 @@ import { aksi } from '../data/aksi'
 import { klip } from '../data/suara'
 import { Pemandu } from './pemandu'
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 function pemutar() {
   const putar = vi.fn()
@@ -95,8 +95,14 @@ it('menyinkronkan tampilan dengan klip dan menunggu kalimat terakhir selesai', a
   await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
   await lanjut()
   expect(mulai).not.toHaveBeenCalled()
+  vi.useFakeTimers()
   for (let i = 0; i < 3; i++) {
     await lanjut()
+    if (i > 0) {
+      await vi.advanceTimersByTimeAsync(149)
+      expect(mulai).toHaveBeenCalledTimes(i)
+      await vi.advanceTimersByTimeAsync(1)
+    }
     expect(mulai).toHaveBeenLastCalledWith(i)
     expect(selesai).not.toHaveBeenCalled()
   }
@@ -111,8 +117,24 @@ it('tidak meneruskan sorotan atau pindah adegan setelah jeda', async () => {
   const selesai = vi.fn()
   p.baca(ctx, ['do', 'rong'], mulai, selesai)
   await vi.waitFor(() => expect(mulai).toHaveBeenCalledWith(0))
-  p.diam()
+  vi.useFakeTimers()
   await lanjut()
+  p.diam()
+  await vi.advanceTimersByTimeAsync(200)
   expect(mulai).toHaveBeenCalledOnce()
   expect(selesai).not.toHaveBeenCalled()
+})
+
+it('hanya menandai pujian yang sempat diputar setelah hurufnya', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  const batal = vi.fn()
+  const mulai = vi.fn()
+  p.instruksi(ctx, ['t', 'mantap', 'i'], batal)
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  p.instruksi(ctx, ['i', 'sipMana', 'u'], mulai)
+  await lanjut()
+  expect(mulai).not.toHaveBeenCalled()
+  await lanjut()
+  expect(mulai).toHaveBeenCalledOnce()
+  expect(batal).not.toHaveBeenCalled()
 })
