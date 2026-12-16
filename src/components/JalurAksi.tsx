@@ -51,7 +51,7 @@ interface TantanganProps {
 }
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
-const semangat = ['coba', 'hampir', 'pelan', 'bisa'] as const
+const semangat = ['coba', 'hampir', 'semangat', 'pelan', 'bisa'] as const
 const pujian = ['hore', 'hebat', 'asyik', 'keren'] as const
 const huruf = (h: string): h is Klip => h.length === 1 && h in klip
 
