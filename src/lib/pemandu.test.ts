@@ -84,3 +84,35 @@ it('menyebut huruf sasaran sesudah pengingat', async () => {
   await lanjut()
   expect(putar).toHaveBeenLastCalledWith(0, klip.a[0] / 1000, klip.a[1] / 1000)
 })
+
+it('menyinkronkan tampilan dengan klip dan menunggu kalimat terakhir selesai', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  const mulai = vi.fn()
+  const selesai = vi.fn()
+  p.ucap(ctx, 'a', 'mantap', 't')
+  p.ucap(ctx, 't')
+  p.baca(ctx, ['lom', 'pat', 'contohLompat'], mulai, selesai)
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  expect(mulai).not.toHaveBeenCalled()
+  for (let i = 0; i < 3; i++) {
+    await lanjut()
+    expect(mulai).toHaveBeenLastCalledWith(i)
+    expect(selesai).not.toHaveBeenCalled()
+  }
+  await lanjut()
+  expect(selesai).toHaveBeenCalledOnce()
+  expect(p.berbicara).toBe(false)
+})
+
+it('tidak meneruskan sorotan atau pindah adegan setelah jeda', async () => {
+  const { p, ctx, lanjut } = pemutar()
+  const mulai = vi.fn()
+  const selesai = vi.fn()
+  p.baca(ctx, ['do', 'rong'], mulai, selesai)
+  await vi.waitFor(() => expect(mulai).toHaveBeenCalledWith(0))
+  p.diam()
+  await lanjut()
+  expect(mulai).toHaveBeenCalledOnce()
+  expect(selesai).not.toHaveBeenCalled()
+})

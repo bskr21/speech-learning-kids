@@ -1,8 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
 import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
-import { klip, type Klip } from '../data/suara'
+import { klip } from '../data/suara'
+import { huruf, panduan } from '../lib/bacaan'
+import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
 import { progresCerita } from '../lib/progres'
 import type { Nada } from '../lib/nada'
@@ -52,51 +54,46 @@ interface TantanganProps {
 }
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
-const pujian = ['hore', 'hebat', 'asyik', 'keren'] as const
-const huruf = (h: string): h is Klip => h.length === 1 && h in klip
 
 export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
   const { p, tampil } = usePengaturan()
   const mendatar = useLanskap()
   const [jumlah, setJumlah] = useState(0)
-  const [salah, setSalah] = useState(0)
+  const [respons, setRespons] = useState<{ h: string, benar: boolean }>()
+  const [membaca, setMembaca] = useState(false)
   const [petunjuk, setPetunjuk] = useState(false)
   const [urutan, setUrutan] = useState(0)
   const pengantar = gerak.pembuka[urutan]
   const pesta = gerak.kata === 'menari'
   const nomor = aksi.indexOf(gerak)
-  const responsTerakhir = useRef(-Infinity)
   const [jeda, setJeda] = useState(false)
   const [tersembunyi, setTersembunyi] = useState(document.hidden)
   const aktif = mendatar && !jeda && !tersembunyi
   const { kata, posisi, selesai, target, kali, putaran, progres } = langkahKetik(gerak, jumlah)
 
+  const bagian = useBacaan(gerak, aktif && membaca, p.suara, nada, () => {
+    if (selesai) return lanjut()
+    setMembaca(false)
+    setRespons(undefined)
+    if (p.suara && huruf(target)) nada.ucap(putaran === 2 ? 'dua' : 'satu', 'ayoCari', target)
+  })
+
   function ketik(h: string) {
     if (!aktif || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
+    // Pada dua dorongan awal, anak boleh langsung mulai mengetik lagi.
+    if (membaca) setMembaca(false)
     setPetunjuk(false)
-    if (h !== target) {
-      setSalah(salah + 1)
-      if (!p.suara || !huruf(target)) return
-      if (salah === 0) nada.ucap('coba')
-      else if (salah === 1 || performance.now() - responsTerakhir.current > 3000) {
-        nada.ucap(salah === 1 ? 'ingat' : 'cari', target)
-        responsTerakhir.current = performance.now()
-      }
-      return
-    }
-    setSalah(0)
+    setRespons({ h, benar: h === target })
+    const akhirKata = posisi + 1 === kata.length
+    if (p.suara) nada.ucap(...panduan(h, target, akhirKata ? '' : kata[posisi + 1], posisi))
+    if (h !== target) return
     setJumlah(jumlah + 1)
-    const lengkap = langkahKetik(gerak, jumlah + 1).selesai
-    if (p.suara) {
-      if (lengkap) nada.ucap(h, pesta ? 'akhir' : pujian[nomor % pujian.length])
-      else if (posisi + 1 === kata.length) nada.ucap(h, putaran === 1 ? 'dua' : 'satu')
-      else if (salah > 1) nada.ucap(h, 'semangat')
-      else nada.ucap(h)
-    }
+    if (akhirKata) setMembaca(true)
+    const lengkap = akhirKata && putaran === kali
     if (lengkap) hadiah()
     else bunyi(jumlah)
     if (p.suara && gerak.kata === 'menyeberang') nada.efek('papan')
-    if (p.suara && gerak.kata === 'dorong' && (posisi + 1 === kata.length)) nada.efek('batu')
+    if (p.suara && gerak.kata === 'dorong' && akhirKata) nada.efek('batu')
   }
 
   const tekan = useEffectEvent((e: KeyboardEvent) => {
@@ -107,10 +104,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     if (document.hidden) nada.tutup()
     setTersembunyi(document.hidden)
   })
-  const maju = useEffectEvent(() => {
-    if (pengantar) setUrutan(urutan + 1)
-    else lanjut()
-  })
+  const maju = useEffectEvent(() => setUrutan(urutan + 1))
 
   useEffect(() => {
     const tombol = (e: KeyboardEvent) => tekan(e)
@@ -124,24 +118,24 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   }, [])
 
   useEffect(() => {
-    if (!aktif || (!pengantar && !selesai)) return
+    if (!aktif || !pengantar) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
-    const durasi = pengantar ? klip[pengantar][1] + 300 : pesta ? 5400 : 2300
-    const batas = performance.now() + (pengantar ? durasi + 2000 : 11000)
+    const durasi = klip[pengantar][1] + 300
+    const batas = performance.now() + durasi + 2000
     function cek() {
       if (nada.pemandu.berbicara && performance.now() < batas) timer = window.setTimeout(cek, 100)
       else maju()
     }
     let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, selesai, nada, pengantar, pesta])
+  }, [aktif, nada, pengantar])
 
   function ulangi() {
     if (putaran > 1) nada.ucap(putaran === 2 ? 'dua' : 'satu')
     else nada.ucap(gerak.kata)
   }
   const pandu = useEffectEvent(() => {
-    if (selesai) return
+    if (membaca) return
     if (pengantar) nada.ucap(pengantar)
     else ulangi()
   })
@@ -159,22 +153,36 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     return () => window.clearInterval(timer)
   }, [aktif, p.suara, nada, pesta])
 
-  const pesan = pengantar ? dialog[pengantar] : selesai ? gerak.hasil
-    : salah > 1 ? `Ingat, Ken. Tekan huruf ${tampil(target)}!`
-    : salah ? 'Yuk, coba lagi!' : gerak.misi.replace('DORONG', tampil('dorong'))
+  function pesan() {
+    if (pengantar) return dialog[pengantar]
+    if (bagian) return bagian.teks
+    if (membaca) return selesai ? gerak.hasil : 'Berhasil!'
+    if (!respons) return gerak.misi.replace('DORONG', tampil('dorong'))
+    const h = tampil(respons.h)
+    const cari = tampil(target)
+    if (!respons.benar) return `Wah, itu huruf ${h}. Ayo cari huruf ${cari}!`
+    return posisi % 2
+      ? `${h}, mantap! Sekarang cari huruf ${cari}.`
+      : `${h}, betul! Selanjutnya huruf ${cari}.`
+  }
+
   return (
     <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
       <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'} />
-      <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
-        <p role="status">{pesan}</p>
-        {!pengantar && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
+      <div className={pengantar ? 'ucapan dialog' : membaca ? 'ucapan sukses' : 'ucapan'}>
+        <p role="status">{pesan()}</p>
+        {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
+          {bagian.kotak.map((teks, i) =>
+            <span key={i} className={bagian.indeks === i ? 'dibaca' : 'masuk'}>{tampil(teks)}</span>)}
+        </div>}
+        {!pengantar && !membaca && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
           {[...kata].map((h, i) =>
             <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
               {tampil(h)}
             </span>)}
         </div>}
-        {!pengantar && kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
-          {[1, 2, 3].map(n => <span key={n} className={n < putaran || selesai ? 'penuh' : n === putaran ? 'kini' : ''}>{n}</span>)}
+        {!pengantar && !membaca && kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
+          {[1, 2, 3].map(n => <span key={n} className={n < putaran ? 'penuh' : n === putaran ? 'kini' : ''}>{n}</span>)}
         </div>}
       </div>
       <button className="kendali-jeda" aria-label={jeda ? 'Teruskan' : 'Jeda'} aria-pressed={jeda}
@@ -204,11 +212,11 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
                 {tampil(h)}
               </button>)}
           </div>)}
-        {p.suara && <button className="bantuan ulang" disabled={!aktif || selesai}
+        {p.suara && <button className="bantuan ulang" disabled={!aktif || membaca}
           aria-label="Ulangi panduan" onClick={ulangi}>
           <span aria-hidden="true">↻</span> Ulangi
         </button>}
-        <button className="bantuan petunjuk-ketik" disabled={!aktif || selesai}
+        <button className="bantuan petunjuk-ketik" disabled={!aktif || membaca}
           aria-pressed={petunjuk} onClick={() => {
             setPetunjuk(true)
             if (p.suara && huruf(target)) nada.ucap(target)

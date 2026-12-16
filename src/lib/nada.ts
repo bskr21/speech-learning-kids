@@ -22,6 +22,11 @@ export class Nada {
     if (ctx) this.pemandu.ucap(ctx, ...pesan)
   }
 
+  baca(urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {
+    const ctx = this.buka()
+    if (ctx) this.pemandu.baca(ctx, urutan, mulai, selesai)
+  }
+
   mainkan(...not: number[]) {
     const ctx = this.buka()
     if (!ctx) return
