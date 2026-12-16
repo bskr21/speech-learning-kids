@@ -3,13 +3,15 @@ import { DAFTAR_KATA, type Kata } from '../data/kata'
 import type { Tahap } from '../data/tahap'
 import { cocok } from '../lib/match'
 import { usePengaturan } from '../lib/settings'
-import { dengarkan, dukungMikrofon, dukungSuara, ucapkan, type Pendengar } from '../lib/speech'
+import { useMikrofon } from '../lib/useMikrofon'
+import { dukungMikrofon, dukungSuara, ucapkan } from '../lib/speech'
+import { LatihanBaca } from './LatihanBaca'
 import { Panggung } from './Panggung'
 
-const label = { mic: 'Mikrofon', tombol: 'Tombol', gambar: 'Pilih gambar' }
+const label = { mic: 'Mikrofon', tombol: 'Tombol', gambar: 'Pilih gambar', eja: 'Eja huruf' }
 export type Mode = keyof typeof label
-const modeJawab: Mode[] = ['mic', 'tombol', 'gambar']
-type Status = 'siap' | 'mendengar' | 'benar'
+const modeJawab: Mode[] = ['mic', 'tombol', 'gambar', 'eja']
+type Status = 'siap' | 'benar'
 
 interface Props {
   bab: Tahap
@@ -17,6 +19,7 @@ interface Props {
   mode: Mode
   setMode: (mode: Mode) => void
   diam: () => void
+  bunyi: (pos: number) => void
   benar: (kata: string, langkah: number) => void
   selesai: (lewati: Kata[]) => void
 }
@@ -29,7 +32,7 @@ function pilihanGambar(kata: Kata) {
   return opsi
 }
 
-export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props) {
+export function Ronde({ bab, soal, mode, setMode, diam, bunyi, benar, selesai }: Props) {
   const { p, tampil } = usePengaturan()
   const [pilihan] = useState(() => soal.map(pilihanGambar))
   const [i, setI] = useState(0)
@@ -37,22 +40,21 @@ export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props)
   const [pesan, setPesan] = useState('')
   const [salah, setSalah] = useState(0)
   const [lewati, setLewati] = useState<Kata[]>([])
-  const pendengar = useRef<Pendengar | null>(null)
+  const mic = useMikrofon(diam)
   const judul = useRef<HTMLHeadingElement>(null)
   const kata = soal[i]
   const berhasil = status === 'benar'
-  const aktif = status === 'mendengar'
+  const aktif = mic.aktif
   const langkah = bab.kata.length - soal.length + i - lewati.length + Number(berhasil)
   const terakhir = i === soal.length - 1
 
   useEffect(() => {
     judul.current?.focus({ preventScroll: true })
-    return () => pendengar.current?.stop()
   }, [i])
 
   function hentikan() {
-    pendengar.current?.stop()
-    pendengar.current = null
+    window.speechSynthesis?.cancel()
+    mic.berhenti()
     setStatus('siap')
     setPesan('')
   }
@@ -60,7 +62,6 @@ export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props)
   function lanjut() {
     const daftar = berhasil ? lewati : [...lewati, kata]
     hentikan()
-    window.speechSynthesis?.cancel()
     if (terakhir) return selesai(daftar)
     setLewati(daftar)
     setI(i + 1)
@@ -69,7 +70,6 @@ export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props)
 
   function berhasilJawab() {
     hentikan()
-    window.speechSynthesis?.cancel()
     setStatus('benar')
     setPesan(kata.kalimat)
     benar(kata.kata, langkah + 1)
@@ -82,28 +82,13 @@ export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props)
   }
 
   function mulaiMic() {
-    diam()
-    setStatus('mendengar')
-    setPesan('Bubu mendengarkan…')
-    const cadangan = (teks: string) => {
-      setMode('tombol')
-      setStatus('siap')
-      setPesan(teks)
-    }
-    pendengar.current = dengarkan(
-      alternatif => {
-        if (cocok(kata.kata, kata.varian, alternatif)) berhasilJawab()
-      },
-      galat => {
-        pendengar.current = null
-        if (galat === 'not-allowed' || galat === 'service-not-allowed') {
-          cadangan('Mikrofon tidak diizinkan. Pakai tombol, ya.')
-        } else if (galat === 'no-speech') gagal('Bubu belum mendengar. Yuk, coba lagi!')
-        else if (galat) cadangan('Mikrofon tidak tersedia. Pakai tombol, ya.')
-        else gagal('Hampir! Ucapkan pelan-pelan, ya.')
-      },
+    setPesan('')
+    mic.mulai(
+      alternatif => cocok(kata.kata, kata.varian, alternatif),
+      berhasilJawab,
+      gagal,
+      teks => { setMode('tombol'); setPesan(teks) },
     )
-    if (!pendengar.current) cadangan('Mikrofon tidak tersedia. Pakai tombol, ya.')
   }
 
   return (
@@ -121,42 +106,48 @@ export function Ronde({ bab, soal, mode, setMode, diam, benar, selesai }: Props)
               </button>)}
           </div>
         </div>
-        <div className="soal muncul" key={i}>
-          {(mode !== 'gambar' || berhasil) && <span aria-hidden="true" className="gambar">{kata.gambar}</span>}
-          <div>
-            <p>{berhasil ? 'Kamu dapat satu bintang!' : mode === 'gambar' ? 'Mana gambarnya?' : 'Ayo ucapkan'}</p>
-            <h2 id="kata" tabIndex={-1} ref={judul}>{tampil(kata.kata)}</h2>
-          </div>
-        </div>
-        <p role="status" className="pesan">{berhasil && p.kapital === 'KAPITAL' ? tampil(pesan) : pesan}</p>
-        <div className="aksi">
-          {berhasil ? (
-            <button className="tombol" onClick={lanjut} autoFocus>{terakhir ? 'Lihat hasil' : 'Lanjut'} →</button>
-          ) : mode === 'mic' ? (
-            <button className={`tombol koral ${aktif ? 'denyut' : ''}`} onClick={aktif ? hentikan : mulaiMic}>
-              {aktif ? 'Berhenti' : '🎤 Ucapkan'}
-            </button>
-          ) : mode === 'tombol' ? (
-            <button className="tombol" onClick={berhasilJawab}>✓ Aku sudah bilang</button>
-          ) : (
-            <div className="pilihan">
-              {pilihan[i].map(o => (
-                <button className="kartu" key={o.kata} onClick={() =>
-                  o === kata ? berhasilJawab() : gagal('Coba gambar lain, ya.')}>
-                  <span className="gambar" aria-hidden="true">{o.gambar}</span>
-                  {tampil(o.kata)}
-                </button>
-              ))}
+        {mode === 'eja' && !berhasil ? (
+          <LatihanBaca key={i} kata={kata.kata} eja diam={diam} bunyi={bunyi} benar={berhasilJawab} />
+        ) : (
+          <>
+            <div className="soal muncul" key={i}>
+              {(mode !== 'gambar' || berhasil) && <span aria-hidden="true" className="gambar">{kata.gambar}</span>}
+              <div>
+                <p>{berhasil ? 'Kamu dapat satu bintang!' : mode === 'gambar' ? 'Mana gambarnya?' : 'Ayo ucapkan'}</p>
+                <h2 id="kata" tabIndex={-1} ref={judul}>{tampil(kata.kata)}</h2>
+              </div>
             </div>
-          )}
-          {p.suara && dukungSuara() &&
-            <button className="tombol polos" disabled={aktif}
-              onClick={() => ucapkan(berhasil ? kata.kalimat : kata.kata, p.kecepatan)}>
-              {berhasil ? 'Dengar kalimat' : 'Dengarkan'}
-            </button>}
-          {!berhasil && !aktif && salah >= 2 &&
-            <button className="tombol polos" onClick={lanjut}>Lewati</button>}
-        </div>
+            <p role="status" className="pesan">{aktif ? 'Bubu mendengarkan…' : berhasil && p.kapital === 'KAPITAL' ? tampil(pesan) : pesan}</p>
+            <div className="aksi">
+              {berhasil ? (
+                <button className="tombol" onClick={lanjut} autoFocus>{terakhir ? 'Lihat hasil' : 'Lanjut'} →</button>
+              ) : mode === 'mic' ? (
+                <button className={`tombol koral ${aktif ? 'denyut' : ''}`} onClick={aktif ? hentikan : mulaiMic}>
+                  {aktif ? 'Berhenti' : '🎤 Ucapkan'}
+                </button>
+              ) : mode === 'tombol' ? (
+                <button className="tombol" onClick={berhasilJawab}>✓ Aku sudah bilang</button>
+              ) : (
+                <div className="pilihan">
+                  {pilihan[i].map(o => (
+                    <button className="kartu" key={o.kata} onClick={() =>
+                      o === kata ? berhasilJawab() : gagal('Coba gambar lain, ya.')}>
+                      <span className="gambar" aria-hidden="true">{o.gambar}</span>
+                      {tampil(o.kata)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {p.suara && dukungSuara() &&
+                <button className="tombol polos" disabled={aktif}
+                  onClick={() => ucapkan(berhasil ? kata.kalimat : kata.kata, p.kecepatan)}>
+                  {berhasil ? 'Dengar kalimat' : 'Dengarkan'}
+                </button>}
+              {!berhasil && !aktif && salah >= 2 &&
+                <button className="tombol polos" onClick={lanjut}>Lewati</button>}
+            </div>
+          </>
+        )}
       </div>
     </section>
   )

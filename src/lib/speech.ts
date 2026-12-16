@@ -34,7 +34,7 @@ export function dengarkan(
   }
   r.onerror = (e) => { galat = e.error }
   r.onend = () => onSelesai(galat)
-  try { r.start() } catch { onSelesai('gagal-mulai'); return null }
+  try { r.start() } catch { return null }
   return {
     stop() {
       // Abaikan hasil tertunda sesudah pindah mode, soal, atau halaman.

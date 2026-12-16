@@ -4,7 +4,7 @@ import { Bubu, Kiko } from '../components/Karakter'
 
 const langkah = [
   { n: 1, judul: 'Lihat kata', teks: 'Kiko menunjukkan gambar dan kata yang akan diucapkan.', ikon: '👀' },
-  { n: 2, judul: 'Ucapkan lantang', teks: 'Gunakan mikrofon, tekan “Aku sudah bilang”, atau pilih gambar.', ikon: '🎤' },
+  { n: 2, judul: 'Ucapkan lantang', teks: 'Baca kata atau eja satu per satu. Gunakan mikrofon atau tombol di layar.', ikon: '🎤' },
   { n: 3, judul: 'Raih bintang', teks: 'Setiap kata yang berhasil memberi satu bintang!', ikon: '⭐' },
 ]
 
@@ -18,7 +18,7 @@ export default function Beranda() {
             Ayo ucapkan kata bersama <span className="text-koral-tua">Kiko</span> dan <span className="text-daun-tua">Bubu</span>!
           </h1>
           <p className="mt-4 text-xl">
-            Bantu Kiko menyalakan enam lentera untuk pesta di bukit. Setiap kata membawanya selangkah lebih dekat!
+            Ucapkan “lompat” atau eja hurufnya untuk membantu Kiko dan Bubu melewati balok kayu. Mainkan dalam posisi mendatar!
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/main" className="tombol text-2xl">▶ Main</Link>

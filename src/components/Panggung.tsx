@@ -47,7 +47,7 @@ function Desa() {
   )
 }
 
-function Hutan({ level }: { level: Kata['level'] }) {
+export function Hutan({ level }: { level: Kata['level'] }) {
   const [atas, bawah, jauh, dekat, pohon, tanah, daun] = palet[level]
   const id = useId()
   return (

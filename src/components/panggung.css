@@ -22,7 +22,7 @@
 .kiko { left: 42%; }
 .bubu { left: 60%; height: 42%; bottom: 39%; }
 .bubu .goyang { animation-iteration-count: 1; }
-.lompat { animation: lompat .54s ease-in-out; }
+.kiko .lompat { animation: lompat .54s ease-in-out; }
 @keyframes lompat {
   0%, 100% { transform: translateY(0); }
   45% { transform: translateY(-24%) rotate(6deg); }
