@@ -29,6 +29,7 @@ export default function Main() {
           <button
             type="button"
             className="tombol polos"
+            aria-label="Huruf kapital"
             aria-pressed={p.kapital === 'KAPITAL'}
             onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
           >
