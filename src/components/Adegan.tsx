@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from 'react'
 import type { Aksi } from '../data/aksi'
 import { Bubu, Kiko } from './Karakter'
 import { Lembah } from './Lembah'
@@ -60,7 +61,7 @@ function Benda({ gerak, progres, jumlah, kata: teks }: Props) {
   }
 }
 
-export function Adegan(props: Props) {
+export function Adegan({ children, ...props }: Props & { children: ReactNode }) {
   const { gerak: { kata }, jumlah, progres } = props
   const selesai = progres === 1
   const posisi = {
@@ -74,23 +75,27 @@ export function Adegan(props: Props) {
     berjinjit: [58 * progres, 0],
     menyeberang: [selesai ? 60 : 6 * progres, 0],
   }[kata]
-  const gerakan = { transform: `translate(${posisi[0]}%,${posisi[1]}%)` }
+  const langkah = { '--maju': `${posisi[0]}cqw` } as CSSProperties
+  const gerakan = { transform: `translate(var(--maju), ${posisi[1]}%)` }
   const benda = kata === 'dorong' && selesai ? { transform: 'translateX(85%)' } :
     kata === 'dorong' || kata === 'naik' ? gerakan : undefined
 
   return (
-    <div className={`adegan ${kata} ${selesai ? 'jalan' : ''}`} aria-hidden="true">
-      <Lembah />
-      <div className="benda" style={benda}><Benda {...props} /></div>
-      {(props.tujuan || kata === 'lari' || kata === 'menari') && <Kue />}
-      <div className="rombongan">
-        <div className="pelari teman" style={gerakan}>
-          <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />
-        </div>
-        <div className="pelari pemimpin" style={gerakan}>
-          <Kiko key={jumlah} className={jumlah ? 'gerak' : ''} senang={selesai} dorong={kata === 'dorong' && jumlah > 0 && !selesai} />
+    <div className={`adegan ${kata} ${selesai ? 'jalan' : ''}`} style={langkah}>
+      <div className="pemandangan" aria-hidden="true">
+        <Lembah />
+        <div className="benda" style={benda}><Benda {...props} /></div>
+        {(props.tujuan || kata === 'lari' || kata === 'menari') && <Kue />}
+        <div className="rombongan">
+          <div className="pelari teman" style={gerakan}>
+            <Bubu key={jumlah} className={jumlah ? 'gerak' : ''} />
+          </div>
+          <div className="pelari pemimpin" style={gerakan}>
+            <Kiko key={jumlah} className={jumlah ? 'gerak' : ''} senang={selesai} dorong={kata === 'dorong' && jumlah > 0 && !selesai} />
+          </div>
         </div>
       </div>
+      {children}
     </div>
   )
 }

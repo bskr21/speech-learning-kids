@@ -44,7 +44,7 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   font: 800 12.5cqw/1.25 var(--font-judul);
   text-shadow: 0 .08em .08em #19243a;
 }
-.film p, .putar {
+.film p, .main-cerita {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,14 +53,14 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   margin: 5cqw 6cqw 8cqw;
   font-size: max(.85rem, 7cqw);
 }
-.putar {
+.main-cerita {
   background: var(--color-surya);
   color: #302240;
   border-radius: 2em;
   box-shadow: 0 3px #263554;
 }
-.putar::after { content: ''; position: absolute; inset: 0; }
-.putar:focus-visible { outline: none; }
+.main-cerita::after { content: ''; position: absolute; inset: 0; }
+.main-cerita:focus-visible { outline: none; }
 .jumlah { border-left: 1px solid #9b781e; padding-left: .55em; font-size: .82em; }
 .cara { margin: 2rem auto 0; font-size: 1.05rem; font-weight: 700; text-wrap: balance; }
 @media (min-width: 48rem), (orientation: landscape) and (min-width: 40rem) {
@@ -70,7 +70,7 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   .film { grid-template-columns: 1fr; max-width: 15rem; }
 }
 @media (hover: hover) {
-  .film li:has(.putar:hover) { transform: translateY(-5px); }
+  .film li:has(.main-cerita:hover) { transform: translateY(-5px); }
 }
 @media (orientation: landscape) and (max-height: 31rem) {
   .bioskop { padding-top: 0; }
@@ -82,5 +82,5 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   body:has(.bioskop) header > a { font-size: 1.1rem; }
   .film { grid-template-columns: repeat(4, 1fr); }
   .film .nomor { font-size: .7rem; }
-  .putar { font-size: .75rem; margin-inline: 4cqw; }
+  .main-cerita { font-size: .75rem; margin-inline: 4cqw; }
 }

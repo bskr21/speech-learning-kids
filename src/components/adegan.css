@@ -1,11 +1,14 @@
 .adegan {
+  --kiko: 25cqw;
+  --bubu: 13cqw;
+  --tempo: .25s ease-out;
   position: absolute;
   inset: 0 0 31%;
   overflow: hidden;
   container-type: size;
   background: #8fd3ed;
 }
-.adegan > *, .pelari {
+.pemandangan, .pemandangan > *, .pelari {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -25,7 +28,8 @@
   100% { transform: translate(845px, 326px) rotate(-12deg); }
 }
 
-.benda, .pelari, .roda { transition: transform .25s ease-out; }
+.benda, .roda { transition: transform .25s ease-out; }
+.pelari { transition: transform var(--tempo); }
 .benda > * {
   position: absolute;
   bottom: 14%;
@@ -39,6 +43,7 @@
 .balok { width: 15%; left: 56%; max-height: 17%; }
 .bendera { left: 84%; height: 48%; }
 .kincir { left: 66%; height: 55%; }
+.adegan.putar .kincir { height: 43%; bottom: 13%; }
 .roda { transform-origin: 70px 70px; }
 .lift { width: 34%; left: 20%; bottom: 9%; height: 94%; }
 .musik { color: #633281; bottom: 50%; font-size: 14cqh; }
@@ -78,34 +83,38 @@
   height: min(39%, 18cqw);
   transform: translateX(-50%);
   transform-origin: 50% 95%;
-  left: 25%;
+  left: var(--kiko);
 }
-.teman svg { left: 13%; height: min(29%, 14cqw); }
-.dorong .pemimpin svg { left: 32%; }
-.dorong .teman svg { left: calc(32% - 27cqh); }
-.menari .teman svg { left: 42%; }
-.menari .pemimpin svg { left: 60%; }
-:is(.tiup,.putar) .pemimpin svg { left: 39%; }
-:is(.tiup,.putar) .teman svg { left: 26%; }
+.teman svg { left: var(--bubu); height: min(29%, 14cqw); }
+.adegan.dorong { --kiko: 32cqw; --bubu: calc(var(--kiko) - 27cqh); }
+.adegan.menari { --kiko: 60cqw; --bubu: 42cqw; }
+.adegan:is(.tiup,.putar) { --kiko: 39cqw; --bubu: 26cqw; }
 .jalan.menari .musik { bottom: 62%; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rombongan { animation: tiba .8s ease-out; }
+  .rombongan, .ucapan::after { animation: tiba .8s ease-out; }
+  .ucapan::after { animation-play-state: inherit; }
+  .rombongan { transform: translateX(var(--masuk-x)); }
   .pelari svg:not(.gerak) { animation: melangkah .3s ease-in-out 4; }
   .pelari svg.gerak { animation: melangkah .25s ease-in-out; }
   :is(.dorong,.tiup) .pelari svg.gerak { animation-name: condong; }
   .jalan.dorong .benda { transition: transform 1.6s ease-in; }
   .jalan.dorong .batu svg { animation: berguling 1.6s ease-in both; }
-  .jalan.dorong .pelari, .jalan.menyeberang .pelari { transition: transform 1.2s ease-in-out .4s; }
+  .jalan:is(.dorong,.menyeberang) { --tempo: 1.2s ease-in-out .4s; }
   .jalan:is(.dorong,.menyeberang) .pelari svg.gerak { animation: melangkah .3s ease-in-out .4s 4; }
-  .jalan.lompat .pelari { transition: transform 1.2s linear; }
+  .jalan.lompat { --tempo: 1.2s linear; }
   .jalan.lompat .pelari svg.gerak { animation: lompatan 1.2s linear both; }
   .jalan.lompat .teman { transition-delay: .15s; }
   .jalan.lompat .teman svg.gerak { animation-delay: .15s; }
   .jalan.menari .pelari svg.gerak { animation: tari .54s ease-in-out 3 alternate; }
   .jalan.menari .teman svg.gerak { animation-direction: alternate-reverse; }
 }
-@keyframes tiba { from { transform: translateX(-16%); } }
+@property --masuk-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tiba { from { --masuk-x: -16cqw; } to { --masuk-x: 0px; } }
 @keyframes melangkah { 50% { transform: translate(-50%, -9%) rotate(7deg); } }
 @keyframes condong { 50% { transform: translateX(-50%) rotate(15deg); } }
 @keyframes berguling { to { transform: rotate(540deg); } }
@@ -120,7 +129,7 @@
   50% { transform: translate(-50%, -15%); }
   to { transform: translateX(-50%) rotate(12deg); }
 }
-.adegan::after {
+.pemandangan::after {
   content: '';
   position: absolute;
   inset: 0;

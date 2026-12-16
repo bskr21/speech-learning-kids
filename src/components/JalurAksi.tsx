@@ -164,23 +164,24 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
 
   return (
     <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
-      <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'} />
-      <div className={pengantar ? 'ucapan dialog' : membaca ? 'ucapan sukses' : 'ucapan'}>
-        <p role="status">{pesan()}</p>
-        {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
-          {bagian.kotak.map((teks, i) =>
-            <span key={i} className={bagian.indeks === i ? 'dibaca' : 'masuk'}>{tampil(teks)}</span>)}
-        </div>}
-        {!pengantar && !membaca && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
-          {[...kata].map((h, i) =>
-            <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
-              {tampil(h)}
-            </span>)}
-        </div>}
-        {!pengantar && !membaca && kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
-          {[1, 2, 3].map(n => <span key={n} className={n < putaran ? 'penuh' : n === putaran ? 'kini' : ''}>{n}</span>)}
-        </div>}
-      </div>
+      <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'}>
+        <div className={pengantar ? 'ucapan dialog' : membaca ? 'ucapan sukses' : 'ucapan'}>
+          <p role="status">{pesan()}</p>
+          {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
+            {bagian.kotak.map((teks, i) =>
+              <span key={i} className={bagian.indeks === i ? 'dibaca' : 'masuk'}>{tampil(teks)}</span>)}
+          </div>}
+          {!pengantar && !membaca && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
+            {[...kata].map((h, i) =>
+              <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
+                {tampil(h)}
+              </span>)}
+          </div>}
+          {!pengantar && !membaca && kali > 1 && <div className="dorongan" aria-label={`Dorongan ${putaran} dari ${kali}`}>
+            {[1, 2, 3].map(n => <span key={n} className={n < putaran ? 'penuh' : n === putaran ? 'kini' : ''}>{n}</span>)}
+          </div>}
+        </div>
+      </Adegan>
       <button className="kendali-jeda" aria-label={jeda ? 'Teruskan' : 'Jeda'} aria-pressed={jeda}
         onClick={() => { nada.tutup(); setJeda(!jeda) }}>{jeda ? '▶' : 'Ⅱ'}</button>
       {jeda && <div className="istirahat"><button className="tombol" onClick={() => setJeda(false)}>▶ Lanjut bermain</button></div>}
