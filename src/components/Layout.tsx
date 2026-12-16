@@ -22,7 +22,7 @@ export default function Layout() {
         Lewati ke konten
       </a>
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-        <Link to="/" className="font-judul text-2xl font-extrabold">🦌 Petualangan Kata</Link>
+        <Link to="/" className="font-judul inline-flex min-h-11 items-center text-2xl font-extrabold">🦌 Petualangan Kata</Link>
         <nav aria-label="Menu utama">
           <ul className="flex flex-wrap gap-1 text-lg font-bold">
             {nav.map((n) => (
@@ -45,9 +45,9 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto w-full max-w-5xl px-4 pb-8 pt-4 text-base">
-        <nav aria-label="Tautan hukum" className="flex flex-wrap gap-x-5 gap-y-1 underline">
-          <Link to="/privasi">Privasi</Link>
-          <Link to="/ketentuan">Ketentuan</Link>
+        <nav aria-label="Tautan hukum" className="flex flex-wrap gap-x-5 underline">
+          <Link to="/privasi" className="inline-flex min-h-11 items-center">Privasi</Link>
+          <Link to="/ketentuan" className="inline-flex min-h-11 items-center">Ketentuan</Link>
         </nav>
         <p className="mt-2">Dibuat dengan ❤️ untuk anak-anak Indonesia.</p>
       </footer>
