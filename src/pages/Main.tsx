@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
 import { aksi, tingkat, type Aksi } from '../data/aksi'
 import { useLanskap } from '../lib/layar'
@@ -107,6 +107,80 @@ export default function Main() {
   }
 
   return (
+    <BatasLayar mendatar={mendatar}>
+      <title>Main · Petualangan Kata</title>
+      <div className="baris-atas">
+        {layar.jenis !== 'peta' && <button className="tombol polos" onClick={() => buka({ jenis: 'peta' })}>← Peta</button>}
+        <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
+          {layar.jenis === 'aksi'
+            ? `${tingkat[layar.gerak.level - 1]} · ${aksi.indexOf(layar.gerak) + 1}/${aksi.length}`
+            : bab ? `${bab.id + 1}. ${bab.nama}` : 'Pesta Lentera'}
+        </h1>
+        <div className="alat">
+          <span className="skor"><span aria-hidden="true">★</span> {progres.bintang}<span className="sr-only"> bintang</span></span>
+          <button
+            type="button"
+            className="tombol polos"
+            aria-label="Huruf kapital"
+            aria-pressed={p.kapital === 'KAPITAL'}
+            onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
+          >
+            {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
+          </button>
+          <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
+            onClick={() => {
+              if (p.suara) diam()
+              else nada.mainkan(2, 5)
+              set({ suara: !p.suara })
+            }}>
+            <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
+          </button>
+        </div>
+      </div>
+
+      {layar.jenis === 'peta' ? (
+        <>
+          <PetaAksi tuntas={progres.selesai} pilih={gerak => buka({ jenis: 'aksi', gerak })} />
+          <Peta progres={progres} pilih={bab => buka({ jenis: 'cerita', bab })} />
+        </>
+      ) : layar.jenis === 'aksi' ? (
+        <Tantangan gerak={layar.gerak} tuntas={progres.selesai} pilih={gerak => buka({ jenis: 'aksi', gerak })}
+          kembali={() => buka({ jenis: 'peta' })} diam={diam}
+          hadiah={kata => hadiah(kata, 2, 4, 5, 7)}
+          bunyi={bunyi} />
+      ) : layar.jenis === 'main' ? (
+        <Ronde bab={layar.bab} soal={layar.soal} mode={mode} setMode={setMode} diam={diam} bunyi={bunyi}
+          benar={(kata, langkah) => hadiah(kata, langkah, langkah + 2)}
+          selesai={lewati => buka({ jenis: 'hasil', bab: layar.bab, lewati, jumlah: layar.soal.length - lewati.length })}
+        />
+      ) : (
+        <section className="kartu cerita muncul">
+          <Panggung level={layar.bab.level} senang={hasil} pesta={pesta} />
+          <div className="isi-cerita">
+            {!pesta && <Lentera id={layar.bab.id} nyala={hasil && !tertunda} besar />}
+            <p className="font-bold">
+              {hasil ? `★ ${layar.jumlah} bintang diraih` : `Tahap ${layar.bab.id + 1} dari 6 · ${wilayah[layar.bab.level - 1]}`}
+            </p>
+            <h2 className="judul-bab">
+              {pesta ? 'Pesta dimulai!' : tertunda ? 'Ayo berlatih lagi!' : `Lentera ${layar.bab.stiker}${hasil ? ' menyala!' : ''}`}
+            </h2>
+            <p className="narasi">{teks}</p>
+            {tertunda && <p className="mt-2 font-bold">{layar.lewati.map(k => tampil(k.kata)).join(' · ')}</p>}
+            <div className="aksi">
+              {aksiCerita()}
+              {p.suara && dukungSuara() && teks &&
+                <button className="tombol polos" onClick={() => ucapkan(teks, p.kecepatan)}>Dengarkan cerita</button>}
+              {hasil && <button className="tombol polos" onClick={() => mulai(layar.bab, layar.bab.kata)}>Ulangi tahap</button>}
+            </div>
+          </div>
+        </section>
+      )}
+    </BatasLayar>
+  )
+}
+
+function BatasLayar({ mendatar, children }: { mendatar: boolean; children: ReactNode }) {
+  return (
     <>
       {!mendatar && (
         <section className="putar-layar kartu" role="status">
@@ -119,73 +193,7 @@ export default function Main() {
         </section>
       )}
       <div className="permainan" hidden={!mendatar}>
-        <title>Main · Petualangan Kata</title>
-        <div className="baris-atas">
-          {layar.jenis !== 'peta' && <button className="tombol polos" onClick={() => buka({ jenis: 'peta' })}>← Peta</button>}
-          <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
-            {layar.jenis === 'aksi'
-              ? `${tingkat[layar.gerak.level - 1]} · ${aksi.indexOf(layar.gerak) + 1}/${aksi.length}`
-              : bab ? `${bab.id + 1}. ${bab.nama}` : 'Pesta Lentera'}
-          </h1>
-          <div className="alat">
-            <span className="skor"><span aria-hidden="true">★</span> {progres.bintang}<span className="sr-only"> bintang</span></span>
-            <button
-              type="button"
-              className="tombol polos"
-              aria-label="Huruf kapital"
-              aria-pressed={p.kapital === 'KAPITAL'}
-              onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
-            >
-              {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
-            </button>
-            <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
-              onClick={() => {
-                if (p.suara) diam()
-                else nada.mainkan(2, 5)
-                set({ suara: !p.suara })
-              }}>
-              <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
-            </button>
-          </div>
-        </div>
-
-        {layar.jenis === 'peta' ? (
-          <>
-            <PetaAksi tuntas={progres.selesai} pilih={gerak => buka({ jenis: 'aksi', gerak })} />
-            <Peta progres={progres} pilih={bab => buka({ jenis: 'cerita', bab })} />
-          </>
-        ) : layar.jenis === 'aksi' ? (
-          <Tantangan gerak={layar.gerak} tuntas={progres.selesai} pilih={gerak => buka({ jenis: 'aksi', gerak })}
-            kembali={() => buka({ jenis: 'peta' })} diam={diam}
-            hadiah={kata => hadiah(kata, 2, 4, 5, 7)}
-            bunyi={bunyi} />
-        ) : layar.jenis === 'main' ? (
-          <Ronde bab={layar.bab} soal={layar.soal} mode={mode} setMode={setMode} diam={diam} bunyi={bunyi}
-            benar={(kata, langkah) => hadiah(kata, langkah, langkah + 2)}
-            selesai={lewati => buka({ jenis: 'hasil', bab: layar.bab, lewati, jumlah: layar.soal.length - lewati.length })}
-          />
-        ) : (
-          <section className="kartu cerita muncul">
-            <Panggung level={layar.bab.level} senang={hasil} pesta={pesta} />
-            <div className="isi-cerita">
-              {!pesta && <Lentera id={layar.bab.id} nyala={hasil && !tertunda} besar />}
-              <p className="font-bold">
-                {hasil ? `★ ${layar.jumlah} bintang diraih` : `Tahap ${layar.bab.id + 1} dari 6 · ${wilayah[layar.bab.level - 1]}`}
-              </p>
-              <h2 className="judul-bab">
-                {pesta ? 'Pesta dimulai!' : tertunda ? 'Ayo berlatih lagi!' : `Lentera ${layar.bab.stiker}${hasil ? ' menyala!' : ''}`}
-              </h2>
-              <p className="narasi">{teks}</p>
-              {tertunda && <p className="mt-2 font-bold">{layar.lewati.map(k => tampil(k.kata)).join(' · ')}</p>}
-              <div className="aksi">
-                {aksiCerita()}
-                {p.suara && dukungSuara() && teks &&
-                  <button className="tombol polos" onClick={() => ucapkan(teks, p.kecepatan)}>Dengarkan cerita</button>}
-                {hasil && <button className="tombol polos" onClick={() => mulai(layar.bab, layar.bab.kata)}>Ulangi tahap</button>}
-              </div>
-            </div>
-          </section>
-        )}
+        {children}
       </div>
     </>
   )
