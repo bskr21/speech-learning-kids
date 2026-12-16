@@ -239,7 +239,18 @@
 }
 .papan-ketik button:active { transform: translateY(.5dvh); }
 .papan-ketik .cari { background: #ffcf34; box-shadow: 0 .6dvh #d89013, 0 0 0 .3dvh #fffce8, 0 0 2.5dvh #ffea70; }
-.papan-ketik .keliru { background: #ffae9e; }
+.papan-ketik .bantuan {
+  position: absolute;
+  grid-row: 3 / 4;
+  height: 100%;
+  width: min(15vw, 23dvh, 10rem);
+  font-size: min(2.1vw, 3.55dvh, 1.3rem);
+  background: #ceeefd;
+  box-shadow: 0 .6dvh #649ab3, 0 .9dvh #542937;
+}
+.papan-ketik .ulang { left: 1.4vw; }
+.papan-ketik .petunjuk-ketik { right: 1.4vw; }
+.papan-ketik .bantuan:disabled { visibility: hidden; }
 @media (max-aspect-ratio: 3/2) {
   .ucapan { top: 11%; }
 }

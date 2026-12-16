@@ -50,6 +50,7 @@ export default function Layout() {
           <Link to="/ketentuan">Ketentuan</Link>
         </nav>
         <p className="mt-2">Dibuat dengan ❤️ untuk anak-anak Indonesia.</p>
+        <p>Suara Jalur Aksi dibuat dengan ElevenLabs (elevenlabs.io).</p>
       </footer>
     </div>
   )

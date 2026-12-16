@@ -1,0 +1,65 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { aksi } from '../data/aksi'
+import { klip } from '../data/suara'
+import { Pemandu } from './pemandu'
+
+afterEach(() => { vi.unstubAllGlobals() })
+
+function pemutar() {
+  const putar = vi.fn()
+  const stop = vi.fn()
+  const buat = vi.fn(() => ({ start: putar, stop, connect: vi.fn(), onended: null as (() => void) | null }))
+  const ctx = { createBufferSource: buat, decodeAudioData: async () => ({}) } as unknown as AudioContext
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('audio')))
+  const lanjut = async () => {
+    buat.mock.results.at(-1)?.value.onended?.()
+    await Promise.resolve()
+  }
+  return { p: new Pemandu(), ctx, putar, stop, lanjut }
+}
+
+it('menyediakan klip yang terpisah untuk setiap instruksi dan huruf', () => {
+  for (const gerak of aksi) expect(klip).toHaveProperty(gerak.kata)
+  for (const huruf of 'abcdefghijklmnopqrstuvwxyz') expect(klip).toHaveProperty(huruf)
+  let akhir = 0
+  for (const [mulai, durasi] of Object.values(klip)) {
+    expect(mulai).toBeGreaterThanOrEqual(akhir)
+    expect(durasi).toBeGreaterThan(0)
+    akhir = mulai + durasi
+  }
+})
+
+it('mengutamakan ejaan saat anak mengetik cepat dan memuji setelah huruf terakhir', async () => {
+  const { p, ctx, putar, stop, lanjut } = pemutar()
+  p.ucap(ctx, 'sapa', 'dorong')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  p.ucap(ctx, 'p')
+  p.ucap(ctx, 'u')
+  p.ucap(ctx, 'coba')
+  p.ucap(ctx, 's')
+  p.ucap(ctx, 'h', 'hore')
+  await Promise.resolve()
+  expect(stop).toHaveBeenCalledOnce()
+  for (let i = 0; i < 5; i++) await lanjut()
+  expect(putar.mock.calls.map(([, awal]) => Math.round(awal * 1000))).toEqual(
+    [klip.sapa, klip.p, klip.u, klip.s, klip.h, klip.hore].map(([awal]) => awal),
+  )
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(p.berbicara).toBe(false)
+})
+
+it('membatalkan suara yang masih dimuat saat keluar atau menjeda', async () => {
+  const { p, ctx, putar } = pemutar()
+  p.ucap(ctx, 'sapa', 'dorong')
+  p.diam()
+  p.ucap(ctx, 'lompat')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  expect(putar).toHaveBeenCalledWith(0, klip.lompat[0] / 1000, klip.lompat[1] / 1000)
+})
+
+it('melepas antrean ketika rekaman tidak tersedia', async () => {
+  const { p, ctx } = pemutar()
+  vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'))
+  p.ucap(ctx, 'h', 'hore')
+  await vi.waitFor(() => expect(p.berbicara).toBe(false))
+})

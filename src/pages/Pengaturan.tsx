@@ -30,9 +30,9 @@ export default function Pengaturan() {
         {!dukungSuara() && <p className="mt-1 text-lg">Peramban ini tidak mendukung suara contoh.</p>}
         <label className="mt-3 flex min-h-11 items-center gap-3 text-lg font-bold">
           <input type="checkbox" className="size-6 accent-koral" checked={p.suara} onChange={(e) => set({ suara: e.target.checked })} />
-          Aktifkan cerita, contoh ucapan, dan nada permainan
+          Aktifkan panduan, ejaan, cerita, dan nada permainan
         </label>
-        <label className="mt-3 block text-lg font-bold" htmlFor="kec">Kecepatan bicara: {Math.round(p.kecepatan * 100)}%</label>
+        <label className="mt-3 block text-lg font-bold" htmlFor="kec">Kecepatan suara contoh di Pesta Lentera ({Math.round(p.kecepatan * 100)}%)</label>
         <input id="kec" type="range" min={0.6} max={1.2} step={0.05} value={p.kecepatan} onChange={(e) => set({ kecepatan: Number(e.target.value) })} className="mt-1 h-8 w-full accent-koral" />
         <button type="button" className="tombol polos mt-3" disabled={!p.suara || !dukungSuara()} onClick={() => ucapkan('Halo, aku Kiko!', p.kecepatan)}>🔊 Coba suara</button>
       </section>

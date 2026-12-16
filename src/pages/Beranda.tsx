@@ -4,7 +4,7 @@ import { Bubu, Kiko } from '../components/Karakter'
 
 const langkah = [
   { n: 1, judul: 'Temukan rintangan', teks: 'Bantu Kiko dan Bubu membuka jalan di lembah.', ikon: '👀' },
-  { n: 2, judul: 'Ketik hurufnya', teks: 'Ikuti huruf kuning di papan ketik. Setiap huruf membuat sesuatu bergerak!', ikon: '⌨️' },
+  { n: 2, judul: 'Ketik hurufnya', teks: 'Ketik satu per satu. Kalau sulit menemukan huruf, tekan Petunjuk.', ikon: '⌨️' },
   { n: 3, judul: 'Raih bintang', teks: 'Selesaikan rintangan untuk meraih bintang dan melanjutkan perjalanan.', ikon: '⭐' },
 ]
 
