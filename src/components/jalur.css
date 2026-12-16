@@ -120,7 +120,7 @@
   transition: left var(--tempo), transform var(--tempo);
   filter: drop-shadow(0 .16em #bc8652);
 }
-.ejaan, .dorongan, .papan-ketik > div { display: flex; justify-content: center; }
+.ejaan, .papan-ketik > div { display: flex; justify-content: center; }
 .ejaan { font-size: 1.7em; gap: .13em; margin-top: .17em; }
 .ejaan span {
   min-width: 1.03em;
@@ -128,19 +128,8 @@
   border-radius: .22em;
   box-shadow: 0 .08em #c3ab87;
 }
-.ejaan .masuk, .dorongan .penuh { background: #a4df85; box-shadow: 0 .08em #578248; }
-.ejaan .ditunggu, .dorongan .kini { background: #ffce4b; outline: .06em solid; }
-.dorongan { position: absolute; left: 100%; top: 50%; transform: translate(-5%, -50%); flex-direction: column; gap: .17em; }
-.dorongan span {
-  width: 1.42em;
-  line-height: 1.42;
-  color: #422850;
-  background: #fffbeb;
-  border-radius: 50%;
-  box-shadow: 0 .12em #ba9767;
-}
-.dorongan .kini { background: #ffce4b; }
-.dorongan .penuh { background: #a4df85; }
+.ejaan .masuk { background: #a4df85; box-shadow: 0 .08em #578248; }
+.ejaan .ditunggu { background: #ffce4b; outline: .06em solid; }
 .papan-ketik {
   position: absolute;
   inset: 69% 0 0;

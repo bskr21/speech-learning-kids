@@ -8,15 +8,12 @@ export function perintah(gerak: Aksi) {
 
 export function langkahKetik(gerak: Aksi, jumlah: number) {
   const kata = perintah(gerak)
-  const kali = gerak.kata === 'dorong' ? 3 : 1
-  const akhir = kata.length * kali
-  const selesai = jumlah >= akhir
-  const posisi = selesai ? kata.length : jumlah % kata.length
+  const selesai = jumlah >= kata.length
   return {
-    kata, posisi, selesai, kali,
-    putaran: Math.min(kali, Math.floor(jumlah / kata.length) + 1),
-    target: selesai ? '' : kata[posisi],
-    progres: Math.min(1, jumlah / akhir),
+    kata, selesai,
+    posisi: Math.min(jumlah, kata.length),
+    target: kata[jumlah] ?? '',
+    progres: Math.min(1, jumlah / kata.length),
   }
 }
 

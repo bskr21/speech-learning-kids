@@ -3,7 +3,7 @@ export const jedaEjaMs = 650
 // Suara Dayyana (ElevenLabs). Waktu mulai dan durasi dalam milidetik.
 export const klip = {
   sapa: [0, 3800],
-  dorong: [3940, 1788],
+  dorong: [3940, 717], // “Ketik dorong”, berhenti sebelum jumlah pengulangan lama.
   lompat: [5868, 2966],
   menyeberang: [8974, 3058],
   lari: [12172, 2334],
@@ -13,8 +13,6 @@ export const klip = {
   menari: [20908, 2530],
   berjinjit: [23578, 1410],
   coba: [25128, 1106],
-  dua: [26374, 1032],
-  satu: [27546, 1003],
   hore: [28689, 1804],
   hebat: [30633, 1204],
   asyik: [31977, 1159],

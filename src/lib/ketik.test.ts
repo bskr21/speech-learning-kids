@@ -10,19 +10,15 @@ describe('Petualangan mengetik', () => {
     expect(new Set(aksi.map(perintah)).size).toBe(9)
   })
 
-  it('tidak menuntaskan batu setelah satu atau dua dorongan', () => {
-    for (const n of [6, 12]) {
-      expect(langkahKetik(aksi[0], n)).toMatchObject({
-        target: 'd', posisi: 0, selesai: false, putaran: n / 6 + 1,
-      })
-    }
-    expect(langkahKetik(aksi[0], 17).selesai).toBe(false)
-    expect(langkahKetik(aksi[0], 18)).toMatchObject({ selesai: true, putaran: 3, progres: 1 })
+  it('menuntaskan batu pada G pertama tanpa meminta dorongan berikutnya', () => {
+    expect(aksi[0].misi).toBe('Ketik DORONG!')
+    expect(langkahKetik(aksi[0], 5)).toMatchObject({ target: 'g', selesai: false })
+    expect(langkahKetik(aksi[0], 6)).toMatchObject({ target: '', selesai: true, posisi: 6, progres: 1 })
   })
 
   it('memberi progres per huruf dan menyelesaikan setiap aksi tepat di huruf terakhir', () => {
     for (const gerak of aksi) {
-      const teks = perintah(gerak).repeat(gerak.kata === 'dorong' ? 3 : 1)
+      const teks = perintah(gerak)
       for (const [i, h] of [...teks].entries()) {
         expect(langkahKetik(gerak, i)).toMatchObject({ target: h, selesai: false, progres: i / teks.length })
       }

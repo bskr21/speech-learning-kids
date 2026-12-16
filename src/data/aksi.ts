@@ -16,7 +16,7 @@ export const dialog = {
 }
 
 export const aksi = [
-  { kata: 'dorong', pembuka: ['sapa', 'kue', 'batu'], misi: 'Ketik DORONG tiga kali, ya!', hasil: 'Hore! Batunya menggelinding!' },
+  { kata: 'dorong', pembuka: ['sapa', 'kue', 'batu'], misi: 'Ketik DORONG!', hasil: 'Hore! Batunya menggelinding!' },
   { kata: 'lompat', pembuka: ['balok'], misi: 'Ketik agar kita melompat!', hasil: 'Hup! Kita sampai di sungai.' },
   { kata: 'menyeberang', pembuka: ['sungai'], misi: 'Ketik untuk memasang papan!', hasil: 'Jembatan jadi! Ayo menyeberang!' },
   { kata: 'berjinjit', pembuka: ['kucing'], misi: 'Pelan-pelan, ya!', hasil: 'Kita lewat tanpa membangunkan kucing.' },

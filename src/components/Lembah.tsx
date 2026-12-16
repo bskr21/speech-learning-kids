@@ -42,7 +42,6 @@ export const Lembah = memo(function Lembah() {
         <path d="M0 367Q146 295 307 351T674 356Q888 277 1110 355Q1284 298 1440 349V460H0Z" fill="#99ce72" />
         <path d="M0 410Q188 331 476 385T888 378Q1199 311 1440 389V570H0Z" fill="#c3df66"/>
         <path d="M0 440Q411 427 763 439T1440 435V522Q1050 508 699 519T0 520" fill="#f4d59a"/>
-        <path d="M16 480H1440" stroke="#cda775" strokeWidth="4" strokeLinecap="round" strokeDasharray="16 38"/>
         <path d="M0 546Q306 531 756 546T1440 542V570H0Z" fill="#72ac56" />
       </svg>
       <svg className="hias" viewBox="0 0 1440 570" preserveAspectRatio="xMidYMax slice">
@@ -55,14 +54,28 @@ export const Lembah = memo(function Lembah() {
           <path d="M-30 -15Q-22-33-5-34" fill="none" stroke="#fff095" strokeWidth="7" strokeLinecap="round" />
         </g>
         <Awan x={278} y={144} skala={.95}/><Awan x={940} y={163} skala={.62}/><Awan x={1320} y={216} skala={.72}/>
-        <g className="pohon">
-          <Cemara x={60} y={423} skala={1.46}/><Cemara x={173} y={421} skala={.87}/>
-          <Cemara x={335} y={390} skala={.49}/><Cemara x={717} y={405} skala={.57}/>
-          <Cemara x={1212} y={411} skala={.72}/><Cemara x={1370} y={428} skala={1.35}/>
-        </g>
         <g className="kupu">
           <path fill="#e46858" d="M0 0Q-30 -26-21-1Q-18 6-9 6Q-20 22 0 12Q17 22 11 5Q32-15 19-18Q5-17 0 0" />
           <path stroke="#593845" strokeWidth="4" d="M0-4V12" />
+        </g>
+      </svg>
+    </>
+  )
+})
+
+export const TepiJalan = memo(function TepiJalan({ halaman }: { halaman: number }) {
+  return (
+    <div className="tepi-jalan" style={{ left: halaman * 100 + '%' }}>
+      <svg viewBox="0 0 1440 570" preserveAspectRatio="none">
+        <path d="M16 480H1440" stroke="#cda775" strokeWidth="4" strokeLinecap="round" strokeDasharray="16 38"/>
+      </svg>
+      <svg viewBox="0 0 1440 570" preserveAspectRatio="xMidYMax slice">
+        <g className="pohon">
+          {halaman === 0 && <Cemara x={60} y={423} skala={1.46}/>}
+          <Cemara x={173} y={421} skala={.87}/>
+          <Cemara x={335} y={390} skala={.49}/><Cemara x={717} y={405} skala={.57}/>
+          <Cemara x={1212} y={411} skala={.72}/>
+          <Cemara x={halaman ? 1320 : 1370} y={428} skala={1.35}/>
         </g>
       </svg>
       <div className="bunga-liar">
@@ -73,6 +86,6 @@ export const Lembah = memo(function Lembah() {
             <circle cx="20" cy="15" r="5" fill="#ffbd36"/>
           </svg>)}
       </div>
-    </>
+    </div>
   )
 })
