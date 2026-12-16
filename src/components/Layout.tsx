@@ -11,7 +11,11 @@ const nav = [
 export default function Layout() {
   const { pathname } = useLocation()
   const utama = useRef<HTMLElement>(null)
+  const pathAwal = useRef(pathname)
   useEffect(() => {
+    // Pemuatan awal: biarkan fokus di awal dokumen agar Tab pertama mencapai "Lewati ke konten".
+    if (pathAwal.current === pathname) return
+    pathAwal.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
   }, [pathname])
