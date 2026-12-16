@@ -4,10 +4,9 @@ export type Kapital = 'kecil' | 'KAPITAL'
 export interface Pengaturan {
   kapital: Kapital
   suara: boolean
-  kecepatan: number // 0.6 – 1.2
 }
 const KUNCI = 'pk:pengaturan'
-const awal: Pengaturan = { kapital: 'KAPITAL', suara: true, kecepatan: 0.85 }
+const awal: Pengaturan = { kapital: 'KAPITAL', suara: true }
 
 function baca(): Pengaturan {
   try {

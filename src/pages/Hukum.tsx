@@ -18,7 +18,7 @@ export function Privasi() {
       <H>Yang kami simpan</H>
       <p>Pengaturan (huruf kapital/kecil, suara) dan progres (kata yang selesai, bintang) disimpan di peramban perangkat Anda lewat <code>localStorage</code>. Data ini tidak dikirim ke server kami dan bisa dihapus lewat pengaturan peramban.</p>
       <H>Mikrofon dan suara</H>
-      <p>Audio tidak dikirim ke server kami dan tidak direkam oleh game. Fitur pengenalan suara memakai layanan bawaan peramban. Pada beberapa peramban (misalnya Chrome) audio dapat diproses oleh penyedia peramban tersebut. Anda dapat menolak izin mikrofon dan tetap bermain dengan tombol atau pilihan gambar.</p>
+      <p>Permainan memutar rekaman panduan dan musik. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
       <H>Pelacakan</H>
       <p>Kami tidak memakai analitik atau iklan pihak ketiga.</p>
       <H>Anak-anak</H>
@@ -37,7 +37,7 @@ export function Ketentuan() {
       <H>Game belajar, bukan terapi</H>
       <p>Petualangan Kata adalah game belajar dan bukan pengganti terapi wicara atau saran tenaga kesehatan.</p>
       <H>Tanpa jaminan</H>
-      <p>Game disediakan apa adanya. Pengenalan suara bisa keliru, terutama pada suara anak kecil, sehingga ada cara menjawab lain.</p>
+      <p>Game disediakan apa adanya.</p>
       <H>Perubahan</H>
       <p>Ketentuan dapat diperbarui sewaktu-waktu.</p>
     </Halaman>

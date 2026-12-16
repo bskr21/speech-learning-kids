@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aksi, cocokAksi, namaHuruf, pilihanHuruf } from './aksi'
 import { DAFTAR_KATA } from './kata'
-import { berikutnya, raihBintang, sisa, tahap } from './tahap'
 
 describe('Jalur Aksi', () => {
   it('menerima perintah lengkap, termasuk alternatif pengenalan suara', () => {
@@ -30,14 +29,5 @@ describe('Jalur Aksi', () => {
         expect(opsi).toContain(huruf[i])
       }
     }
-  })
-
-  it('memberi bintang aksi tanpa membuka lentera', () => {
-    const awal = { selesai: ['bola'], bintang: 1 }
-    const akhir = aksi.reduce((p, a) => raihBintang(p, a.kata), awal)
-    expect(akhir.bintang).toBe(10)
-    expect(akhir.selesai).toHaveLength(10)
-    expect(berikutnya(akhir)).toBe(tahap[0])
-    expect(tahap.map(b => sisa(b, akhir))).toEqual(tahap.map(b => sisa(b, awal)))
   })
 })

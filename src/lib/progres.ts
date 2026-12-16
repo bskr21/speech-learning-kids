@@ -1,14 +1,29 @@
-const KUNCI = 'pk:progres'
-export interface Progres { selesai: string[]; bintang: number }
+import { aksi, type Aksi } from '../data/aksi'
 
-export function bacaProgres(): Progres {
+const KUNCI = 'pk:progres'
+
+// Data lama juga berisi kata latihan dan bintang dari permainan lain.
+export function progresCerita(selesai: string[]) {
+  const jumlah = aksi.filter(a => selesai.includes(a.kata)).length
+  const berikut = aksi.find(a => !selesai.includes(a.kata))
+  return { jumlah, berikut }
+}
+
+export function bacaProgres(): string[] {
   try {
-    const x = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
-    return { selesai: Array.isArray(x.selesai) ? x.selesai : [], bintang: Number(x.bintang) || 0 }
+    const data = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
+    return Array.isArray(data.selesai) ? data.selesai.filter((k: unknown) => typeof k === 'string') : []
   } catch {
-    return { selesai: [], bintang: 0 }
+    return []
   }
 }
-export function simpanProgres(p: Progres) {
-  try { localStorage.setItem(KUNCI, JSON.stringify(p)) } catch { /* abaikan */ }
+
+export function tuntaskan(selesai: string[], kata: Aksi['kata']) {
+  if (selesai.includes(kata)) return selesai
+  const baru = [...selesai, kata]
+  try {
+    const data = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
+    localStorage.setItem(KUNCI, JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
+  } catch { /* Tetap bisa bermain jika penyimpanan dibatasi. */ }
+  return baru
 }
