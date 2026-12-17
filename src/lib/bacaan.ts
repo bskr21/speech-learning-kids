@@ -1,4 +1,5 @@
-import type { Gerak } from '../data/cerita'
+import type { AksiPaus } from '../data/paus'
+import { diTeluk, type Gerak } from '../data/cerita'
 import type { Aksi } from '../data/aksi'
 import type { Klip } from '../data/suara'
 import { huruf } from './panduan'
@@ -17,21 +18,24 @@ const contoh = {
 } as const satisfies Record<Aksi['kata'], [Klip[], Klip, string]>
 
 export interface Bagian {
-  nama: Klip
+  nama: Klip | null
   teks: string
   kotak?: readonly string[]
   indeks?: number
 }
 
+export function bacaan(gerak: Exclude<Gerak, AksiPaus>): (Bagian & { nama: Klip })[]
+export function bacaan(gerak: Gerak): Bagian[]
 export function bacaan(gerak: Gerak): Bagian[] {
-  const [suku, kalimat, teks] = 'suku' in gerak
-    ? [gerak.suku, gerak.contoh, gerak.kalimat] as const
-    : contoh[gerak.kata]
   const abjad = [...perintah(gerak)].filter(huruf)
+  const tanpaRekaman = diTeluk(gerak)
+  const [suku, kalimat, teks] = tanpaRekaman
+    ? [gerak.suku, null, gerak.kalimat] as const
+    : 'suku' in gerak ? [gerak.suku, gerak.contoh, gerak.kalimat] as const : contoh[gerak.kata]
   const bagian: Bagian[] = [
-    { nama: 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
-    ...abjad.map((nama, indeks) => ({ nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
-    ...suku.map((nama, indeks) => ({ nama, indeks, teks: 'Baca per suku kata', kotak: suku })),
+    { nama: tanpaRekaman ? null : 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
+    ...abjad.map((nama, indeks) => ({ nama: tanpaRekaman ? null : nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
+    ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku })),
     { nama: kalimat, teks },
   ]
   if (gerak.kata === 'menari') bagian.push({ nama: 'akhir', teks: gerak.hasil })

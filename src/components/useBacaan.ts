@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import type { Gerak } from '../data/cerita'
 import { jedaEjaMs, klip } from '../data/suara'
 import { bacaan, type Bagian } from '../lib/bacaan'
+import type { Klip } from '../data/suara'
 import type { Nada } from '../lib/nada'
 
 export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void) {
@@ -37,13 +38,14 @@ export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Na
       timer = window.setTimeout(cekAntrean, 1500)
     }
 
-    if (suara) {
+    const rekaman = urutan.map(b => b.nama)
+    if (suara && rekaman.every((n): n is Klip => n !== null)) {
       timer = window.setTimeout(cekAntrean, 2500)
-      nada.baca(urutan.map(b => b.nama), i => {
+      nada.baca(rekaman, i => {
         window.clearTimeout(timer)
         indeks = i
         setBagian(urutan[i])
-        timer = window.setTimeout(tanpaSuara, klip[urutan[i].nama][1] + jedaEjaMs + 1000)
+        timer = window.setTimeout(tanpaSuara, klip[rekaman[i]][1] + jedaEjaMs + 1000)
       }, selesaiBaca)
     } else tanpaSuara()
 

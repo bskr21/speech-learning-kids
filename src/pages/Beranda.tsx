@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
-import { batuTidur, layangan, type Cerita } from '../data/cerita'
+import { batuTidur, layangan, paus, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita } from '../lib/progres'
 import './beranda.css'
 
 const cerita = [
   { judul: batuTidur.judul, main: batuTidur, langit: '#56c9fa', dasar: '#115a52', Gambar: BerburuKue },
   { judul: layangan.judul, main: layangan, langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
-  { judul: 'Paus Kecil', langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
+  { judul: paus.judul, main: paus, langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
   { judul: 'Bintang Jatuh', langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
 ]
 
