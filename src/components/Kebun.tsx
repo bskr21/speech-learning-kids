@@ -7,18 +7,16 @@ import './kebun.css'
 type Kata = AksiLayangan['kata']
 type Tahap = { kata: Kata; progres: number }
 
-export function Layangan({ hati = false, ekor = 1 }) {
+export function Layangan({ ekor = 1 }) {
   return (
     <g stroke="#632d49" strokeWidth="5" strokeLinejoin="round">
-      {hati ? <path d="M0 77C-6 103 10 104 0 126C-47 72-99 137 0 184C99 137 47 72 0 126"
-        fill="none" stroke="#ff4064" strokeWidth="10" /> :
-        <g transform={`translate(0 80) scale(1 ${.22 + .78 * ekor})`}>
-          <path d="M0 0C-51 57 54 59 4 112" fill="none" stroke="#c8244d" strokeWidth="7" />
-          {[[-11, 30], [13, 73], [6, 108]].map(([x,y], i) => (
-            <path key={y} transform={`translate(${x} ${y}) rotate(${i === 1 ? 28 : -20})`}
-              fill={i === 1 ? '#67efcc' : '#ffce39'} strokeWidth="3" d="M-19-11L18 10V-10L-19 11Z" />
-          ))}
-        </g>}
+      <g transform={`translate(0 80) scale(1 ${.22 + .78 * ekor})`}>
+        <path d="M0 0C-51 57 54 59 4 112" fill="none" stroke="#c8244d" strokeWidth="7" />
+        {[[-11, 30], [13, 73], [6, 108]].map(([x,y], i) => (
+          <path key={y} transform={`translate(${x} ${y}) rotate(${i === 1 ? 28 : -20})`}
+            fill={i === 1 ? '#67efcc' : '#ffce39'} strokeWidth="3" d="M-19-11L18 10V-10L-19 11Z" />
+        ))}
+      </g>
       <path d="M0-91L94-14L0 88L-94-14Z" fill="#ff4659" />
       <path d="M0-91V-14H-94ZM0-14H94L0 88Z" fill="#fff2ae" />
       <path d="M-73-24L-11-74M13 56L66-3" stroke="#fff" opacity=".6" strokeLinecap="round" />
@@ -98,12 +96,12 @@ function Jejak({ kata, progres: p }: Tahap) {
   return (
     <>
       <path d="M439 396Q515 320 586 382T790 354Q830 345 856 235" fill="none" stroke="#db2553"
-        strokeWidth="10" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - (kata === 'lari' ? .3 + .7*p : .3*p)} />
+        strokeWidth="10" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={kata === 'lari' ? .7 * (1 - p) : .7} />
       {kata === 'cari' && [-1, 1].map(sisi => (
-        <g key={sisi} className="geser" style={{ transform: `translate(${520+sisi*(40+103*p)}px,404px) scaleX(${sisi})` }}>
-          <path d="M-100 0Q-130-49-168-57Q-99-65-65-28Q-48-76-83-114Q-24-108 0-43Q17-109 99-89Q52-66 50-32Q130-64 165-22L105 2Z"
+        <g key={sisi} className="geser" style={{ transform: `translate(${515 + sisi * (12 + 68*p)}px,404px) scaleX(${sisi})` }}>
+          <path d="M0 0Q13-54-5-96Q25-84 32-49Q42-89 84-105Q62-62 65-37Q91-66 139-59Q107-45 96-21Q124-32 147-12Q99 3 0 0Z"
             fill="#338b57" stroke="#256348" strokeWidth="5" />
-          <path d="M-62-5Q-57-51-79-64Q-8-46 3-8Q34-59 102-37L61-4" fill="#8ccb52" />
+          <path d="M10-5Q21-30 11-53Q34-39 35-19Q40-46 56-58L50-14Q74-34 95-32L76-6Z" fill="#8ccb52" />
         </g>
       ))}
     </>
@@ -141,8 +139,8 @@ function Pertolongan({ kata, progres: p }: Tahap) {
 }
 
 function Terbang({ kata, progres: p }: Tahap) {
-  const ikat = kata === 'simpul' ? p : 1
-  const bentang = kata === 'bentang' ? p : kata === 'simpul' ? 0 : 1
+  const ikat = kata === 'ikat' ? p : 1
+  const bentang = kata === 'bentang' ? p : kata === 'ikat' ? 0 : 1
   const tinggi = kata === 'terbangkan' ? p : 0
   const x = 721 + tinggi*320
   const y = 328 - tinggi*160
@@ -156,7 +154,7 @@ function Terbang({ kata, progres: p }: Tahap) {
         {[-32,32].map(x => <rect key={x} x={x-6} y="-39" width="12" height="78" rx="4" fill="#ffd375" stroke="#743451" strokeWidth="4"/>)}
       </g>
       <g className="geser" style={{transform:`translate(${x}px,${y}px) rotate(${-83+100*tinggi}deg)`}}>
-        <Layangan ekor={bentang} hati={tinggi === 1}/>
+        <Layangan ekor={bentang}/>
       </g>
     </>
   )
@@ -198,7 +196,7 @@ export function Kebun({ kata, progres, tujuan, children }: Tahap & { tujuan: boo
               <Jambu />
               <g transform="translate(815 239) scale(.8)"><Layangan /></g>
               <g transform="translate(813 362)"><Ulat /></g>
-              <g transform="translate(1870 232) rotate(14)"><Layangan hati /></g>
+              <g transform="translate(1870 232) rotate(14)"><Layangan /></g>
             </g>}
           </g>
         </svg>

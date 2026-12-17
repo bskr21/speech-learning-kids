@@ -1,4 +1,4 @@
-import { batuTidur, type Gerak } from '../data/cerita'
+import { batuTidur, layangan, type Gerak } from '../data/cerita'
 
 // Data lama juga berisi kata latihan dan bintang dari permainan lain.
 export function progresCerita(selesai: string[], { aksi } = batuTidur) {
@@ -7,10 +7,17 @@ export function progresCerita(selesai: string[], { aksi } = batuTidur) {
   return { jumlah, berikut }
 }
 
+// Aksi ketujuh berganti nama. Progres dan tautan lama tetap berlaku.
+export function kataTerkini(kata: string, cerita = batuTidur) {
+  return cerita === layangan && kata === 'simpul' ? 'ikat' : kata
+}
+
 export function bacaProgres(cerita = batuTidur): string[] {
   try {
     const data = JSON.parse(localStorage.getItem(cerita.penyimpanan) ?? '{}')
-    return Array.isArray(data.selesai) ? data.selesai.filter((k: unknown) => typeof k === 'string') : []
+    if (!Array.isArray(data.selesai)) return []
+    const kata: string[] = data.selesai.filter((k: unknown) => typeof k === 'string')
+    return [...new Set(kata.map(k => kataTerkini(k, cerita)))]
   } catch {
     return []
   }

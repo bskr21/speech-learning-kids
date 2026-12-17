@@ -4,10 +4,10 @@ export const dialogLayangan = {
   rumput: 'Bubu melihat benang merah di rumput!',
   jejak: 'Itu benangnya! Ujungnya menuju pohon jambu.',
   rimbun: 'Ada yang bergerak di balik daun. Apa, ya?',
-  ulat: 'Oh, ada ulat di ekornya! Bubu, bawakan daun, yuk!',
+  ulat: 'Oh, ada ulat di ekornya! Kita bawakan daunnya ke dekat ulat, yuk!',
   daun: 'Daunnya sudah dekat. Ayo, Ulat, pelan-pelan!',
   ranting: 'Ulat sudah aman! Benangnya masih melilit ranting.',
-  gulung: 'Benangnya putus! Yuk, sambungkan ke gulungan.',
+  gulung: 'Benangnya putus! Ayo, ikatkan benang ke layangan!',
   lipat: 'Wah, ekornya masih terlipat. Bantu aku, Ken!',
   langit: 'Anginnya datang! Siap terbang, Ken?',
 }
@@ -44,9 +44,9 @@ export const aksiLayangan = [
     suku: ['le', 'pas'], contoh: 'contohLepas', kalimat: 'Hore! Layangan lepas dari ranting.',
   },
   {
-    kata: 'simpul', pembuka: ['gulung'], instruksi: 'simpul',
-    misi: 'Sambungkan benang!', hasil: 'Benangnya kuat lagi!',
-    suku: ['sim', 'pul'], contoh: 'contohSimpul', kalimat: 'Kiko membuat simpul yang kuat.',
+    kata: 'ikat', pembuka: ['gulung'], instruksi: 'ikat',
+    misi: 'Ikat benang ke layangan!', hasil: 'Benangnya terikat kuat!',
+    suku: ['i', 'kat'], contoh: 'contohIkat', kalimat: 'Kita ikat benang ke layangan merah.',
   },
   {
     kata: 'bentang', pembuka: ['lipat'], instruksi: 'bentang',
@@ -55,7 +55,7 @@ export const aksiLayangan = [
   },
   {
     kata: 'terbangkan', pembuka: ['langit'], instruksi: 'terbangkan',
-    misi: 'Ayo, tinggi lagi!', hasil: 'Berhasil, Ken! Lihat, ekornya membentuk hati untuk si ulat!',
+    misi: 'Ayo, tinggi lagi!', hasil: 'Berhasil, Ken! Layangan merah kita terbang tinggi!',
     suku: ['ter', 'bang', 'kan'], contoh: 'contohTerbangkan', kalimat: 'Kita terbangkan layangan merah tinggi sekali!',
   },
 ] as const

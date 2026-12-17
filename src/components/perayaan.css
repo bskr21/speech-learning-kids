@@ -138,10 +138,36 @@
   25% { transform: rotate(38deg) translateY(-20%); }
 }
 
-.duet .hadiah-layangan {
-  width: 33%;
-  left: 33.5%;
-  top: 0;
-  transform-origin: 50% 58%;
-  animation: ayun 2s ease-in-out infinite;
+.pesta-layangan {
+  background: radial-gradient(circle at 10% 14%, #fffbd4 0 5dvh, #fff5b799 5.1dvh 6dvh, transparent 6.1dvh),
+    linear-gradient(#55baff, #a3eaff 38%, #fff5c6 65%);
+}
+.pesta-layangan h2 { right: 22%; }
+.pesta-layangan .kembang-api { color: #ff5482; }
+.pesta-layangan .kembang-api:nth-child(2) { color: #ffac22; right: 16%; top: 18%; }
+.pesta-layangan .kembang-api:nth-child(3) { color: #a778ed; }
+.pesta-layangan .kembang-api:nth-child(4) { color: #ee63aa; }
+.pesta-layangan .duet {
+  width: min(60vw, 82dvh);
+  right: 22%;
+}
+@media (max-aspect-ratio: 17/10) {
+  .pesta-layangan h2 { right: 28%; font-size: min(10.5dvh, 7.35vw); }
+  .pesta-layangan .duet { right: 32%; }
+}
+@media (max-width: 600px) {
+  .pesta-layangan h2 { right: 34%; font-size: min(10dvh, 7vw); }
+  .pesta-layangan .duet { right: 34%; width: min(58vw, 75dvh); }
+}
+.pesta-layangan .kancil { left: 10%; }
+.pesta-layangan .burung, .duet .tali-layangan { top: 0; right: 10%; }
+.pesta-layangan .burung { transform-origin: 91% 44.09%; }
+.pesta-layangan .duet::before { inset-inline: 14%; }
+.pesta-layangan .duet span { left: 43%; }
+.pesta-layangan .duet span:last-child { left: auto; right: 43%; }
+.tali-layangan .ulur { animation: ulur 4s ease-in-out infinite alternate; }
+.tali-layangan .layang { animation: ayun 2.7s ease-in-out infinite; }
+@keyframes ulur {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
 }

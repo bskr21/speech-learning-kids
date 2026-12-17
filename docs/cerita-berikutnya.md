@@ -6,17 +6,17 @@ Buka peta di `/main/layangan` atau pilih kartu **Layangan Merah**. Kiko kehilang
 
 | Bab | Kata | Suku kata | Perubahan pada adegan |
 | --- | --- | --- | --- |
-| Jejak merah | CARI | CA–RI | Rumput tersibak dan ujung benang muncul. |
+| Jejak merah | CARI | CA–RI | Benang mengintip di sela rumput. Setiap huruf membuka rumput lebih lebar. |
 | | LARI | LA–RI | Kiko dan Bubu mengikuti benang hingga pohon jambu. |
 | | INTIP | IN–TIP | Daun terbuka, memperlihatkan ulat di ekor layangan. |
-| Tolong ulat | DEKAT | DE–KAT | Bubu mendekat sambil membawa daun. |
+| Tolong ulat | DEKAT | DE–KAT | “Kita bawakan daunnya ke dekat ulat, yuk!” Bubu mendekat sambil membawa daun. |
 | | JALAN | JA–LAN | Ulat berpindah ke daun. |
 | | LEPAS | LE–PAS | Bubu membuka lilitan di ranting dan layangan turun. |
-| Kembali ke langit | SIMPUL | SIM–PUL | Kiko mengikat kembali benang ke gulungan. |
+| Kembali ke langit | IKAT | I–KAT | “Ayo, ikatkan benang ke layangan!” Benang terulur dari gulungan hingga terikat pada layangan. |
 | | BENTANG | BEN–TANG | Ekor layangan yang terlipat terbuka. |
-| | TERBANGKAN | TER–BANG–KAN | Layangan naik dan ekornya membentuk hati untuk si ulat. |
+| | TERBANGKAN | TER–BANG–KAN | Layangan terbang tinggi dengan ekor tetap terbentang. |
 
-Setelah ejaan dan kalimat terakhir, Kiko dan Bubu menari bersama layangan merah di bawah kembang api. **MAIN LAGI** mengulang Cerita 2 dari awal. **KELUAR** membuka galeri. Progres tersimpan per cerita, termasuk saat kedua cerita menggunakan kata LARI.
+Setelah ejaan dan kalimat terakhir, Kiko dan Bubu menari mengikuti musik sambil bermain layangan. Bubu memegang tali layangan yang melayang tinggi di langit cerah penuh kembang api. **MAIN LAGI** mengulang Cerita 2 dari awal. **KELUAR** membuka galeri. Progres tersimpan per cerita, termasuk saat kedua cerita menggunakan kata LARI.
 
 ## Draf yang belum bisa dimainkan
 

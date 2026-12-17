@@ -8,14 +8,12 @@ import { klip } from './suara'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('memainkan sembilan aksi dengan panjang kata yang tidak menurun', () => {
+it('memainkan sembilan aksi sesuai urutan dan target setiap huruf', () => {
   expect(aksiLayangan.map(a => a.kata)).toEqual([
-    'cari', 'lari', 'intip', 'dekat', 'jalan', 'lepas', 'simpul', 'bentang', 'terbangkan',
+    'cari', 'lari', 'intip', 'dekat', 'jalan', 'lepas', 'ikat', 'bentang', 'terbangkan',
   ])
-  let panjang = 0
   for (const aksi of aksiLayangan) {
-    expect(aksi.kata.length).toBeGreaterThanOrEqual(panjang)
-    panjang = aksi.kata.length
+    const panjang = aksi.kata.length
     for (const [i, h] of [...aksi.kata].entries()) {
       expect(langkahKetik(aksi, i)).toMatchObject({ target: h, selesai: false, progres: i / panjang })
     }
@@ -49,4 +47,15 @@ it('memisahkan kata LARI, bintang, dan aksi lanjutan antarcerita', () => {
   expect(bacaProgres(batuTidur)).toEqual(['lari'])
   expect(bacaan(aksiLayangan[1]).at(-1)?.teks).toContain('benang')
   expect(bacaan(batuTidur.aksi[7]).at(-1)?.teks).toContain('bendera')
+})
+
+it('mempertahankan bintang aksi ketujuh lama tanpa menghitung IKAT dua kali', () => {
+  const selesai = [...aksiLayangan.slice(0, 6).map(a => a.kata), 'simpul']
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ selesai, bintang: 7 }), setItem })
+  const lama = bacaProgres(layangan)
+  expect(progresCerita(lama, layangan)).toEqual({ jumlah: 7, berikut: aksiLayangan[7] })
+  expect(tuntaskan(lama, 'ikat', layangan)).toBe(lama)
+  expect(setItem).not.toHaveBeenCalled()
+  expect(bacaProgres(batuTidur)).toContain('simpul')
 })

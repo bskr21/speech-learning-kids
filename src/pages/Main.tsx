@@ -4,7 +4,7 @@ import { PetaAksi, Tantangan } from '../components/JalurAksi'
 import { batuTidur, layangan, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
-import { bacaProgres, progresCerita, tuntaskan } from '../lib/progres'
+import { bacaProgres, kataTerkini, progresCerita, tuntaskan } from '../lib/progres'
 import { usePengaturan } from '../lib/settings'
 import './main.css'
 import '../components/jalur.css'
@@ -20,7 +20,8 @@ export default function Main({ cerita }: { cerita: Cerita }) {
   const mendatar = useLanskap()
   const { hash } = useLocation()
   const navigasi = useNavigate()
-  const indeks = hash === '#ketik' ? 0 : aksi.findIndex(a => hash === '#' + a.kata)
+  const kata = kataTerkini(hash.slice(1), cerita)
+  const indeks = kata === 'ketik' ? 0 : aksi.findIndex(a => kata === a.kata)
   const gerak = aksi[indeks]
 
   useLayoutEffect(() => {
