@@ -1,7 +1,7 @@
 export const jedaEjaMs = 650
 
 // Suara Dayyana (ElevenLabs). Waktu mulai dan durasi dalam milidetik.
-export const klip = {
+export const klipUtama = {
   sapa: [0, 3800],
   dorong: [3940, 717], // “Ketik dorong”, berhenti sebelum jumlah pengulangan lama.
   lompat: [5868, 2966],
@@ -109,4 +109,53 @@ export const klip = {
   ikutiAku: [169190, 2885],
 } as const
 
+// Berkas terpisah agar pemain Batu Tidur tidak perlu mengunduh Cerita 2.
+export const klipLayangan = {
+  angin: [0, 3200],
+  tujuanLayang: [3200, 2310],
+  rumput: [5510, 2270],
+  ketikCari: [7780, 1250],
+  ca: [9030, 690],
+  contohCari: [9720, 2250],
+  jejak: [11970, 3400],
+  ketikLari: [15370, 1280],
+  lariLayang: [16650, 2580],
+  rimbun: [19230, 2870],
+  intip: [22100, 1140],
+  in: [23240, 680],
+  tip: [23920, 490],
+  contohIntip: [24410, 2540],
+  ulat: [26950, 4620],
+  dekat: [31570, 1130],
+  de: [32700, 650],
+  kat: [33350, 500],
+  contohDekat: [33850, 2210],
+  daun: [36060, 3040],
+  jalan: [39100, 1300],
+  ja: [40400, 670],
+  lan: [41070, 680],
+  contohJalan: [41750, 2330],
+  ranting: [44080, 3450],
+  lepas: [47530, 1270],
+  le: [48800, 620],
+  pas: [49420, 700],
+  contohLepas: [50120, 2750],
+  gulung: [52870, 3830],
+  ikat: [56700, 1070],
+  contohIkat: [57770, 2360],
+  lipat: [60130, 3550],
+  bentang: [63680, 1270],
+  ben: [64950, 660],
+  tang: [65610, 610],
+  contohBentang: [66220, 2220],
+  langit: [68440, 2440],
+  terbangkan: [70880, 1440],
+  ter: [72320, 540],
+  bang: [72860, 670],
+  kan: [73530, 570],
+  contohTerbangkan: [74100, 3050],
+  akhirLayang: [77150, 3980],
+} as const
+
+export const klip = { ...klipUtama, ...klipLayangan }
 export type Klip = keyof typeof klip

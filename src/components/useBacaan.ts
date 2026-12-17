@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import type { Aksi } from '../data/aksi'
+import type { Gerak } from '../data/cerita'
 import { jedaEjaMs, klip } from '../data/suara'
 import { bacaan, type Bagian } from '../lib/bacaan'
 import type { Nada } from '../lib/nada'
 
-export function useBacaan(gerak: Aksi, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void) {
+export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void) {
   const [bagian, setBagian] = useState<Bagian>()
   const tutup = useEffectEvent(selesai)
 

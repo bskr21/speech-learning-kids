@@ -1,29 +1,34 @@
-import { aksi, type Aksi } from '../data/aksi'
-
-const KUNCI = 'pk:progres'
+import { batuTidur, layangan, type Gerak } from '../data/cerita'
 
 // Data lama juga berisi kata latihan dan bintang dari permainan lain.
-export function progresCerita(selesai: string[]) {
+export function progresCerita(selesai: string[], { aksi } = batuTidur) {
   const jumlah = aksi.filter(a => selesai.includes(a.kata)).length
   const berikut = aksi.find(a => !selesai.includes(a.kata))
   return { jumlah, berikut }
 }
 
-export function bacaProgres(): string[] {
+// Aksi ketujuh berganti nama. Progres dan tautan lama tetap berlaku.
+export function kataTerkini(kata: string, cerita = batuTidur) {
+  return cerita === layangan && kata === 'simpul' ? 'ikat' : kata
+}
+
+export function bacaProgres(cerita = batuTidur): string[] {
   try {
-    const data = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
-    return Array.isArray(data.selesai) ? data.selesai.filter((k: unknown) => typeof k === 'string') : []
+    const data = JSON.parse(localStorage.getItem(cerita.penyimpanan) ?? '{}')
+    if (!Array.isArray(data.selesai)) return []
+    const kata: string[] = data.selesai.filter((k: unknown) => typeof k === 'string')
+    return [...new Set(kata.map(k => kataTerkini(k, cerita)))]
   } catch {
     return []
   }
 }
 
-export function tuntaskan(selesai: string[], kata: Aksi['kata']) {
+export function tuntaskan(selesai: string[], kata: Gerak['kata'], cerita = batuTidur) {
   if (selesai.includes(kata)) return selesai
   const baru = [...selesai, kata]
   try {
-    const data = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
-    localStorage.setItem(KUNCI, JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
+    const data = JSON.parse(localStorage.getItem(cerita.penyimpanan) ?? '{}')
+    localStorage.setItem(cerita.penyimpanan, JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
   } catch { /* Tetap bisa bermain jika penyimpanan dibatasi. */ }
   return baru
 }

@@ -1,12 +1,12 @@
-import type { Aksi } from '../data/aksi'
+import type { Gerak } from '../data/cerita'
 
 // Pertahankan kunci progres lama walau perintah yang diketik berubah.
-export function perintah(gerak: Aksi) {
+export function perintah(gerak: Gerak) {
   if (gerak.kata === 'menyeberang') return 'jembatan'
   return gerak.kata
 }
 
-export function langkahKetik(gerak: Aksi, jumlah: number) {
+export function langkahKetik(gerak: Gerak, jumlah: number) {
   const kata = perintah(gerak)
   const selesai = jumlah >= kata.length
   return {
