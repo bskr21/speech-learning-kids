@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Bintang, Hutan, Layang, Paus } from '../components/Sampul'
+import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
+import { judulCerita } from '../data/cerita'
 import { aksi } from '../data/aksi'
 import { bacaProgres, progresCerita } from '../lib/progres'
 import './beranda.css'
 
 const cerita = [
-  { judul: 'Batu Tidur', langit: '#56c9fa', dasar: '#115a52', Gambar: Hutan },
-  { judul: 'Layang Merah', langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
+  { judul: judulCerita, langit: '#56c9fa', dasar: '#115a52', Gambar: BerburuKue },
+  { judul: 'Layangan Merah', langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
   { judul: 'Paus Kecil', langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
   { judul: 'Bintang Jatuh', langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
 ]
@@ -43,14 +44,14 @@ export default function Beranda() {
               <Link to={lanjut ? '/main#' + lanjut.kata : '/main#ketik'} className="main-cerita">
                 <span aria-hidden="true">▶</span>
                 {!berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
-                <span className="sr-only"> Batu Tidur</span>
+                <span className="sr-only"> {judul}</span>
                 <span className="jumlah">{jumlah}/{aksi.length} aksi</span>
               </Link>
             ) : <p>Segera hadir</p>}
           </li>
         ))}
       </ul>
-      <p className="cara">Ketuk Batu Tidur, lalu mainkan dengan layar mendatar.</p>
+      <p className="cara">Ketuk {judulCerita}, lalu mainkan dengan layar mendatar.</p>
     </section>
   )
 }

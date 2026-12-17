@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
+import { judulCerita } from '../data/cerita'
 import { aksi } from '../data/aksi'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
@@ -10,6 +11,7 @@ import './main.css'
 import '../components/jalur.css'
 
 export default function Main() {
+  const judulHalaman = `Cerita 1 · ${judulCerita}`
   const { p, set } = usePengaturan()
   const [selesai, setSelesai] = useState(bacaProgres)
   const { jumlah } = progresCerita(selesai)
@@ -34,13 +36,13 @@ export default function Main() {
 
   return (
     <BatasLayar mendatar={mendatar || !gerak}>
-      <title>Cerita 1 · Batu Tidur</title>
+      <title>{judulHalaman}</title>
       <div className="baris-atas">
         {gerak
           ? <button className="tombol polos" onClick={() => navigasi('/main', { replace: true })}>← Peta</button>
           : <Link className="tombol polos" to="/">← Pilih cerita</Link>}
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
-          {gerak ? `Batu Tidur · ${indeks + 1}/${aksi.length}` : 'Cerita 1 · Batu Tidur'}
+          {gerak ? `${judulCerita} · ${indeks + 1}/${aksi.length}` : judulHalaman}
         </h1>
         <div className="alat">
           <span className="skor"><span aria-hidden="true">★</span> {jumlah}<span className="sr-only"> bintang</span></span>

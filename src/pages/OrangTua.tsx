@@ -1,3 +1,5 @@
+import { judulCerita } from '../data/cerita'
+
 const faq = [
   ['Untuk usia berapa?', 'Dirancang untuk anak usia 3–8 tahun. Kata dipilih dari yang pendek dan sehari-hari.'],
   ['Apakah ini terapi wicara?', 'Bukan. Ini game belajar yang menyenangkan. Jika Anda khawatir dengan perkembangan bicara anak, hubungi terapis wicara atau dokter anak.'],
@@ -15,7 +17,7 @@ export default function OrangTua() {
       <section aria-labelledby="mengapa" className="mt-5">
         <h2 id="mengapa" className="font-judul text-2xl font-extrabold">Cara mendampingi anak</h2>
         <p className="mt-2 text-lg">
-          Pilih Batu Tidur bersama anak, lalu putar layar ke posisi mendatar. Dengarkan Kiko dan Bubu, lalu ajak anak mencari huruf satu per satu.
+          Pilih {judulCerita} bersama anak, lalu putar layar ke posisi mendatar. Dengarkan Kiko dan Bubu, lalu ajak anak mencari huruf satu per satu.
           Setelah beristirahat, pilih Lanjut di beranda atau pilih aksi tertentu dari Peta aksi.
         </p>
       </section>

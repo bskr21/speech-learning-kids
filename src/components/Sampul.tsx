@@ -1,14 +1,14 @@
 import { Bubu, Kiko } from './Karakter'
-import { BatuTidur } from './Rintangan'
+import { Kue } from './Rintangan'
 
 function Kilau() {
   return <path fill="#fff9cb" d="M38 80q0 11 9 12-9 1-9 12-1-11-9-12 8-1 9-12M234 45l4 12 8 4-8 3-4 13-4-13-8-3 8-4Z M204 98l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z"/>
 }
 
-export function Hutan() {
+export function BerburuKue() {
   return (
     <>
-      <circle cx="218" cy="56" r="33" fill="#fff59a"/>
+      <circle cx="164" cy="112" r="91" fill="#fff59a"/>
       <path fill="#fffeee" d="M-10 94Q-5 71 15 74C24 39 71 50 71 78Q98 75 97 94M169 89Q165 67 187 69C187 43 221 47 222 72Q258 57 267 89"/>
       <path fill="#48b8a0" d="M0 135Q90 88 171 141T275 107V280H0Z"/>
       <path fill="#aedf5f" d="M0 160Q173 170 260 133V280H0Z"/>
@@ -18,11 +18,11 @@ export function Hutan() {
         <path fill="#51bb73" d="M0-128L-28-65Q0-56 28-65Z"/>
       </g>)}
       <path fill="#ffe595" d="M0 194Q90 160 260 182V235H0Z"/>
-      <ellipse cx="162" cy="196" rx="79" ry="9" fill="#9d613a" opacity=".36"/>
-      <svg x="100" y="67" width="137" height="137"><BatuTidur /></svg>
-      <svg x="-5" y="98" width="117" height="125"><Kiko dorong senang /></svg>
-      <svg x="65" y="37" width="75" height="83"><Bubu /></svg>
-      <path d="M182 68h11l-11 12h11m4-34h16l-16 17h16" transform="rotate(-12 198 60)" fill="none" stroke="#39295d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      <ellipse cx="164" cy="196" rx="63" ry="8" fill="#9d613a" opacity=".36"/>
+      <svg x="74" y="52" width="180" height="152"><Kue /></svg>
+      <svg x="-6" y="109" width="112" height="123"><Kiko dorong senang /></svg>
+      <svg x="37" y="45" width="60" height="66"><Bubu /></svg>
+      <path fill="#fff" d="M126 16l4 12 10 4-10 4-4 12-4-12-10-4 10-4Z M232 29l4 12 10 4-10 4-4 12-4-12-10-4 10-4Z"/>
       <path fill="#248558" d="M0 192Q21 188 22 216Q64 196 77 232Q182 197 205 215Q225 176 260 199V280H0Z"/>
       <path fill="#ffdc46" d="M18 216a5 5 0 1 0 1 0M221 211a6 6 0 1 0 1 0M238 204a3 3 0 1 0 1 0"/>
     </>

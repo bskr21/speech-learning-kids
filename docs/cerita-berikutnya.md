@@ -1,8 +1,8 @@
 # Draf petualangan Kiko dan Bubu
 
-Ketiga sampul di beranda masih bertanda “Segera hadir”. Tiap cerita bisa dimainkan sendiri saat sudah dibuat. Seperti Batu Tidur, setiap adegan dimulai dengan dialog, dilanjutkan dengan satu kata yang diketik Ken. Tiap huruf mengubah adegan. Berikut usulan alur untuk tiga isu terpisah.
+Ketiga sampul di beranda masih bertanda “Segera hadir”. Tiap cerita bisa dimainkan sendiri saat sudah dibuat. Seperti Berburu Kue, setiap adegan dimulai dengan dialog, dilanjutkan dengan satu kata yang diketik Ken. Tiap huruf mengubah adegan. Berikut usulan alur untuk tiga isu terpisah.
 
-## Cerita 2 · Layang Merah
+## Cerita 2 · Layangan Merah
 
 “Aduh, Ken! Layang-layangku tersangkut. Lihat, ada yang bergerak di ekornya!” Di lapangan, Kiko hanya memegang gulungan kosong. Bubu melihat benang merah berkilau di rumput.
 
