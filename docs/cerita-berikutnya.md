@@ -18,23 +18,25 @@ Buka peta di `/main/layangan` atau pilih kartu **Layangan Merah**. Kiko kehilang
 
 Setelah ejaan dan kalimat terakhir, Kiko dan Bubu menari mengikuti musik sambil bermain layangan. Bubu memegang tali layangan yang melayang tinggi di langit cerah penuh kembang api. **MAIN LAGI** mengulang Cerita 2 dari awal. **KELUAR** membuka galeri. Progres tersimpan per cerita, termasuk saat kedua cerita menggunakan kata LARI.
 
-## Draf yang belum bisa dimainkan
-
 ## Cerita 3 · Paus Kecil
 
-“Ken, dengar itu? Ada yang bernyanyi di balik karang!” Seekor anak paus terpisah dari ibunya karena kabut. Ia hanya ingat tiga nada panggilan ibu.
+Pilih **Paus Kecil** atau buka peta di `/main/paus`. Kabut memisahkan Paus Kecil dari Ibu. Ikuti dua nada pendek dan satu nada panjang. Dua riak kecil dan satu riak lebar tetap terlihat ketika suara dimatikan. Dialog dan panduan tampil sebagai teks, tanpa rekaman suara.
 
-| Adegan | Kata | Yang terjadi |
-| --- | --- | --- |
-| 1 | DENGAR | Tiga lingkaran bunyi muncul di dekat karang. |
-| 2 | DAYUNG | Perahu Kiko mendekati anak paus. Ia memperdengarkan tiga nada itu. |
-| 3 | TIRU | Bubu menirukan lagu paus. Ada jawaban pelan dari teluk. |
-| 4 | TIUP | Kabut tersibak dan terlihat dua jalur air. |
-| 5 | PILIH | Nada yang sama terdengar lagi. Bubu menunjuk jalur asal bunyi. |
-| 6 | BELOK | Perahu dan paus kecil berbelok melewati gugusan karang. |
-| 7 | IKUTI | Gelembung berderet hingga mulut teluk. |
-| 8 | PANGGIL | Anak paus menyanyikan lagu lengkap. Ibu muncul di antara ombak. |
-| 9 | SEMBUR | Dua semburan air bertemu membentuk pelangi di atas perahu. |
+| Bab | Kata | Suku kata | Perubahan pada adegan |
+| --- | --- | --- | --- |
+| Suara di balik karang | DENGAR | DE–NGAR | Riak melebar dan Paus Kecil muncul di balik karang. |
+| | DAYUNG | DA–YUNG | Perahu mengitari karang dan mendekati Paus Kecil. |
+| | NYANYI | NYA–NYI | Bubu menarik napas dan meniru tiga nada Paus Kecil. Ibu menjawab dari kejauhan. |
+| Jalan ke teluk | TIUP | TI–UP | Bubu mengepakkan sayap. Dua jalan muncul di balik kabut. |
+| | KANAN | KA–NAN | Ombak pecah di kiri. Tiga riak muncul di kanan. Cukup ketik katanya. |
+| | BELOK | BE–LOK | Perahu berbelok melewati karang dan menemukan gelembung. |
+| Lagu untuk Ibu | IKUTI | I–KU–TI | Perahu dan Paus Kecil mengikuti jejak gelembung. |
+| | PANGGIL | PANG–GIL | Paus Kecil menyanyi. Ibu menyambung nada terakhir lalu menyentuh hidungnya. |
+| | SEMPROT | SEM–PROT | “Ayo! Satu, dua, tiga… semprot!” Dua pancaran air bertemu di bawah pelangi. |
+
+Saat hujan pelangi, Paus Kecil dan Ibu berenang bersama. Kiko dan Bubu menari di perahu. **MAIN LAGI** mengulang Cerita 3, **KELUAR** membuka galeri. Progres TIUP terpisah dari Berburu Kue.
+
+## Draf yang belum bisa dimainkan
 
 ## Cerita 4 · Bintang Jatuh
 
