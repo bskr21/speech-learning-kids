@@ -5,7 +5,7 @@ import './index.css'
 import Layout from './components/Layout'
 import { PengaturanProvider } from './lib/settings'
 import Beranda from './pages/Beranda'
-import { batuTidur, layangan } from './data/cerita'
+import { batuTidur, layangan, paus } from './data/cerita'
 import Main from './pages/Main'
 import OrangTua from './pages/OrangTua'
 import Pengaturan from './pages/Pengaturan'
@@ -20,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
             <Route index element={<Beranda />} />
             <Route path={batuTidur.rute} element={<Main key="batu" cerita={batuTidur} />} />
             <Route path={layangan.rute} element={<Main key="layangan" cerita={layangan} />} />
+            <Route path={paus.rute} element={<Main key="paus" cerita={paus} />} />
             <Route path="orang-tua" element={<OrangTua />} />
             <Route path="pengaturan" element={<Pengaturan />} />
             <Route path="privasi" element={<Privasi />} />

@@ -53,6 +53,30 @@ export class Nada {
     } catch { /* Permainan tetap berjalan jika audio diblokir. */ }
   }
 
+  // Dua panggilan pendek dan satu panjang. Ibu menjawab satu oktaf di bawah.
+  paus(indeks: number, ibu: boolean, tunda = 0) {
+    const ctx = this.buka()
+    if (!ctx) return
+    const t = ctx.currentTime + tunda
+    const durasi = indeks === 2 ? .85 : .28
+    const hz = [392, 493.88, 440][indeks] / (ibu ? 2 : 1)
+    const nada = ctx.createOscillator()
+    const volume = ctx.createGain()
+    nada.frequency.setValueAtTime(hz * .93, t)
+    nada.frequency.linearRampToValueAtTime(hz, t + .09)
+    nada.frequency.exponentialRampToValueAtTime(hz * .96, t + durasi)
+    volume.gain.setValueAtTime(0, t)
+    volume.gain.linearRampToValueAtTime(.09, t + .07)
+    volume.gain.linearRampToValueAtTime(0, t + durasi)
+    nada.connect(volume).connect(ctx.destination)
+    nada.start(t)
+    nada.stop(t + durasi)
+  }
+
+  laguPaus(ibu: boolean, tunda = 0) {
+    for (let i = 0; i < 3; i++) this.paus(i, ibu, tunda + i * .35)
+  }
+
   // Kicau pendek dan ketukan kayu ikut memakai pengaturan suara permainan.
   efek(jenis: 'burung' | 'papan' | 'batu') {
     const ctx = this.audio

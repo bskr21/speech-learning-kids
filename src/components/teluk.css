@@ -1,0 +1,118 @@
+.teluk {
+  position: absolute;
+  inset: 0 0 31%;
+  container-type: size;
+  overflow: hidden;
+  background: linear-gradient(#69caff, #cefcff 41%, #fff4bb 60%);
+}
+.teluk .panorama, .teluk .laut { position: absolute; inset: 0; width: 100%; height: 100%; }
+.teluk .panorama {
+  background: radial-gradient(circle at 14% 26%, #fffab6 0 7cqh, #fffbc252 7.2cqh 9cqh, transparent 9.3cqh);
+  pointer-events: none;
+}
+.teluk .ucapan::after { --arah: calc(var(--pembicara) - 50cqw); animation: none; }
+.teluk .ucapan.dialog { top: max(13dvh, 48px); padding: .5em .95em; }
+.teluk .ucapan strong { display: block; font-size: .84em; color: #11617b; }
+.teluk .geser { transition: transform .44s ease-out, opacity .4s, left .45s ease, bottom .4s, margin-bottom .4s, clip-path .4s; }
+.teluk .kapal, .anak-laut, .induk, .batu-teluk { position: absolute; translate: -50% 0; }
+.teluk .kapal { width: min(28cqw, 62cqh); }
+.teluk .perahu, .paus-laut { width: 100%; overflow: visible; }
+.anak-laut { width: min(20cqw, 47cqh); }
+.anak-laut.balik { transform: scaleX(-1); }
+.anak-laut.dekat-ibu { translate: 0 0; margin-left: calc(10cqw - min(20cqw, 47cqh)); }
+.induk { width: min(29cqw, 69cqh); left: 66%; bottom: calc(11% - min(.6cqw, 1.4cqh)); translate: none; }
+.batu-teluk { bottom: 6%; width: min(18cqw, 39cqh); }
+.teluk .apung, .paus-laut { animation: apung 3s infinite ease-in-out; }
+.riak { position: absolute; bottom: 14%; display: flex; gap: 1cqw; translate: -50% 0; align-items: center; }
+.riak > div {
+  font-size: min(4cqw, 10cqh);
+  color: #673788;
+  text-shadow: 0 .04em white;
+  text-align: center;
+  line-height: 1;
+  animation: riak .48s ease-out;
+}
+.riak > div::after {
+  content: ''; display: block;
+  width: 1em; height: .33em;
+  border-radius: 50%; border: .07em solid #edffff;
+  box-shadow: 0 .06em #1283b4;
+}
+.riak > div:nth-child(3) { font-size: min(6cqw, 14cqh); }
+.riak.jawab { bottom: 34%; }
+.riak.jawab > div { animation: riak .65s ease-out backwards; color: #185680; }
+.teluk .ombak {
+  position: absolute; bottom: 38%; left: 46%;
+  width: 11%; height: 6%;
+  border-radius: 50%; border-top: 2cqh solid white;
+  animation: pecah .65s ease-out both;
+}
+.gelembung, .pertama { position: absolute; bottom: 18%; left: 56%; }
+.gelembung div { position: absolute; bottom: 0; display: flex; align-items: end; }
+.gelembung i, .pertama i {
+  display: block; width: 2cqw; aspect-ratio: 1;
+  border: .22cqw solid white; border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, white 10%, transparent 14%), linear-gradient(#86fff9, #66b9ff88, #e4aeff);
+  animation: apung 1.8s infinite ease-in-out alternate;
+}
+.gelembung i:nth-child(2) { margin-bottom: 2cqw; animation-delay: -.8s; }
+.gelembung i:last-child { width: 3.6cqw; }
+.teluk .jelajah { animation: menyusuri-teluk 4.6s ease-in-out; }
+.teluk .arus { animation: arus 6s infinite alternate ease-in-out; }
+.teluk .sirip { transform-origin: 117px 88px; animation: melambai .8s ease-in-out infinite; }
+.teluk .kepak { animation: kepak .47s ease-in-out; }
+.teluk .datang { animation: datang-ibu 1.35s ease-out; }
+.teluk .pelangi { animation: warnai 1s ease-out; }
+.teluk .percik { animation: rintik 1s infinite ease-in; }
+.teluk.hujan { bottom: 0; background: linear-gradient(#69caff, #cefcff 39%, #fff4bb 50%, #117bbd 80%); }
+.hujan .panorama { bottom: 12%; top: auto; height: 88%; }
+.hujan .kapal { width: min(35cqw, 60cqh); }
+.hujan .tari-kiko, .hujan .tari-bubu { animation: ayun 1s ease-in-out infinite; transform-origin: 50% 90%; }
+.hujan .tari-bubu { animation: ayun 1s ease-in-out infinite reverse, terkikik 4s ease-in-out infinite; }
+.hujan .tetes { animation: tetes 4s infinite ease-in; }
+.hujan .anak-laut { bottom: 9%; animation: renang 6s infinite ease-in-out; }
+.hujan .induk { left: 68%; animation: renang 6s infinite ease-in-out; }
+.hujan .riak { bottom: 40%; }
+.hujan .riak > div { animation: riak-lagu 4s ease-out infinite; }
+.hujan .riak.jawab { bottom: 48%; }
+.hujan .gerimis i {
+  position: absolute; top: 34%; width: .65cqw; height: 2cqh; background: #e0ffff;
+  border-radius: 80%; animation: gerimis 2s infinite ease-in; opacity: 0;
+}
+.perayaan .hujan h2 { top: 13%; font-size: min(10dvh, 7.5vw); }
+.hujan .ucapan.dialog { top: 10%; }
+.perayaan:has(.hujan) { background: #117bbd; }
+@keyframes apung { 50% { transform: translateY(-5px); } }
+@keyframes arus { to { transform: translateX(-34px); } }
+@keyframes menyusuri-teluk { 45%,65% { transform: scale(1.32) translateX(-11%); } }
+@keyframes melambai { 50% { transform: rotate(-65deg); } }
+@keyframes riak { from { opacity: 0; transform: translateY(-16px) scale(.5); } }
+@keyframes pecah { from { transform: scale(.4); } to { transform: translateY(-80%) scale(1.5); opacity: 0; } }
+@keyframes kepak { 50% { transform: translateY(-19px); } }
+@keyframes datang-ibu { from { transform: translate(90%, 80%) rotate(-12deg); } }
+@keyframes warnai { from { opacity: 0; transform: translateY(23px); } }
+@keyframes rintik { to { transform: translateY(61px); opacity: 0; } }
+@keyframes renang { 50% { transform: translate(-2cqw,-2cqh); } }
+@keyframes riak-lagu { 0%, 45%, 100% { opacity: 0; } 12%, 27% { opacity: 1; transform: translateY(-1cqh); } }
+@keyframes tetes {
+  0%, 52% { transform: translateY(-109px); opacity: 0; }
+  56% { opacity: 1; }
+  72%, 76% { transform: translateY(0); opacity: 1; }
+  88%, 100% { transform: translateY(18px); opacity: 0; }
+}
+@keyframes gerimis { 10%, 42% { opacity: .9; } 68%, 100% { transform: translateY(48cqh); opacity: 0; } }
+
+.hujan .riak > div:nth-child(2) { animation-delay: .35s; }
+.hujan .riak > div:nth-child(3) { animation-delay: .7s; }
+.hujan .riak.jawab > div { font-size: min(3cqw, 7cqh); }
+.hujan .riak.jawab > div:last-child { font-size: min(5cqw, 10cqh); }
+.teluk .ucapan:not(.dialog) { max-width: 60vw; text-wrap: balance; }
+@media (max-height: 420px) {
+  .teluk .ucapan:not(.dialog) { max-width: 53vw; }
+  .teluk .ucapan.dialog { top: 45px; font-size: 3.5dvh; max-width: 56vw; }
+}
+
+@keyframes terkikik {
+  74%, 82%, 90%, 98% { translate: 0; }
+  78%, 86%, 94% { translate: 0 -7px; }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Kiko, Bubu } from './Karakter'
-import { layangan, type Cerita } from '../data/cerita'
+import { HujanPelangi } from './Teluk'
+import { paus, layangan, type Cerita } from '../data/cerita'
 import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
 import './perayaan.css'
@@ -64,27 +65,31 @@ function MainLayangan() {
 }
 
 export function Perayaan({ aktif, cerita }: { aktif: boolean; cerita: Cerita }) {
+  const laut = cerita === paus
   const terbang = cerita === layangan
   const navigasi = useNavigate()
-  const judul = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { judul.current?.focus({ preventScroll: true }) }, [])
+  const wadah = useRef<HTMLElement>(null)
+  useEffect(() => { wadah.current?.focus({ preventScroll: true }) }, [])
 
   return (
-    <section className={terbang ? 'perayaan pesta-layangan' : 'perayaan'} aria-labelledby="selamat">
-      <div aria-hidden="true">
-        <KembangApi /><KembangApi /><KembangApi /><KembangApi />
-        <Taman cerah={terbang} />
-        <div className="duet">
-          <Kiko className="kancil" menari senang />
-          <Bubu className="burung" menari />
-          {terbang ? <MainLayangan /> : <Kue dibawa />}
-          <span>♪</span><span>♫</span>
+    <section className={terbang ? 'perayaan pesta-layangan' : 'perayaan'} ref={wadah} tabIndex={-1}
+      aria-label={laut ? 'Paus Kecil bertemu Ibu!' : undefined} aria-labelledby={laut ? undefined : 'selamat'}>
+      {laut ? <HujanPelangi aktif={aktif}/> : <>
+        <div aria-hidden="true">
+          <KembangApi /><KembangApi /><KembangApi /><KembangApi />
+          <Taman cerah={terbang} />
+          <div className="duet">
+            <Kiko className="kancil" menari senang />
+            <Bubu className="burung" menari />
+            {terbang ? <MainLayangan /> : <Kue dibawa />}
+            <span>♪</span><span>♫</span>
+          </div>
         </div>
-      </div>
-      <h2 id="selamat" tabIndex={-1} ref={judul}>
-        <span>{terbang ? 'Layangan merah terbang!' : 'Misi selesai!'}</span>
-        Hebat, Ken!
-      </h2>
+        <h2 id="selamat">
+          <span>{terbang ? 'Layangan merah terbang!' : 'Misi selesai!'}</span>
+          Hebat, Ken!
+        </h2>
+      </>}
       <div className="pilihan-pesta">
         <button className="tombol" disabled={!aktif} onClick={() => navigasi(cerita.rute + '#ketik', { replace: true })}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
