@@ -13,7 +13,7 @@ export interface Cerita {
 }
 
 export const batuTidur: Cerita = {
-  judul: 'Batu Tidur', nomor: 1, rute: '/main', penyimpanan: 'pk:progres',
+  judul: 'Berburu Kue', nomor: 1, rute: '/main', penyimpanan: 'pk:progres',
   tujuan: 'Bantu Kiko dan Bubu mencapai pesta kue stroberi.',
   wilayah: wilayahAksi, aksi,
 }

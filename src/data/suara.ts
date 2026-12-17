@@ -109,7 +109,7 @@ export const klipUtama = {
   ikutiAku: [169190, 2885],
 } as const
 
-// Berkas terpisah agar pemain Batu Tidur tidak perlu mengunduh Cerita 2.
+// Berkas terpisah agar pemain Cerita 1 tidak perlu mengunduh Cerita 2.
 export const klipLayangan = {
   angin: [0, 3200],
   tujuanLayang: [3200, 2310],
