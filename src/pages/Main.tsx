@@ -46,7 +46,7 @@ export default function Main() {
           <span className="skor"><span aria-hidden="true">★</span> {jumlah}<span className="sr-only"> bintang</span></span>
           <button
             type="button"
-            className="tombol polos"
+            className="tombol polos kapital"
             aria-label="Huruf kapital"
             aria-pressed={p.kapital === 'KAPITAL'}
             onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}

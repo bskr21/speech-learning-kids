@@ -147,7 +147,7 @@
 .lari .kue { right: 1%; width: min(11cqw, 25cqh); }
 .menari .kue { right: 9%; }
 @media (prefers-reduced-motion: no-preference) {
-  .kue { animation: pasang .5s ease-out; }
+  .adegan .kue { animation: pasang .5s ease-out; }
   .jalan.menari .kue { animation: hadiah .65s ease-out both; transform-origin: bottom center; }
 }
 @keyframes hadiah {

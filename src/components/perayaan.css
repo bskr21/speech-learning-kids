@@ -1,0 +1,139 @@
+.perayaan {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 80%, #ffd18a, transparent 45%),
+    linear-gradient(#231957, #6c4bbb 36%, #ee8fc0 70%);
+}
+.perayaan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, white 1px, transparent 2px) 0 0 / 9vw 14dvh,
+    radial-gradient(circle, #ffdf90 1.5px, transparent 2px) 3vw 5dvh / 13vw 19dvh;
+  opacity: .65;
+}
+.permainan:has(.perayaan) .baris-atas > :not(.alat),
+.permainan:has(.perayaan) .alat > :is(.skor, .kapital) { display: none; }
+.perayaan h2 {
+  position: absolute;
+  inset: max(6%, 1.1rem) 0 auto;
+  margin: auto;
+  width: max-content;
+  font-size: min(11.5dvh, 8vw);
+  color: #ffdc56;
+  line-height: 1.08;
+  text-shadow: 0 .065em #b54854, 0 .11em #351e61;
+  -webkit-text-stroke: .055em #562260;
+  paint-order: stroke fill;
+  outline: none;
+}
+.perayaan h2 span {
+  display: block;
+  color: #fffbea;
+  font-size: .45em;
+  margin-bottom: .2em;
+  text-shadow: 0 .08em #351e61;
+}
+.perayaan h2 span::before, .perayaan h2 span::after {
+  content: '';
+  display: inline-block;
+  width: .65em;
+  height: .8em;
+  margin-inline: .45em;
+  background: #ffda61;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+}
+.taman { position: absolute; inset: auto 0 0; width: 100%; height: 50%; }
+.kembang-api {
+  position: absolute;
+  width: min(30vw, 52dvh);
+  left: 5%;
+  top: 8%;
+  color: #ff91c2;
+  animation: mekar 3s ease-out infinite;
+  animation-delay: -.6s;
+}
+.kembang-api:nth-child(2) { left: auto; right: 6%; color: #71fff2; animation-delay: -2.1s; }
+.kembang-api:nth-child(3), .kembang-api:nth-child(4) { width: min(18vw, 31dvh); color: #ffdd69; }
+.kembang-api:nth-child(3) { left: 2%; top: 40%; animation-delay: -2.2s; }
+.kembang-api:nth-child(4) { left: auto; right: 2%; top: 38%; animation-delay: -.8s; }
+
+.duet {
+  position: absolute;
+  inset: auto 0 24%;
+  margin: auto;
+  width: min(79vw, 105dvh);
+  aspect-ratio: 520 / 220;
+  animation: langkah-pesta 2s ease-in-out infinite;
+}
+.duet::before {
+  content: '';
+  position: absolute;
+  inset: 91% 10% -2%;
+  border-radius: 50%;
+  background: #19275455;
+  animation: bayang .5s ease-in-out infinite;
+}
+/* Bidang 520 × 220. Tangan bertumpu di tepi baki selebar 180. */
+.duet span {
+  position: absolute;
+  top: 15%;
+  left: 31%;
+  font-size: min(5vw, 7dvh);
+  color: #fff6af;
+  text-shadow: 0 .06em #663777;
+  animation: not-musik 2s ease-out infinite;
+}
+.duet span:last-child { left: auto; right: 31%; animation-delay: -1s; }
+.duet svg { position: absolute; width: 38.462%; overflow: visible; }
+.duet .kancil { left: 0; transform-origin: 91% 74%; animation: ayun 1s ease-in-out infinite; }
+.duet .burung { right: 0; transform-origin: 9% 74%; animation: ayun 1s ease-in-out infinite reverse; }
+.duet .kue { width: 34.615%; left: 32.692%; top: 21%; }
+.duet .kaki-kiri, .duet .kaki-kanan {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: hentak 1s ease-in-out infinite;
+}
+.duet .kaki-kanan { animation-delay: -.5s; }
+.pilihan-pesta {
+  position: absolute;
+  inset: auto 0 max(5dvh, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 2vw;
+}
+.pilihan-pesta .tombol { font-size: clamp(.95rem, min(4dvh, 3.6vw), 2rem); padding: .42em 1em; min-height: 44px; }
+.pilihan-pesta svg { width: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.7; stroke-linejoin: round; stroke-linecap: round; }
+.permainan:has(.perayaan) button:focus-visible { outline-color: white; }
+
+@keyframes not-musik {
+  0% { opacity: 0; transform: rotate(-15deg); }
+  20%, 65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-65%) rotate(15deg); }
+}
+@keyframes bayang {
+  50% { transform: translateY(54%) scaleX(.9); opacity: .7; }
+}
+@keyframes mekar {
+  0% { transform: translateY(20%) scale(.04); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: scale(.93); opacity: 1; }
+  75%, 100% { transform: translateY(10%) scale(1.08); opacity: 0; }
+}
+@keyframes langkah-pesta {
+  0%, 50%, 100% { transform: translateX(0); }
+  12.5%, 37.5% { transform: translate(-3%, -6%); }
+  25% { transform: translateX(-5%); }
+  62.5%, 87.5% { transform: translate(3%, -6%); }
+  75% { transform: translateX(5%); }
+}
+@keyframes ayun {
+  0%, 50%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+@keyframes hentak {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: rotate(38deg) translateY(-20%); }
+}

@@ -44,10 +44,10 @@ export function Jembatan({ kata, jumlah }: { kata: string; jumlah: number }) {
   )
 }
 
-export function Kue() {
+export function Kue({ dibawa = false }: { dibawa?: boolean }) {
   return (
     <svg className="kue" viewBox="0 0 180 152" stroke="#602e45" strokeWidth="4" strokeLinejoin="round">
-      <path d="M76 114L71 136H52Q45 136 45 144H135Q135 136 128 136H109L104 114" fill="#70cfc5" />
+      {!dibawa && <path d="M76 114L71 136H52Q45 136 45 144H135Q135 136 128 136H109L104 114" fill="#70cfc5" />}
       <rect x="6" y="102" width="168" height="17" rx="9" fill="#aff3ec"/>
       <rect x="19" y="48" width="142" height="56" rx="9" fill="#ffbf69"/>
       <path d="M20 78H160V91H20Z" fill="#ff7291" strokeWidth="3"/>
