@@ -1,5 +1,5 @@
-import type { AksiPaus } from '../data/paus'
-import { diTeluk, type Gerak } from '../data/cerita'
+import type { Gerak } from '../data/cerita'
+import type { AksiLayangan } from '../data/layangan'
 import type { Aksi } from '../data/aksi'
 import type { Klip } from '../data/suara'
 import { huruf } from './panduan'
@@ -24,11 +24,11 @@ export interface Bagian {
   indeks?: number
 }
 
-export function bacaan(gerak: Exclude<Gerak, AksiPaus>): (Bagian & { nama: Klip })[]
+export function bacaan(gerak: Aksi | AksiLayangan): (Bagian & { nama: Klip })[]
 export function bacaan(gerak: Gerak): Bagian[]
 export function bacaan(gerak: Gerak): Bagian[] {
   const abjad = [...perintah(gerak)].filter(huruf)
-  const tanpaRekaman = diTeluk(gerak)
+  const tanpaRekaman = 'suku' in gerak && !('contoh' in gerak)
   const [suku, kalimat, teks] = tanpaRekaman
     ? [gerak.suku, null, gerak.kalimat] as const
     : 'suku' in gerak ? [gerak.suku, gerak.contoh, gerak.kalimat] as const : contoh[gerak.kata]

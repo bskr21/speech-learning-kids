@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
-import { batuTidur, layangan, paus, type Cerita } from '../data/cerita'
+import { batuTidur, layangan, paus, bintang, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita } from '../lib/progres'
 import './beranda.css'
 
@@ -8,7 +8,7 @@ const cerita = [
   { judul: batuTidur.judul, main: batuTidur, langit: '#56c9fa', dasar: '#115a52', Gambar: BerburuKue },
   { judul: layangan.judul, main: layangan, langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
   { judul: paus.judul, main: paus, langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
-  { judul: 'Bintang Jatuh', langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
+  { judul: bintang.judul, main: bintang, langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
 ]
 
 function Mainkan({ cerita }: { cerita: Cerita }) {
@@ -50,7 +50,7 @@ export default function Beranda() {
             </svg>
             <span className="nomor">Cerita {i + 1}</span>
             <h2>{judul}</h2>
-            {main ? <Mainkan cerita={main} /> : <p>Segera hadir</p>}
+            <Mainkan cerita={main} />
           </li>
         ))}
       </ul>

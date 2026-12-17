@@ -15,10 +15,11 @@ export function Kiko({ className = '', senang = false, dorong = false, menari = 
       <path fill="#ed6146" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" d="M50 124L100 166L150 124L146 110H54Z" />
       <circle cx="100" cy="89" r="56" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" />
       <path d="M82 49l8 15 4-19 6 17 6-17 4 19 8-15" fill="#fff0c9" />
+      {dorong && !menari && <path className="tangan-kanan" fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" d="M140 133Q190 94 192 122Q201 143 135 159" />}
       <path fill="#e5aa6b" stroke="#3f3156" strokeWidth="4" d={menari
         ? 'M51 127Q21 129 23 92Q28 77 39 93L60 110M145 135Q170 155 195 145Q202 175 175 176Q147 176 132 154'
         : dorong
-        ? 'M55 135Q25 146 48 166Q66 184 76 150M140 133Q190 94 192 122Q201 143 135 159'
+        ? 'M55 135Q25 146 48 166Q66 184 76 150'
         : 'M55 135Q25 146 48 166Q66 184 76 150M145 135Q175 146 152 166Q134 184 124 150'} />
       <ellipse cx="100" cy="112" rx="24" ry="17" fill="#fbe3b4" stroke="#3f3156" strokeWidth="3" />
       <ellipse cx="100" cy="105" rx="8" ry="6" fill="#3f3156" />
@@ -40,8 +41,9 @@ export function Bubu({ className = '', menari = false }: { className?: string; m
         <path className="kaki-kiri" d="M67 191Q46 213 94 204L95 192" />
         <path className="kaki-kanan" d="M133 191Q154 213 106 204L105 192" />
       </g>
+      {menari && <path className="sayap-kanan" fill="#7153a7" stroke="#3f3156" strokeWidth="4" d="M159 115Q173 115 188 83Q204 139 155 141" />}
       <path fill="#7153a7" stroke="#3f3156" strokeWidth="4" d={menari
-        ? 'M44 117Q24 153 5 145Q-3 178 24 176Q54 172 56 138M159 115Q173 115 188 83Q204 139 155 141'
+        ? 'M44 117Q24 153 5 145Q-3 178 24 176Q54 172 56 138'
         : 'M40 114Q-2 125 15 175Q46 170 55 137M160 114Q202 125 185 175Q154 170 145 137'} />
       <ellipse cx="100" cy="150" rx="38" ry="44" fill="#e8d9f3" />
       <path d="M78 140 q6 6 12 0 M98 150 q6 6 12 0 M84 164 q6 6 12 0 M108 168 q6 6 12 0" fill="none" stroke="#9b7bbd" strokeWidth="3" strokeLinecap="round" />

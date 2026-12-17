@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
-import { batuTidur, layangan, paus, type Cerita } from '../data/cerita'
+import { batuTidur, layangan, paus, bintang, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
 import { bacaProgres, kataTerkini, progresCerita, tuntaskan } from '../lib/progres'
@@ -78,7 +78,7 @@ export default function Main({ cerita }: { cerita: Cerita }) {
       ) : (
         <>
           <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label="Peta cerita">
-            {[batuTidur, layangan, paus].map(c => <Link key={c.rute} to={c.rute}
+            {[batuTidur, layangan, paus, bintang].map(c => <Link key={c.rute} to={c.rute}
               aria-current={cerita === c ? 'page' : undefined}
               className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
           </nav>

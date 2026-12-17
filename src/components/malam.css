@@ -1,0 +1,114 @@
+.malam {
+  position: absolute;
+  inset: 0 0 31%;
+  container-type: size;
+  background: linear-gradient(#191747,#4c4099 43%,#ed91bf 76%);
+  overflow: hidden;
+}
+.permainan:has(.malam) .baris-atas h1 { color: #fff9da; }
+.permainan:has(.malam) button:focus-visible { outline-color: white; }
+.malam .ucapan::after { --arah: calc(var(--pembicara) - 50cqw); animation: none; }
+.malam .ucapan strong { display: block; font-size: .85em; color: #6342a0; }
+.malam .ucapan.dialog { top: max(11dvh, 48px); padding: .45em 1em; }
+.taman-malam, .lereng, .jejak-bintang, .rasi { position: absolute; inset: 0; width: 100%; height: 100%; }
+.taman-malam { pointer-events: none; }
+.bulan {
+  position: absolute;
+  left: 14%; top: 22%;
+  width: min(8cqw,19cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 70% 25%, transparent 51%, #fff4b8 52%);
+  filter: drop-shadow(0 0 2cqh #ffdc8388);
+}
+.terbenam { transform: translateY(56cqh); transition: transform 2s; }
+.kelip {
+  position: absolute; width: min(1.1cqw,2.5cqh); aspect-ratio: 1;
+  background: #fffbd0; clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  animation: kilau-malam 3s ease-in-out infinite alternate;
+}
+.kelip:nth-child(3n) { width: .35cqw; clip-path: circle(); }
+.kelinci-langit, .bayangan { position: absolute; width: 27%; right: 1%; top: 22%; height: 46%; }
+.rasi { overflow: visible; }
+.bintang-rasi { filter: drop-shadow(0 0 4px #62deff); transition: opacity .45s; }
+.bayangan { right: 14%; top: 71%; height: 28%; transform: scaleY(-1); opacity: .88; }
+.bayangan i { position:absolute; inset:20% 4%; border: .55cqh solid #8be9fe; border-radius:50%; transition: opacity .5s; }
+.bayangan i:nth-child(3) { inset:32% 14%; }
+.bayangan i:last-child { inset:44% 22%; }
+.pendar { filter: drop-shadow(0 0 7px #ffbb22); }
+.bunga-malam { position:absolute; width:min(20cqw,41cqh); left:48%; bottom:6%; translate:-50% 0; }
+.teratai { width: 100%; overflow: visible; }
+.mendaki .kelinci-langit { width:22%; top:20%; }
+.teratai path, .lereng g, .awan-malam svg { transition: transform .45s ease-out; }
+.mata-bunga { animation: mata-bunga 2s infinite; }
+.serbuk { animation: serbuk 1.4s ease-out both; }
+.kawan, .awan-malam, .penumpang {
+  position: absolute;
+  translate: -50% -100%;
+  width: min(16cqw,34cqh);
+  transition: left .43s, top .43s;
+}
+.bubu-malam { width: min(12cqw,26cqh); }
+.kawan > div { position:relative; }
+.kawan svg { width:100%; position:relative; overflow:visible; }
+.ekor-kiko, .ekor-bubu {
+  position:absolute; left:11%; top:61%; width:23%; height:16%;
+  background: linear-gradient(110deg,#fff3dc 36%,#d88a51 37%);
+  border: .65cqh solid #3f3156; border-radius: 12% 80%; transform-origin: right bottom;
+}
+.ekor-bubu { background: #7956a3; top: 72%; left: 7%; rotate: -30deg; }
+.mendaki .kawan { width:min(12cqw,26cqh); }
+.mendaki .bubu-malam { width:min(10cqw,21cqh); }
+.awan-malam, .penumpang { translate: -50% -50%; }
+.awan-malam { width:min(17cqw,36cqh); }
+.penumpang { width:min(7cqw,15cqh); overflow:visible; }
+.embusan { position: absolute; left: 26%; top: 56%; width: 23%; animation: embusan .8s both; }
+.selamat-malam { inset:0; }
+.selamat-malam .kawan { width: min(21cqw,35cqh); }
+.selamat-malam .bubu-malam { width: min(14cqw,25cqh); }
+.selamat-malam .kelinci-langit, .selamat-malam .bayangan { width: 45%; right: 2%; }
+.selamat-malam .bayangan { right: 8%; }
+.selamat-malam .kelinci-langit { top: 27%; height: 43%; }
+.selamat-malam .ucapan.dialog { top: 7%; }
+.salam-ekor, .membalas, .oleng { animation: salam-ekor .65s ease-in-out 2; }
+.salam-ekor { transform-origin: -35px 20px; }
+.selamat-malam .membalas { animation-delay: 1.3s; }
+.oleng { transform-origin: bottom; animation-delay: 2.6s; }
+.kedip-rasi { transform-origin:57px 93px; animation: mata-bunga 1.4s 3.6s; }
+.terkejut, .muncul-bintang { animation: kaget-malam .65s ease-out; }
+.lambai .tangan-kanan { transform-origin: 137px 144px; animation: sapa-ken .48s; }
+.mengepak .sayap-kanan, .terkejut .sayap-kanan { transform-origin: 155px 125px; animation: sapa-ken .4s; }
+.terkejut .sayap-kanan { animation: sapa-ken .2s 3; }
+@keyframes sapa-ken { 45% { rotate: calc(-1 * var(--angkat, 44deg)); } }
+.sapa-balik, .bersin { transform-origin: bottom; animation: sambut .4s; }
+.sapa-balik, .bersin { animation-iteration-count: 2; }
+.jinjit { transform: translateY(-30%); transition: transform .4s; }
+.jelajah-malam { animation: jelajah-malam 4s ease-in-out; }
+@keyframes jelajah-malam {
+  20% { transform: translate(-10%,3%) scale(1.25); }
+  60% { transform: translate(-3%,-6%) scale(1.2); }
+  80% { transform: translate(0,-10%) scale(1.24); }
+}
+@keyframes mata-bunga { 45%,55% { scale: 1 1; } 50% { scale: 1 .1; } }
+@keyframes salam-ekor { 25% { rotate: 19deg; } 70% { rotate: -18deg; } }
+@keyframes kilau-malam { from { opacity:.35; } to { opacity:1; } }
+@keyframes kaget-malam { 36% { transform: translateY(-6cqh) rotate(-9deg); } }
+@keyframes sambut { 45% { transform: rotate(12deg) translateY(-2cqh); } }
+@keyframes embusan { to { translate: 26cqw 0; opacity:0; } }
+@keyframes serbuk { from { transform: translateY(20px); } to { transform: translateY(-44px); opacity:0; } }
+
+@media (min-width: 731px) and (max-width: 960px) {
+  .malam .ucapan:not(.dialog) { top: max(49px, 8dvh); }
+}
+@media (max-width: 730px) {
+  .malam .ucapan:not(.dialog) { max-width: 48vw; padding-inline: .7em; }
+}
+@media (max-aspect-ratio: 3/2) {
+  .malam .ucapan:not(.dialog) { font-size: min(2.2vw, 3dvh); }
+  .selamat-malam .bayangan { right: 4%; width: 38%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .embusan, .serbuk { display: none; }
+}
+.malam:has(.embusan) .pulang { animation: pulang .55s ease-out; }
+@keyframes pulang { from { transform:translate(-89px 32px); } 55% { transform: translate(-38px -40px); } }
