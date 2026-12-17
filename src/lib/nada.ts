@@ -78,14 +78,17 @@ export class Nada {
     })
   }
 
-  musik() {
+  musik(perayaan = false) {
     const ctx = this.buka()
     if (!ctx) return
     const keluaran = ctx.createGain()
     keluaran.connect(ctx.destination)
     // Dua birama melodi pentatonik dan bas bergantian pada 120 BPM.
-    const melodi = [2, 4, 5, 4, 3, -1, 2, 3, 4, 5, 7, 5, 4, -1, 3, 1]
-    const bas = [2, 0, 3, 1, 2, 4, 0, 0]
+    const melodi = perayaan
+      ? [5, 5, 7, 5, 4, 2, 3, 4, 5, -1, 4, 3, 2, -1, 0, 1,
+         2, 4, 5, 7, 6, 5, 4, 2, 3, 4, 3, 1, 2, -1, 4, -1]
+      : [2, 4, 5, 4, 3, -1, 2, 3, 4, 5, 7, 5, 4, -1, 3, 1]
+    const bas = perayaan ? [2, 0, 2, 0, 1, 4, 1, 0, 2, 0, 1, 4, 0, 3, 2, 0] : [2, 0, 3, 1, 2, 4, 0, 0]
     let langkah = 0
     const petik = (hz: number, waktu: number, volume: number) => {
       const nada = ctx.createOscillator()
@@ -107,6 +110,11 @@ export class Nada {
       petik(tangga[melodi[langkah]], t, .8)
       const sela = melodi[langkah + 1]
       if (sela >= 0) petik(tangga[sela], t + .25, .55)
+      // Akor pendek di sela ketukan untuk mengiringi langkah tari.
+      if (perayaan) {
+        const akor = [[2, 4, 5], [1, 2, 4], [2, 4, 5], [0, 1, 3]][Math.floor(langkah / 8)]
+        for (const n of akor) petik(tangga[n] / 2, t + .25, .35)
+      }
       langkah = (langkah + 2) % melodi.length
     }
     keluaran.gain.value = .025

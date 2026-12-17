@@ -4,6 +4,7 @@ import { lanskap, useLanskap } from '../lib/layar'
 import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
 import { klip } from '../data/suara'
 import { huruf, type Respons } from '../lib/panduan'
+import { Perayaan } from './Perayaan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
 import { progresCerita } from '../lib/progres'
@@ -70,7 +71,11 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   const aktif = mendatar && !jeda && !tersembunyi
   const { kata, posisi, selesai, target, progres } = langkahKetik(gerak, jumlah)
 
-  const bagian = useBacaan(gerak, aktif && selesai, p.suara, nada, lanjut)
+  const [merayakan, setMerayakan] = useState(false)
+  const bagian = useBacaan(gerak, aktif && selesai && !merayakan, p.suara, nada, () => {
+    if (pesta) setMerayakan(true)
+    else lanjut()
+  })
 
   function ketik(h: string) {
     if (!aktif || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
@@ -126,17 +131,17 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   })
 
   useEffect(() => {
-    if (!aktif || !p.suara) return
+    if (!aktif || !p.suara || merayakan) return
     pandu()
     return () => nada.pemandu.diam()
-  }, [aktif, p.suara, nada, pengantar])
+  }, [aktif, p.suara, nada, pengantar, merayakan])
 
   useEffect(() => {
     if (!aktif || !p.suara) return
-    if (pesta) return nada.musik()
+    if (pesta) return nada.musik(merayakan)
     const timer = window.setInterval(() => nada.efek('burung'), 5100)
     return () => window.clearInterval(timer)
-  }, [aktif, p.suara, nada, pesta])
+  }, [aktif, p.suara, nada, pesta, merayakan])
 
   function pesan() {
     if (pengantar) return dialog[pengantar]
@@ -146,8 +151,8 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     return respons.teks(tampil)
   }
 
-  return (
-    <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
+  const permainan = merayakan ? <Perayaan aktif={aktif} /> : (
+    <>
       <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'}>
         <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
           <p role="status">{pesan()}</p>
@@ -163,9 +168,6 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
           </div>}
         </div>
       </Adegan>
-      <button className="kendali-jeda" aria-label={jeda ? 'Teruskan' : 'Jeda'} aria-pressed={jeda}
-        onClick={() => { nada.tutup(); setJeda(!jeda) }}>{jeda ? '▶' : 'Ⅱ'}</button>
-      {jeda && <div className="istirahat"><button className="tombol" onClick={() => setJeda(false)}>▶ Lanjut bermain</button></div>}
       {pengantar || (pesta && selesai) ? (
         <div className="jalur-cerita">
           <div>
@@ -178,8 +180,8 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
               </li>)}
             </ol>
           </div>
-          <button className="tombol" disabled={!aktif} onClick={() => pengantar ? setUrutan(urutan + 1) : lanjut()}>
-            {pengantar ? 'Lanjut' : 'Peta'} →
+          <button className="tombol" disabled={!aktif} onClick={() => pengantar ? setUrutan(urutan + 1) : setMerayakan(true)}>
+            {pengantar ? 'Lanjut' : 'Pesta'} →
           </button>
         </div>
       ) : <div className="papan-ketik" role="group" aria-label="Papan ketik">
@@ -204,6 +206,15 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
           <span aria-hidden="true">💡</span> Petunjuk
         </button>
       </div>}
+    </>
+  )
+
+  return (
+    <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
+      {permainan}
+      <button className="kendali-jeda" aria-label={jeda ? 'Teruskan' : 'Jeda'} aria-pressed={jeda}
+        onClick={() => { nada.tutup(); setJeda(!jeda) }}>{jeda ? '▶' : 'Ⅱ'}</button>
+      {jeda && <div className="istirahat"><button className="tombol" onClick={() => setJeda(false)}>▶ Lanjut bermain</button></div>}
     </section>
   )
 }
