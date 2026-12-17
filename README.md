@@ -4,13 +4,13 @@ Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan 
 
 ## Pilih cerita
 
-Beranda menampilkan empat sampul. **Batu Tidur** adalah Cerita 1. **Layangan Merah** adalah Cerita 2. Dua sampul lain menampilkan [draf cerita berikutnya](docs/cerita-berikutnya.md) dengan penanda “Segera hadir”.
+Beranda menampilkan empat sampul. **Berburu Kue** adalah Cerita 1. **Layangan Merah** adalah Cerita 2. Dua sampul lain menampilkan [draf cerita berikutnya](docs/cerita-berikutnya.md) dengan penanda “Segera hadir”.
 
 - Klik sampul cerita untuk mulai, melanjutkan aksi pertama yang belum selesai, atau mengulang dari awal setelah sembilan aksi tuntas. Peta aksi di `/main` dan `/main/layangan` memungkinkan anak memilih rintangan tertentu. Tautan `/main#ketik` tetap memulai perkenalan.
 - Beranda dan peta bisa dibuka dalam kedua orientasi. Bermainlah dalam posisi mendatar. Saat layar tegak, permainan dan suara berhenti sementara. Putar kembali untuk melanjutkan dari huruf yang sama.
-- Progres disimpan di `pk:progres` untuk Batu Tidur dan `pk:progres:layangan` untuk Layangan Merah pada peramban ini. Satu aksi yang sudah selesai bernilai satu bintang. Kata latihan lama tetap tersimpan dan tidak memengaruhi hitungan. Huruf dalam aksi yang belum selesai tidak tersimpan setelah memuat ulang.
+- Progres disimpan di `pk:progres` untuk Berburu Kue dan `pk:progres:layangan` untuk Layangan Merah pada peramban ini. Satu aksi yang sudah selesai bernilai satu bintang. Kata latihan lama tetap tersimpan dan tidak memengaruhi hitungan. Huruf dalam aksi yang belum selesai tidak tersimpan setelah memuat ulang.
 - Setiap adegan menampilkan dialog sebelum kata dan papan ketik muncul otomatis. **Lanjut** mempercepat dialog. Gunakan keyboard fisik atau papan ketik di layar.
-- Dalam Batu Tidur, setelah perkenalan, kamera menyusuri lintasan sampai ke kue di bendera merah lalu kembali ke Kiko dan Bubu. Jika pengurangan gerak aktif, tujuan ditampilkan tanpa pergeseran kamera.
+- Dalam Berburu Kue, setelah perkenalan, kamera menyusuri lintasan sampai ke kue di bendera merah lalu kembali ke Kiko dan Bubu. Jika pengurangan gerak aktif, tujuan ditampilkan tanpa pergeseran kamera.
 - Ketik **DORONG** sekali agar batu menggelinding, **LOMPAT** untuk melewati balok, lalu **JEMBATAN** untuk memasang delapan papan. Setelah melewati kucing tidur, hidupkan kincir dan buka kunci lift. Naik ke puncak, lari ke bendera lalu menari di pesta kue stroberi.
 - Di [Layangan Merah](docs/cerita-berikutnya.md), ikuti benang sampai ke pohon jambu, pindahkan ulat, dan terbangkan lagi layangan. Ketik sembilan kata dari **CARI** sampai **TERBANGKAN**. Di perayaan, **MAIN LAGI** memulai kembali cerita yang sama dan **KELUAR** membuka beranda.
 - Satu bintang diberikan per rintangan. Salah ketik tidak mengurangi progres. Sejak kesalahan pertama, panduan menyebut huruf yang ditekan dan huruf yang dicari. Jika benar, Ken mendengar hurufnya dan arahan berikutnya. Lima koreksi dan sepuluh pujian diacak terpisah. Panduan menghindari pengulangan berturut-turut, termasuk saat anak mengetik cepat. Hanya **Petunjuk** yang menyorot tombol sampai ketikan berikutnya.
