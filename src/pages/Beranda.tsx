@@ -1,25 +1,36 @@
 import { Link } from 'react-router-dom'
 import { Bintang, Hutan, Layang, Paus } from '../components/Sampul'
-import { aksi } from '../data/aksi'
+import { batuTidur, layangan, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita } from '../lib/progres'
 import './beranda.css'
 
 const cerita = [
-  { judul: 'Batu Tidur', langit: '#56c9fa', dasar: '#115a52', Gambar: Hutan },
-  { judul: 'Layang Merah', langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
+  { judul: batuTidur.judul, main: batuTidur, langit: '#56c9fa', dasar: '#115a52', Gambar: Hutan },
+  { judul: layangan.judul, main: layangan, langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
   { judul: 'Paus Kecil', langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
   { judul: 'Bintang Jatuh', langit: '#45358d', dasar: '#36245e', Gambar: Bintang },
 ]
 
-export default function Beranda() {
-  const { jumlah, berikut } = progresCerita(bacaProgres())
+function Mainkan({ cerita }: { cerita: Cerita }) {
+  const { jumlah, berikut } = progresCerita(bacaProgres(cerita), cerita)
   const lanjut = jumlah > 0 && berikut
+  return (
+    <Link to={cerita.rute + '#' + (lanjut ? lanjut.kata : 'ketik')} className="main-cerita">
+      <span aria-hidden="true">▶</span>
+      {!berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
+      <span className="sr-only"> {cerita.judul}</span>
+      <span className="jumlah">{jumlah}/{cerita.aksi.length} aksi</span>
+    </Link>
+  )
+}
+
+export default function Beranda() {
   return (
     <section className="bioskop">
       <title>Pilih cerita · Petualangan Kata</title>
       <h1>Pilih cerita, Ken!</h1>
       <ul className="film">
-        {cerita.map(({ judul, langit, dasar, Gambar }, i) => (
+        {cerita.map(({ judul, main, langit, dasar, Gambar }, i) => (
           <li key={judul} style={{ background: dasar }}>
             <svg viewBox="0 0 260 280" aria-hidden="true">
               <defs>
@@ -39,18 +50,11 @@ export default function Beranda() {
             </svg>
             <span className="nomor">Cerita {i + 1}</span>
             <h2>{judul}</h2>
-            {i === 0 ? (
-              <Link to={lanjut ? '/main#' + lanjut.kata : '/main#ketik'} className="main-cerita">
-                <span aria-hidden="true">▶</span>
-                {!berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
-                <span className="sr-only"> Batu Tidur</span>
-                <span className="jumlah">{jumlah}/{aksi.length} aksi</span>
-              </Link>
-            ) : <p>Segera hadir</p>}
+            {main ? <Mainkan cerita={main} /> : <p>Segera hadir</p>}
           </li>
         ))}
       </ul>
-      <p className="cara">Ketuk Batu Tidur, lalu mainkan dengan layar mendatar.</p>
+      <p className="cara">Ketuk gambar cerita, lalu mainkan dengan layar mendatar.</p>
     </section>
   )
 }

@@ -137,3 +137,11 @@
   0%, 50%, 100% { transform: none; }
   25% { transform: rotate(38deg) translateY(-20%); }
 }
+
+.duet .hadiah-layangan {
+  width: 33%;
+  left: 33.5%;
+  top: 0;
+  transform-origin: 50% 58%;
+  animation: ayun 2s ease-in-out infinite;
+}

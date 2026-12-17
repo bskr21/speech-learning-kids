@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Kiko, Bubu } from './Karakter'
+import { layangan, type Cerita } from '../data/cerita'
+import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
 import './perayaan.css'
 
@@ -41,7 +43,7 @@ function Taman() {
   )
 }
 
-export function Perayaan({ aktif }: { aktif: boolean }) {
+export function Perayaan({ aktif, cerita }: { aktif: boolean; cerita: Cerita }) {
   const navigasi = useNavigate()
   const judul = useRef<HTMLHeadingElement>(null)
   useEffect(() => { judul.current?.focus({ preventScroll: true }) }, [])
@@ -54,16 +56,18 @@ export function Perayaan({ aktif }: { aktif: boolean }) {
         <div className="duet">
           <Kiko className="kancil" menari senang />
           <Bubu className="burung" menari />
-          <Kue dibawa />
+          {cerita === layangan ? (
+            <svg className="hadiah-layangan" viewBox="-110 -110 220 310"><Layangan hati /></svg>
+          ) : <Kue dibawa />}
           <span>♪</span><span>♫</span>
         </div>
       </div>
       <h2 id="selamat" tabIndex={-1} ref={judul}>
-        <span>Misi selesai!</span>
+        <span>{cerita === layangan ? 'Layangan merah terbang!' : 'Misi selesai!'}</span>
         Hebat, Ken!
       </h2>
       <div className="pilihan-pesta">
-        <button className="tombol" disabled={!aktif} onClick={() => navigasi('/main#ketik', { replace: true })}>
+        <button className="tombol" disabled={!aktif} onClick={() => navigasi(cerita.rute + '#ketik', { replace: true })}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 10a8 8 0 1 1 1 7M4 4v7h7" />
           </svg>

@@ -1,22 +1,24 @@
-# Draf petualangan Kiko dan Bubu
+# Petualangan Kiko dan Bubu
 
-Ketiga sampul di beranda masih bertanda “Segera hadir”. Tiap cerita bisa dimainkan sendiri saat sudah dibuat. Seperti Batu Tidur, setiap adegan dimulai dengan dialog, dilanjutkan dengan satu kata yang diketik Ken. Tiap huruf mengubah adegan. Berikut usulan alur untuk tiga isu terpisah.
+## Cerita 2 · Layangan Merah
 
-## Cerita 2 · Layang Merah
+Buka peta di `/main/layangan` atau pilih kartu **Layangan Merah**. Kiko kehilangan layangan merah karena angin. Dari jejak benang, Ken dan Bubu menemukan layangan tersangkut di pohon jambu. Sebelum melepaskannya, mereka perlu menyelamatkan seekor ulat di ekornya.
 
-“Aduh, Ken! Layang-layangku tersangkut. Lihat, ada yang bergerak di ekornya!” Di lapangan, Kiko hanya memegang gulungan kosong. Bubu melihat benang merah berkilau di rumput.
+| Bab | Kata | Suku kata | Perubahan pada adegan |
+| --- | --- | --- | --- |
+| Jejak merah | CARI | CA–RI | Rumput tersibak dan ujung benang muncul. |
+| | LARI | LA–RI | Kiko dan Bubu mengikuti benang hingga pohon jambu. |
+| | INTIP | IN–TIP | Daun terbuka, memperlihatkan ulat di ekor layangan. |
+| Tolong ulat | DEKAT | DE–KAT | Bubu mendekat sambil membawa daun. |
+| | JALAN | JA–LAN | Ulat berpindah ke daun. |
+| | LEPAS | LE–PAS | Bubu membuka lilitan di ranting dan layangan turun. |
+| Kembali ke langit | SIMPUL | SIM–PUL | Kiko mengikat kembali benang ke gulungan. |
+| | BENTANG | BEN–TANG | Ekor layangan yang terlipat terbuka. |
+| | TERBANGKAN | TER–BANG–KAN | Layangan naik dan ekornya membentuk hati untuk si ulat. |
 
-| Adegan | Kata | Yang terjadi |
-| --- | --- | --- |
-| 1 | CARI | Rumput tersibak dan ujung benang muncul. |
-| 2 | IKUTI | Jejak merah memanjang sampai ke pohon jambu. |
-| 3 | INTIP | Daun terbuka. Seekor ulat kecil sedang bergoyang di ekor layang-layang. |
-| 4 | DEKAT | Bubu terbang mendekat sambil membawa daun lebar. |
-| 5 | PINDAH | Ulat merayap ke daun dan melambai. |
-| 6 | LEPAS | Bubu membuka lilitan benang dari ranting. Layang-layang meluncur turun. |
-| 7 | IKAT | Kiko menyambung benang ke gulungan. |
-| 8 | LARI | Kiko berlari mengikuti arah angin. |
-| 9 | TERBANG | Layang-layang membubung. Dari daunnya, ulat melihat ekor merah membentuk hati. |
+Setelah ejaan dan kalimat terakhir, Kiko dan Bubu menari bersama layangan merah di bawah kembang api. **MAIN LAGI** mengulang Cerita 2 dari awal. **KELUAR** membuka galeri. Progres tersimpan per cerita, termasuk saat kedua cerita menggunakan kata LARI.
+
+## Draf yang belum bisa dimainkan
 
 ## Cerita 3 · Paus Kecil
 

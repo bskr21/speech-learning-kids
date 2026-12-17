@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
-import { aksi } from '../data/aksi'
+import { batuTidur, layangan, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
 import { bacaProgres, progresCerita, tuntaskan } from '../lib/progres'
@@ -9,10 +9,12 @@ import { usePengaturan } from '../lib/settings'
 import './main.css'
 import '../components/jalur.css'
 
-export default function Main() {
+export default function Main({ cerita }: { cerita: Cerita }) {
+  const { aksi, judul: nama, rute } = cerita
+  const judulCerita = `Cerita ${cerita.nomor} · ${nama}`
   const { p, set } = usePengaturan()
-  const [selesai, setSelesai] = useState(bacaProgres)
-  const { jumlah } = progresCerita(selesai)
+  const [selesai, setSelesai] = useState(() => bacaProgres(cerita))
+  const { jumlah } = progresCerita(selesai, cerita)
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
   const mendatar = useLanskap()
@@ -34,13 +36,13 @@ export default function Main() {
 
   return (
     <BatasLayar mendatar={mendatar || !gerak}>
-      <title>Cerita 1 · Batu Tidur</title>
+      <title>{judulCerita}</title>
       <div className="baris-atas">
         {gerak
-          ? <button className="tombol polos" onClick={() => navigasi('/main', { replace: true })}>← Peta</button>
+          ? <button className="tombol polos" onClick={() => navigasi(rute, { replace: true })}>← Peta</button>
           : <Link className="tombol polos" to="/">← Pilih cerita</Link>}
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
-          {gerak ? `Batu Tidur · ${indeks + 1}/${aksi.length}` : 'Cerita 1 · Batu Tidur'}
+          {gerak ? `${nama} · ${indeks + 1}/${aksi.length}` : judulCerita}
         </h1>
         <div className="alat">
           <span className="skor"><span aria-hidden="true">★</span> {jumlah}<span className="sr-only"> bintang</span></span>
@@ -65,15 +67,22 @@ export default function Main() {
       </div>
 
       {gerak ? (
-        <Tantangan key={gerak.kata} gerak={gerak} nada={nada}
-          lanjut={() => navigasi(aksi[indeks + 1] ? '/main#' + aksi[indeks + 1].kata : '/main', { replace: true })}
+        <Tantangan cerita={cerita} key={gerak.kata} gerak={gerak} nada={nada}
+          lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {
-            setSelesai(tuntaskan(selesai, gerak.kata))
+            setSelesai(tuntaskan(selesai, gerak.kata, cerita))
             if (p.suara) nada.mainkan(2, 4, 5, 7)
           }}
           bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />
       ) : (
-        <PetaAksi tuntas={selesai} pilih={a => navigasi('/main#' + a.kata)} />
+        <>
+          <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label="Peta cerita">
+            {[batuTidur, layangan].map(c => <Link key={c.rute} to={c.rute}
+              aria-current={cerita === c ? 'page' : undefined}
+              className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
+          </nav>
+          <PetaAksi cerita={cerita} tuntas={selesai} pilih={a => navigasi(rute + '#' + a.kata)} />
+        </>
       )}
     </BatasLayar>
   )

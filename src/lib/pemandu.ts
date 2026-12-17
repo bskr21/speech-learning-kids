@@ -1,5 +1,6 @@
 import rekaman from '../data/dayyana.mp3'
-import { jedaEjaMs, klip, type Klip } from '../data/suara'
+import layangan from '../data/layangan.mp3'
+import { jedaEjaMs, klip, klipLayangan, type Klip } from '../data/suara'
 
 interface Pesan {
   nama: Klip
@@ -9,9 +10,9 @@ interface Pesan {
   selesai?: () => void
 }
 
-// Satu rekaman lokal untuk seluruh jalur agar tiap ketikan tidak perlu jaringan.
+// Simpan hasil dekode per berkas selama sesi permainan.
 export class Pemandu {
-  private rekaman?: Promise<AudioBuffer>
+  private rekaman = new Map<string, Promise<AudioBuffer>>()
   private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
@@ -76,14 +77,19 @@ export class Pemandu {
     const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
-      this.rekaman ??= fetch(rekaman)
-        .then(res => res.arrayBuffer())
-        .then(data => ctx.decodeAudioData(data))
-        .catch(error => {
-          this.rekaman = undefined
-          throw error
-        })
-      const buffer = await this.rekaman
+      const url = nama in klipLayangan ? layangan : rekaman
+      let audio = this.rekaman.get(url)
+      if (!audio) {
+        audio = fetch(url)
+          .then(res => res.arrayBuffer())
+          .then(data => ctx.decodeAudioData(data))
+          .catch(error => {
+            this.rekaman.delete(url)
+            throw error
+          })
+        this.rekaman.set(url, audio)
+      }
+      const buffer = await audio
       if (this.sumber !== sumber) return
       sumber.buffer = buffer
       sumber.connect(ctx.destination)

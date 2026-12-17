@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { aksi } from '../data/aksi'
-import { klip } from '../data/suara'
+import { klip, klipUtama, klipLayangan } from '../data/suara'
 import { Pemandu } from './pemandu'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
@@ -21,11 +21,13 @@ function pemutar() {
 it('menyediakan klip yang terpisah untuk setiap instruksi dan huruf', () => {
   for (const gerak of aksi) expect(klip).toHaveProperty(gerak.kata)
   for (const huruf of 'abcdefghijklmnopqrstuvwxyz') expect(klip).toHaveProperty(huruf)
-  let akhir = 0
-  for (const [mulai, durasi] of Object.values(klip)) {
-    expect(mulai).toBeGreaterThanOrEqual(akhir)
-    expect(durasi).toBeGreaterThan(0)
-    akhir = mulai + durasi
+  for (const rekaman of [klipUtama, klipLayangan]) {
+    let akhir = 0
+    for (const [mulai, durasi] of Object.values(rekaman)) {
+      expect(mulai).toBeGreaterThanOrEqual(akhir)
+      expect(durasi).toBeGreaterThan(0)
+      akhir = mulai + durasi
+    }
   }
 })
 
@@ -138,4 +140,18 @@ it('hanya menandai pujian yang sempat diputar setelah hurufnya', async () => {
   await lanjut()
   expect(mulai).toHaveBeenCalledOnce()
   expect(batal).not.toHaveBeenCalled()
+})
+
+it('memakai dua rekaman sekali saja meski ejaan dan cerita bergantian', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  p.ucap(ctx, 'ketikCari', 'c', 'ca', 'ri')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledTimes(2))
+  await lanjut()
+  await lanjut()
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(putar.mock.calls.map(([, detik]) => Math.round(detik * 1000))).toEqual(
+    [klip.ketikCari, klip.c, klip.ca, klip.ri].map(([mulai]) => mulai),
+  )
 })

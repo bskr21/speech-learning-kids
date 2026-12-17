@@ -1,3 +1,4 @@
+import type { Gerak } from '../data/cerita'
 import type { Aksi } from '../data/aksi'
 import type { Klip } from '../data/suara'
 import { huruf } from './panduan'
@@ -22,8 +23,10 @@ export interface Bagian {
   indeks?: number
 }
 
-export function bacaan(gerak: Aksi): Bagian[] {
-  const [suku, kalimat, teks] = contoh[gerak.kata]
+export function bacaan(gerak: Gerak): Bagian[] {
+  const [suku, kalimat, teks] = 'suku' in gerak
+    ? [gerak.suku, gerak.contoh, gerak.kalimat] as const
+    : contoh[gerak.kata]
   const abjad = [...perintah(gerak)].filter(huruf)
   const bagian: Bagian[] = [
     { nama: 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
@@ -32,5 +35,6 @@ export function bacaan(gerak: Aksi): Bagian[] {
     { nama: kalimat, teks },
   ]
   if (gerak.kata === 'menari') bagian.push({ nama: 'akhir', teks: gerak.hasil })
+  if (gerak.kata === 'terbangkan') bagian.push({ nama: 'akhirLayang', teks: gerak.hasil })
   return bagian
 }

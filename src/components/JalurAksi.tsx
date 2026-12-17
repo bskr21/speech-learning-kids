@@ -1,7 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
-import { aksi, dialog, wilayahAksi, type Aksi } from '../data/aksi'
+import { dialog as dialogBatu } from '../data/aksi'
+import { layangan, type Cerita, type Gerak } from '../data/cerita'
+import { dialogLayangan } from '../data/layangan'
+import { Kebun } from './Kebun'
 import { klip } from '../data/suara'
 import { huruf, type Respons } from '../lib/panduan'
 import { Perayaan } from './Perayaan'
@@ -11,24 +14,28 @@ import { progresCerita } from '../lib/progres'
 import type { Nada } from '../lib/nada'
 import { Adegan, durasiLintasan } from './Adegan'
 
+const dialog = { ...dialogBatu, ...dialogLayangan }
+
 interface JalurProps {
+  cerita: Cerita
   tuntas: string[]
-  pilih: (gerak: Aksi) => void
+  pilih: (gerak: Gerak) => void
 }
 
-export function PetaAksi({ tuntas, pilih }: JalurProps) {
+export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
   const { tampil } = usePengaturan()
-  const { jumlah, berikut } = progresCerita(tuntas)
+  const { wilayah, aksi } = cerita
+  const { jumlah, berikut } = progresCerita(tuntas, cerita)
   return (
     <section className="jalur kartu" aria-labelledby="jalur">
       <div className="pengantar">
         <h2 className="judul-bab" id="jalur">Peta aksi</h2>
-        <p>Bantu Kiko dan Bubu mencapai pesta kue stroberi.</p>
+        <p>{cerita.tujuan}</p>
         <strong>{jumlah}/{aksi.length} aksi</strong>
       </div>
       <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{!berikut ? 'Main lagi' : jumlah ? 'Lanjut bermain' : 'Mulai bermain'} →</button>
       <div className="tingkat">
-        {wilayahAksi.map((nama, i) => (
+        {wilayah.map((nama, i) => (
           <div key={nama}>
             <h3>{i + 1} · {nama}</h3>
             <div className="daftar-aksi">
@@ -47,7 +54,8 @@ export function PetaAksi({ tuntas, pilih }: JalurProps) {
 }
 
 interface TantanganProps {
-  gerak: Aksi
+  cerita: Cerita
+  gerak: Gerak
   nada: Nada
   hadiah: () => void
   bunyi: (n: number) => void
@@ -56,7 +64,7 @@ interface TantanganProps {
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 
-export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
+export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
   const { p, tampil } = usePengaturan()
   const mendatar = useLanskap()
   const [jumlah, setJumlah] = useState(0)
@@ -64,7 +72,9 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   const [petunjuk, setPetunjuk] = useState(false)
   const [urutan, setUrutan] = useState(0)
   const pengantar = gerak.pembuka[urutan]
-  const pesta = gerak.kata === 'menari'
+  const { aksi } = cerita
+  const instruksi = 'instruksi' in gerak ? gerak.instruksi : gerak.kata
+  const pesta = gerak === aksi.at(-1)
   const nomor = aksi.indexOf(gerak)
   const [jeda, setJeda] = useState(false)
   const [tersembunyi, setTersembunyi] = useState(document.hidden)
@@ -116,7 +126,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   useEffect(() => {
     if (!aktif || !pengantar) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
-    const durasi = Math.max(klip[pengantar][1] + 300, pengantar === 'kue' ? durasiLintasan : 0)
+    const durasi = Math.max(klip[pengantar][1] + 300, pengantar === 'kue' || pengantar === 'tujuanLayang' ? durasiLintasan : 0)
     const batas = performance.now() + durasi + 2000
     function cek() {
       if (nada.pemandu.berbicara && performance.now() < batas) timer = window.setTimeout(cek, 100)
@@ -127,7 +137,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
   }, [aktif, nada, pengantar])
 
   const pandu = useEffectEvent(() => {
-    if (!selesai) nada.ucap(pengantar ?? gerak.kata)
+    if (!selesai) nada.ucap(pengantar ?? instruksi)
   })
 
   useEffect(() => {
@@ -151,27 +161,31 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
     return respons.teks(tampil)
   }
 
-  const permainan = merayakan ? <Perayaan aktif={aktif} /> : (
+  const balon = (
+    <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
+      <p role="status">{pesan()}</p>
+      {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
+        {bagian.kotak.map((teks, i) =>
+          <span key={i} className={bagian.indeks === i ? 'dibaca' : 'masuk'}>{tampil(teks)}</span>)}
+      </div>}
+      {!pengantar && !selesai && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
+        {[...kata].map((h, i) =>
+          <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
+            {tampil(h)}
+          </span>)}
+      </div>}
+    </div>
+  )
+  const permainan = merayakan ? <Perayaan aktif={aktif} cerita={cerita} /> : (
     <>
-      <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'}>
-        <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
-          <p role="status">{pesan()}</p>
-          {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
-            {bagian.kotak.map((teks, i) =>
-              <span key={i} className={bagian.indeks === i ? 'dibaca' : 'masuk'}>{tampil(teks)}</span>)}
-          </div>}
-          {!pengantar && !selesai && <div className="ejaan" role="group" aria-label={`Ketik ${tampil(kata)}`}>
-            {[...kata].map((h, i) =>
-              <span key={i} className={i < posisi ? 'masuk' : i === posisi ? 'ditunggu' : ''}>
-                {tampil(h)}
-              </span>)}
-          </div>}
-        </div>
-      </Adegan>
+      {'suku' in gerak
+        ? <Kebun kata={gerak.kata} progres={progres} tujuan={pengantar === 'tujuanLayang'}>{balon}</Kebun>
+        : <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'}>{balon}</Adegan>}
       {pengantar || (pesta && selesai) ? (
         <div className="jalur-cerita">
           <div>
             <p>{pengantar === 'sapa' ? 'Kiko dan Bubu' :
+              cerita === layangan ? (selesai ? 'Pesta layangan' : pengantar === 'tujuanLayang' ? '9 aksi menuju langit' : cerita.wilayah[Math.floor(nomor / 3)]) :
               pengantar === 'kue' ? `${aksi.length} aksi menuju kue stroberi` :
               selesai ? 'Pesta kue stroberi' : 'Menuju kue stroberi'}</p>
             <ol aria-label="Perjalanan">
@@ -195,7 +209,7 @@ export function Tantangan({ gerak, nada, hadiah, bunyi, lanjut }: TantanganProps
               </button>)}
           </div>)}
         {p.suara && <button className="bantuan ulang" disabled={!aktif || selesai}
-          aria-label="Ulangi panduan" onClick={() => nada.ucap(gerak.kata)}>
+          aria-label="Ulangi panduan" onClick={() => nada.ucap(instruksi)}>
           <span aria-hidden="true">↻</span> Ulangi
         </button>}
         <button className="bantuan petunjuk-ketik" disabled={!aktif || selesai}

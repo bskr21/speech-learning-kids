@@ -1,0 +1,15 @@
+.kebun .geser { transition: transform .24s cubic-bezier(.23, 1, .32, 1); }
+.kebun .ucapan { max-width: 64vw; text-wrap: balance; }
+.kebun .ucapan.dialog { top: 13dvh; }
+.kebun .ucapan .ejaan { font-size: min(1.65em, 4.1vw); }
+.kebun .kilas { animation: kilas-kebun var(--durasi-kebun) ease-in-out both; }
+.kebun .awan-kebun { animation: angin-sore 14s ease-in-out alternate infinite; }
+@keyframes angin-sore { to { transform: translateX(94px); } }
+@keyframes kilas-kebun {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(-1180px); }
+  58%, 72% { transform: translateX(-2100px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kebun .kilas { transform: translateX(-2100px); }
+}
