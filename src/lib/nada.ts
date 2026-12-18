@@ -53,6 +53,43 @@ export class Nada {
     } catch { /* Permainan tetap berjalan jika audio diblokir. */ }
   }
 
+  konser(mangkuk: number, gendang = false, botol = false, duet = false) {
+    const not = [5, 4, 2][mangkuk]
+    this.mainkan(not)
+    const ctx = this.audio
+    if (!ctx) return
+    const t = ctx.currentTime
+    if (gendang) this.efek('papan')
+    if (botol) {
+      // Butiran pendek dari biji yang menyentuh dinding botol.
+      const biji = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .09), ctx.sampleRate)
+      const data = biji.getChannelData(0)
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() - .5) * .085 * (1 - i / data.length) ** 2
+      }
+      for (const jeda of [0, .082]) {
+        const sumber = ctx.createBufferSource()
+        sumber.buffer = biji
+        sumber.connect(ctx.destination)
+        sumber.start(t + jeda)
+      }
+    }
+    if (duet) {
+      for (const bagi of [2, 4]) {
+        const suara = ctx.createOscillator()
+        const volume = ctx.createGain()
+        suara.type = 'triangle'
+        suara.frequency.value = tangga[not] / bagi
+        volume.gain.setValueAtTime(0, t)
+        volume.gain.linearRampToValueAtTime(.052, t + .06)
+        volume.gain.linearRampToValueAtTime(0, t + .32)
+        suara.connect(volume).connect(ctx.destination)
+        suara.start(t)
+        suara.stop(t + .33)
+      }
+    }
+  }
+
   // Dua panggilan pendek dan satu panjang. Ibu menjawab satu oktaf di bawah.
   paus(indeks: number, ibu: boolean, tunda = 0) {
     const ctx = this.buka()
@@ -78,12 +115,13 @@ export class Nada {
   }
 
   // Kicau pendek dan ketukan kayu ikut memakai pengaturan suara permainan.
-  efek(jenis: 'burung' | 'papan' | 'batu') {
+  efek(jenis: 'burung' | 'papan' | 'batu' | 'tepuk') {
     const ctx = this.audio
     if (!ctx || ctx.state !== 'running') return
     const urutan = {
       burung: [[1350, 1970, .12], [1600, 1260, .18]],
       papan: [[220, 95, .09]],
+      tepuk: [[465, 180, .06], [540, 206, .06]],
       batu: [[105, 65, .22], [90, 55, .24], [75, 48, .32]],
     }
     urutan[jenis].forEach(([dari, ke, durasi], i) => {

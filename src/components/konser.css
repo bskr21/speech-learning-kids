@@ -1,0 +1,36 @@
+.konser {
+  position: absolute;
+  inset: 0 0 31%;
+  background: linear-gradient(#8cdafa, #d0fff2 68%, #ffffd3);
+}
+.konser-akhir { inset: 0; background: linear-gradient(#70d9ff, #fff6c6 68%, #c7f293); }
+.kebun-basah, .pentas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.konser .pentas { top: auto; height: 92%; }
+.konser-akhir .pentas { bottom: 14%; height: 75%; }
+.konser-akhir .kebun-basah { height: 86%; }
+.konser-akhir .pentas > svg { animation: tari-hujan .7s ease-in-out infinite alternate; }
+.konser-akhir .pentas > svg + svg { animation-delay: -.7s; }
+@keyframes tari-hujan { to { transform: translateY(-15px); } }
+.konser .ucapan { max-width: 57vw; text-wrap: balance; top: max(9dvh, 45px); }
+.konser .ucapan.dialog { top: max(12dvh, 46px); padding: .43em .8em; }
+.konser .ucapan strong { display: block; color: #126361; font-size: .83em; }
+.konser .ucapan::after { display: none; }
+.konser[data-tokoh] .ucapan::after { display: block; --arah: 34vw; }
+.konser[data-tokoh="Bubu"] .ucapan::after { --arah: -34vw; }
+.konser .ejaan { font-size: min(1.65em, 4.1vw); }
+.perayaan .konser h2 { top: 10%; font-size: min(8.4dvh, 6vw); }
+.wadah-nada { transition: transform .32s ease-in-out; }
+.gerimis-konser { animation: rintik-konser .9s linear infinite; }
+.riak-konser { animation: denting-konser .45s ease-out; transform-box: fill-box; transform-origin: center; }
+.penabuh-konser { animation: tabuh-konser .28s ease-out; transform-box: fill-box; transform-origin: right top; }
+.air-jatuh { animation: menetes-konser .25s ease-in forwards; transform: translateY(-115px) scale(.45); }
+.daun-goyang { animation: ayun-daun .18s alternate infinite; }
+@keyframes rintik-konser { from { transform: translate(45px,-158px); } to { transform: translate(-12px,52px); } }
+@keyframes denting-konser { from { transform: scale(.52); } }
+@keyframes tabuh-konser { from { transform: rotate(44deg); } }
+@keyframes menetes-konser { from { transform: translateY(-164px) scale(.64); } to { transform: translateY(-85px) scale(.2); opacity: 0; } }
+@keyframes ayun-daun { to { transform: translateY(14px); } }
+@media (max-height: 480px) {
+  .konser .ucapan:not(.dialog) { top: 7dvh; max-width: 53vw; font-size: min(3.45dvh, 2.2vw); }
+  .konser .ucapan.dialog { font-size: 3.5dvh; max-width: 54vw; }
+}
