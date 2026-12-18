@@ -86,7 +86,6 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   const rel = diKereta(gerak)
   const rekaman = !laut && !malam && !hujan && !rel
   const instruksi = !rekaman ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
-  const tokoh = typeof pengantar === 'object' ? pengantar.tokoh : undefined
   const lintasan = laut && gerak.kata === 'dengar' && urutan === 3
   const pesta = gerak === aksi.at(-1)
   const nomor = aksi.indexOf(gerak)
@@ -100,6 +99,8 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
     if (pesta) setMerayakan(true)
     else lanjut()
   })
+
+  const tokoh = typeof pengantar === 'object' ? pengantar.tokoh : bagian?.tokoh
 
   function ketik(h: string) {
     if (!aktif || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
@@ -214,7 +215,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   }
 
   const balon = (
-    <div className={pengantar ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
+    <div className={pengantar || bagian?.tokoh ? 'ucapan dialog' : selesai ? 'ucapan sukses' : 'ucapan'}>
       <p role="status">{tokoh && <strong>{tokoh}</strong>}{pesan()}</p>
       {bagian?.kotak && <div className="ejaan bacaan" role="group" aria-label={bagian.kotak.join(' ')}>
         {bagian.kotak.map((teks, i) =>

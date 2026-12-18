@@ -1,5 +1,5 @@
 /** Ilustrasi SVG buatan sendiri: Kiko (kancil) dan Bubu (burung hantu). */
-export function Kiko({ className = '', senang = false, dorong = false, menari = false }: { className?: string; senang?: boolean; dorong?: boolean; menari?: boolean }) {
+export function Kiko({ className = '', senang = false, kaget = false, dorong = false, menari = false }: { className?: string; senang?: boolean; kaget?: boolean; dorong?: boolean; menari?: boolean }) {
   return (
     <svg viewBox="0 0 200 220" className={className} role="img" aria-label="Kiko si kancil">
       {!menari && <ellipse cx="100" cy="205" rx="55" ry="9" fill="#3f3156" opacity=".15" />}
@@ -25,7 +25,8 @@ export function Kiko({ className = '', senang = false, dorong = false, menari = 
       <ellipse cx="100" cy="105" rx="8" ry="6" fill="#3f3156" />
       <circle cx="80" cy="88" r="8" fill="#3f3156" /><circle cx="120" cy="88" r="8" fill="#3f3156" />
       <circle cx="83" cy="85" r="2.5" fill="#fff" /><circle cx="123" cy="85" r="2.5" fill="#fff" />
-      <path d={senang ? 'M88 120 Q100 134 112 120' : 'M92 120 Q100 126 108 120'} fill="none" stroke="#3f3156" strokeWidth="3.5" strokeLinecap="round" />
+      {kaget ? <ellipse cx="100" cy="120" rx="5" ry="6" fill="#3f3156" />
+        : <path d={senang ? 'M88 120 Q100 134 112 120' : 'M92 120 Q100 126 108 120'} fill="none" stroke="#3f3156" strokeWidth="3.5" strokeLinecap="round" />}
       <circle cx="64" cy="108" r="7" fill="#ff8b7b" opacity=".6" /><circle cx="136" cy="108" r="7" fill="#ff8b7b" opacity=".6" />
     </svg>
   )

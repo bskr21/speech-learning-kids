@@ -19,6 +19,7 @@ const contoh = {
 
 export interface Bagian {
   nama: Klip | null
+  tokoh?: string
   teks: string
   kotak?: readonly string[]
   indeks?: number
@@ -39,6 +40,7 @@ export function bacaan(gerak: Gerak): Bagian[] {
     ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku, sukuKata: true })),
     { nama: kalimat, teks },
   ]
+  if ('reaksi' in gerak) bagian.unshift(...gerak.reaksi.map(dialog => ({ nama: null, ...dialog })))
   if (gerak.kata === 'menari') bagian.push({ nama: 'akhir', teks: gerak.hasil })
   if (gerak.kata === 'terbangkan') bagian.push({ nama: 'akhirLayang', teks: gerak.hasil })
   return bagian

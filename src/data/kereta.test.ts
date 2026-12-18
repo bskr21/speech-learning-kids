@@ -30,3 +30,13 @@ it('menyelesaikan 60 huruf dari karcis sampai parade, termasuk NY dan NG', () =>
   expect(progresCerita(['karcis', 'karcis'], kereta)).toEqual({ jumlah: 1, berikut: aksiKereta[1] })
   expect(progresCerita(kata, kereta)).toEqual({ jumlah: 9, berikut: undefined })
 })
+
+it('memberi waktu untuk Kiko dan Bubu bereaksi sebelum mengajak Ken memeriksa peluit', () => {
+  const peluit = bacaan(aksiKereta[2])
+  expect(peluit.slice(0, 2).map(b => b.tokoh)).toEqual(['Kiko', 'Bubu'])
+  expect(peluit[0].teks).toContain('?')
+  expect(peluit[2].kotak?.join('')).toBe('peluit')
+  expect(peluit.map(b => b.teks).join(' ')).not.toMatch(/bulu/i)
+  expect(aksiKereta[3].pembuka.at(-1)?.teks).toContain('kaca pembesar')
+  expect(aksiKereta[4].pembuka[0].teks).toContain('bulu')
+})

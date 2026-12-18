@@ -22,12 +22,13 @@ const naskah = [
   {
     kata: 'peluit', suku: ['pe', 'lu', 'it'],
     pembuka: [kiko('Yuk, coba peluit keretanya!')],
+    reaksi: [kiko('Lho! Kok bunyinya “Hik”?'), bubu('Wah! Peluitnya cegukan!')],
     misi: 'Apa bunyi peluitnya?', hasil: 'Hik!',
     kalimat: 'Peluit kereta berbunyi “Hik!”',
   },
   {
     kata: 'periksa', suku: ['pe', 'rik', 'sa'],
-    pembuka: [kiko('Ada ujung ungu di peluit!'), bubu('Coba periksa, apa yang bergerak itu?')],
+    pembuka: [kiko('Lihat! Ada yang bergerak di peluit!'), bubu('Yuk, periksa dengan kaca pembesar!')],
     misi: 'Dekatkan kaca pembesar!', hasil: 'Kelihatan!',
     kalimat: 'Kita periksa lubang peluit.',
   },
@@ -52,7 +53,7 @@ const naskah = [
   {
     kata: 'bunyikan', suku: ['bu', 'nyi', 'kan'],
     pembuka: [kiko('Sekarang, bunyikan peluitnya!')],
-    misi: 'Tarik tali peluit!', hasil: 'Tuuut!',
+    misi: 'Tarik tuas peluit!', hasil: 'Tuuut!',
     kalimat: 'Kiko, bunyikan peluit kereta!',
   },
   {

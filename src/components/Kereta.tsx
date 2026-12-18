@@ -20,16 +20,16 @@ function Bulu() {
   </g>
 }
 
-function Masinis({ bulu, senang = false }: { bulu: boolean; senang?: boolean }) {
+function Masinis({ bulu, senang = false, kaget = false }: { bulu: boolean; senang?: boolean; kaget?: boolean }) {
   return <g>
-    <svg x="-100" width="200" height="220"><Kiko senang={senang}/></svg>
+    <svg x="-100" width="200" height="220"><Kiko senang={senang} kaget={kaget}/></svg>
     <g stroke={tinta} strokeWidth="4" strokeLinejoin="round">
       <path d="M-49 48Q-84 14-42 7Q0-10 42 7Q84 14 49 48Z" fill={biru}/>
       <path d="M-49 32H49V51H-49Z" fill={merah}/>
       <path d="M-49 49Q0 39 49 49Q39 69 0 57Q-39 69-49 49Z" fill="#425183"/>
       <circle cy="31" r="12" fill={emas}/>
     </g>
-    {bulu && <g transform="translate(44 35) rotate(36) scale(.82)"><Bulu/></g>}
+    {bulu && <g transform="translate(36 35) rotate(-10) scale(.78)"><Bulu/></g>}
   </g>
 }
 
@@ -44,17 +44,48 @@ function Roda({ x, putar }: { x: number; putar: number }) {
   </g>
 }
 
-function Mesin({ putar = 0, tiup = 0, tali, uap, penumpang, hik }: {
-  putar?: number; tiup?: number; tali?: number; uap?: boolean; penumpang?: boolean; hik?: boolean
+function Tuas({ tarikan }: { tarikan: number }) {
+  // Gagang dan tangan mengikuti busur yang sama dari poros di atap kabin.
+  const sudut = (36 + tarikan * 47) * Math.PI / 180
+  const x = -128 + 48 * Math.cos(sudut)
+  const y = -183 + 48 * Math.sin(sudut)
+  const batang = `M-128-183L${x} ${y}`
+  const lengan = `M-157-99Q${x-6} -98 ${x} ${y+9}`
+  return <g strokeWidth="4">
+    <path d={batang} strokeWidth="9"/>
+    <path d={batang} stroke={emas}/>
+    <circle cx="-128" cy="-183" r="8" fill={emas}/>
+    <path d={lengan} strokeWidth="19" fill="none"/>
+    <path d={lengan} stroke="#e5aa6b" strokeWidth="13" fill="none"/>
+    <circle cx={x} cy={y} r="12" fill={merah}/>
+    <circle cx={x-3} cy={y-4} r="3" fill="white" stroke="none"/>
+  </g>
+}
+
+function Kaget() {
+  return <g stroke={tinta} strokeWidth="5" fill={emas} strokeLinejoin="round">
+    <path d="M-6-12L-12-47Q0-54 12-47L6-12Z"/>
+    <circle r="6"/>
+  </g>
+}
+
+function Mesin({ putar = 0, tiup = 0, tuas, bulu = false, uap, penumpang, hik, kaget }: {
+  putar?: number; tiup?: number; tuas?: number; bulu?: boolean; uap?: boolean; penumpang?: boolean; hik?: boolean; kaget?: boolean
 }) {
   return <g stroke={tinta} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
-    <rect x="-226" y="-202" width="161" height="148" rx="16" fill={merah}/>
-    <rect x="-241" y="-221" width="191" height="30" rx="14" fill="#d93449"/>
-    <path d="M-222-212H-72" stroke="#ff9782"/>
-    <rect x="-204" y="-175" width="118" height="84" rx="18" fill="#abebfa"/>
-    {penumpang
-      ? <g transform="translate(-145 -180) scale(.62)" stroke="none"><Masinis bulu senang/></g>
+    <rect x="-241" y="-202" width="176" height="148" rx="16" fill={merah}/>
+    <rect x="-252" y="-221" width="202" height="30" rx="14" fill="#d93449"/>
+    <path d="M-232-212H-72" stroke="#ff9782"/>
+    <rect x="-229" y="-180" width="151" height="99" rx="16" fill="#abebfa"/>
+    {tuas !== undefined || penumpang
+      ? <svg x="-240" y="-230" width="170" height="145" viewBox="-240 -230 170 145" overflow="hidden" stroke="none">
+          <g transform={tuas === undefined ? 'translate(-157 -185) scale(.68)' : 'translate(-182 -185) scale(.68)'}>
+            <Masinis bulu={penumpang || bulu} senang={penumpang || bulu} kaget={kaget}/>
+          </g>
+        </svg>
       : <path d="M-185-132l29-29m-10 45 33-33" stroke="white" strokeWidth="10"/>}
+    {tuas !== undefined && <Tuas tarikan={tuas}/>}
+    {kaget && <g transform="translate(-273 -176) rotate(-24)"><g className="kaget-kereta"><Kaget/></g></g>}
     <g transform={`scale(${1+tiup*.34} 1)`}>
       <path d="M-18-129V-162L-45-194H45L18-162V-129Z" fill={emas}/>
       <rect x="-53" y="-208" width="106" height="23" rx="10" fill="#ff9948"/>
@@ -70,12 +101,8 @@ function Mesin({ putar = 0, tiup = 0, tali, uap, penumpang, hik }: {
     <path d="M104-64H143L177-12H106Z" fill="#ff774e"/>
     <rect x="-245" y="-85" width="399" height="29" rx="10" fill={emas}/>
     <Roda x={-151} putar={putar}/><Roda x={-40} putar={putar}/><Roda x={68} putar={putar}/>
-    {tali !== undefined && <g>
-      <path d={`M22-162Q111-215 206 ${-171+tali*72}`} fill="none"/>
-      <rect x="184" y={-180+tali*72} width="58" height="23" rx="10" fill={merah}/>
-    </g>}
     {uap && <g className="asap-kereta" fill="white" stroke="#9cd8e6" strokeWidth="3">
-      <circle cx="3" cy="-231" r="13"/><circle cx="36" cy="-254" r="19"/><circle cx="81" cy="-263" r="25"/>
+      <circle cx="31" cy="-224" r="11"/><circle cx="69" cy="-230" r="15"/><circle cx="118" cy="-235" r="20"/>
     </g>}
     {(hik || uap) && <text x="95" y="-182" stroke="#fffde6" fill="#822856" paintOrder="stroke" fontSize="45">{hik ? 'Hik!' : 'Tuuut!'}</text>}
   </g>
@@ -173,7 +200,7 @@ function Perjalanan({ jumlah }: { jumlah: number }) {
   </>
 }
 
-function CariBulu({ kata, jumlah }: { kata: Kata; jumlah: number }) {
+function CariBulu({ kata, jumlah, kaget }: { kata: Kata; jumlah: number; kaget: boolean }) {
   const p = jumlah / kata.length
   const tiba = kata === 'peron'
   const hik = (kata === 'peluit' || kata === 'bulu') && p === 1
@@ -181,26 +208,29 @@ function CariBulu({ kata, jumlah }: { kata: Kata; jumlah: number }) {
   const keluar = kata === 'keluarkan'
   const pasang = kata === 'pasang'
   const tiup = kata === 'bunyikan'
-  const x = tiba ? 600 - (1-p)*784 : 600
-  const tampak = lihat && p === 1 ? 0 : kata === 'peluit' ? Math.max(0, p-.45) : 1
+  const kabin = kata === 'peluit' || tiup
+  const x = tiba ? 600 - (1-p)*784 : kabin ? 545 : 600
+  const tampak = !tiba && !kabin && !(lihat && p === 1)
   const hidung = pasang ? 1 : keluar ? p : 0
   const topi = pasang ? p : 0
   const buluX = 600 + hidung*360 + topi*44
   const buluY = 230 + hidung*88 - topi*70 - 58*Math.sin(Math.PI*hidung)
   return <>
-    <g className="gerak-rel" style={{ transform: `translate(${x}px, 434px)` }}>
+    <g className="gerak-rel" style={{ transform: `translate(${x}px, 434px) scale(${kabin ? 1.15 : 1})` }}>
       <Mesin putar={tiba ? 1180*p : 0} hik={hik} tiup={kata === 'peluit' ? p : 0}
-        tali={tiup ? p : undefined} uap={tiup && p === 1}/>
+        tuas={kabin ? p : undefined} bulu={tiup} kaget={kaget} uap={tiup && p === 1}/>
     </g>
-    <g transform={`translate(161 308) rotate(${kata === 'bulu' ? (jumlah%2 ? -17 : 12) : 0})`}>
-      <svg x="-105" y="-118" width="210" height="231"><Bubu menari={kata === 'bulu'}/></svg>
+    <g transform={`translate(${tiba ? 890 : kabin ? 980 : 161} 308) rotate(${kata === 'bulu' ? (jumlah%2 ? -17 : 12) : 0})`}>
+      <g className={kaget ? 'kaget-kereta' : undefined}>
+        <svg x="-105" y="-118" width="210" height="231"><Bubu menari={kata === 'bulu'} terbang={kaget}/></svg>
+        {kaget && <g transform="translate(-89 -69) rotate(-20)"><Kaget/></g>}
+      </g>
     </g>
-    <g className="gerak-rel" style={{ transform: `translate(${tiba ? 1110-150*p : tiup ? 960-40*p : 960}px, ${213+(tiba ? jumlah%2 * -10 : 0)}px)` }}>
-      {tiup && <path d={`M-50 133Q-80 171 ${-149+40*p} ${50+p*72}`} stroke="#b7733c" strokeWidth="22" strokeLinecap="round" fill="none"/>}
-      <Masinis bulu={tiup} senang={tiup || pasang}/>
-    </g>
-    {!tiba && !tiup && tampak > 0 && <g className="bulu-kereta"
-      style={{ transform: `translate(${buluX}px, ${buluY}px) rotate(${kata === 'bulu' ? (jumlah%2 ? -43 : 40) : -28+64*topi}deg) scale(${tampak*(.47+.35*hidung)})` }}>
+    {!kabin && <g className="gerak-rel" style={{ transform: `translate(${tiba ? 1130-60*p : 960}px, ${213+(tiba ? jumlah%2 * -10 : 0)}px)` }}>
+      <Masinis bulu={false} senang={pasang}/>
+    </g>}
+    {tampak && <g className="bulu-kereta"
+      style={{ transform: `translate(${buluX}px, ${buluY}px) rotate(${kata === 'bulu' ? (jumlah%2 ? -43 : 40) : -28+64*topi}deg) scale(${lihat ? .26 : .47+.35*hidung})` }}>
       <Bulu/>
     </g>}
     {lihat && <g className="gerak-rel" style={{ transform: `translate(${304+p*290}px, ${306-p*83}px) scale(.79)` }} stroke={tinta}>
@@ -222,7 +252,7 @@ interface RelProps {
 }
 
 export function RelKereta({ kata, jumlah, tokoh, children }: RelProps) {
-  return <div className="stasiun" data-tokoh={tokoh}>
+  return <div className="stasiun" data-tokoh={tokoh} data-aksi={kata}>
     <TamanRel/>
     <svg className="lintas-kereta" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <Rel/>
@@ -230,7 +260,7 @@ export function RelKereta({ kata, jumlah, tokoh, children }: RelProps) {
         <svg x="60" y="180" width="224" height="246"><Bubu/></svg>
         <Karcis jumlah={jumlah}/>
         <g transform="translate(986 182) scale(1.12)"><Masinis bulu={false}/></g>
-      </> : kata === 'berangkat' ? <Perjalanan jumlah={jumlah}/> : <CariBulu kata={kata} jumlah={jumlah}/>}
+      </> : kata === 'berangkat' ? <Perjalanan jumlah={jumlah}/> : <CariBulu kata={kata} jumlah={jumlah} kaget={kata === 'peluit' && jumlah === kata.length && !!tokoh}/>}
     </svg>
     {children}
   </div>
@@ -275,10 +305,11 @@ export function Parade({ aktif, nada }: { aktif: boolean; nada: Nada }) {
         <Penumpang hik={bab === 2}/>
         <Mesin uap={bab === 1} penumpang/>
       </g>
-      {[171, 1031, 1150].map((x,i) => <g key={x} transform={`translate(${x} 414) scale(.92)`}>
-        <g className="beruang-parade" style={{animationDelay: `-${i*.25}s`}}><Beruang warna={panji[i]}/></g>
-      </g>)}
     </svg>
+    {[merah, biru].map(warna => <svg key={warna} className="penabuh" viewBox="-84 -164 168 202" aria-hidden="true">
+      <ellipse cy="25" rx="60" ry="9" fill="#a5533d" opacity=".3"/>
+      <g className="beruang-parade"><Beruang warna={warna}/></g>
+    </svg>)}
     <h2 id="selamat" aria-live="polite" className={bab === 2 || bab === 3 ? 'canda' : ''}>
       <span>{penutup[bab][0]}</span>{penutup[bab][1]}
     </h2>
