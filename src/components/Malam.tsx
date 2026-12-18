@@ -33,6 +33,7 @@ function Langit({ turun, jejak }: { turun: boolean; jejak: boolean }) {
 
 function Sahabat({ kata, jumlah: n, urutan, salam, x, y }: Omit<Props, 'children'> & { x:number; y:number }) {
   const sapa = kata === 'bintang'
+  const terbang = kata === 'puncak'
   const kaget = sapa && urutan === 0
   const lambaikan = sapa && n > 0 && n <= 3
   const kepak = sapa && n >= 4 && n <= 6 || kata === 'tiup' && n > 0 || kata === 'panggil' && n > 0 && n <= 4
@@ -45,12 +46,12 @@ function Sahabat({ kata, jumlah: n, urutan, salam, x, y }: Omit<Props, 'children
       </div>
     </div>
     <div className="kawan bubu-malam" style={{
-      ...posisi(x-12, y-(kepak ? 6 : kata === 'puncak' ? 1 : 0)),
+      ...posisi(x-12, y-(kepak ? 6 : terbang ? 1 : 0)),
       '--angkat': (kata === 'panggil' ? 15+n*12 : 42)+'deg',
     } as CSSProperties}>
-      <div className={salam ? 'oleng' : kaget ? 'terkejut' : kepak ? 'mengepak' : ''} key={kepak ? n : 0}>
+      <div className={terbang ? 'bubu-terbang' : salam ? 'oleng' : kaget ? 'terkejut' : kepak ? 'mengepak' : ''} key={kepak ? n : 0}>
         <i className="ekor-bubu"/>
-        <Bubu menari={kepak || kaget || salam}/>
+        <Bubu terbang={terbang} menari={kepak || kaget || salam}/>
       </div>
     </div>
   </>

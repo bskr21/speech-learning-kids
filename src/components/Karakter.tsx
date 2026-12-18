@@ -31,20 +31,37 @@ export function Kiko({ className = '', senang = false, dorong = false, menari = 
   )
 }
 
-export function Bubu({ className = '', menari = false }: { className?: string; menari?: boolean }) {
+function SayapTerbang() {
+  return (
+    <g className="sayap-terbang" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round">
+      <path fill="#8764b2" d="M141 117Q164 95 197 106Q222 112 238 99Q241 119 222 129Q231 137 206 144Q209 156 186 154Q159 151 141 133Z"/>
+      <path fill="#b697d7" stroke="none" d="M157 118Q174 104 192 111L211 116Q198 125 184 121Q189 134 171 128Z"/>
+    </g>
+  )
+}
+
+export function Bubu({ className = '', menari = false, terbang = false }: {
+  className?: string; menari?: boolean; terbang?: boolean
+}) {
   return (
     <svg viewBox="0 0 200 220" className={className} role="img" aria-label="Bubu si burung hantu">
-      {!menari && <ellipse cx="100" cy="205" rx="50" ry="8" fill="#3f3156" opacity=".15" />}
+      {!menari && !terbang && <ellipse cx="100" cy="205" rx="50" ry="8" fill="#3f3156" opacity=".15" />}
+      {terbang && <>
+        <SayapTerbang />
+        <g transform="translate(200 0) scale(-1 1)"><SayapTerbang /></g>
+      </>}
       <path d="M48 60 L60 22 L88 48Z M152 60 L140 22 L112 48Z" fill="#7a5a9a" stroke="#3f3156" strokeWidth="4" strokeLinejoin="round" />
       <ellipse cx="100" cy="125" rx="62" ry="78" fill="#9b7bbd" stroke="#3f3156" strokeWidth="4" />
       <g fill="#ffbc4c" stroke="#3f3156" strokeWidth="4">
         <path className="kaki-kiri" d="M67 191Q46 213 94 204L95 192" />
         <path className="kaki-kanan" d="M133 191Q154 213 106 204L105 192" />
       </g>
-      {menari && <path className="sayap-kanan" fill="#7153a7" stroke="#3f3156" strokeWidth="4" d="M159 115Q173 115 188 83Q204 139 155 141" />}
-      <path fill="#7153a7" stroke="#3f3156" strokeWidth="4" d={menari
-        ? 'M44 117Q24 153 5 145Q-3 178 24 176Q54 172 56 138'
-        : 'M40 114Q-2 125 15 175Q46 170 55 137M160 114Q202 125 185 175Q154 170 145 137'} />
+      {!terbang && <>
+        {menari && <path className="sayap-kanan" fill="#7153a7" stroke="#3f3156" strokeWidth="4" d="M159 115Q173 115 188 83Q204 139 155 141" />}
+        <path fill="#7153a7" stroke="#3f3156" strokeWidth="4" d={menari
+          ? 'M44 117Q24 153 5 145Q-3 178 24 176Q54 172 56 138'
+          : 'M40 114Q-2 125 15 175Q46 170 55 137M160 114Q202 125 185 175Q154 170 145 137'} />
+      </>}
       <ellipse cx="100" cy="150" rx="38" ry="44" fill="#e8d9f3" />
       <path d="M78 140 q6 6 12 0 M98 150 q6 6 12 0 M84 164 q6 6 12 0 M108 168 q6 6 12 0" fill="none" stroke="#9b7bbd" strokeWidth="3" strokeLinecap="round" />
       <circle cx="72" cy="94" r="24" fill="#fffaf0" stroke="#3f3156" strokeWidth="4" />

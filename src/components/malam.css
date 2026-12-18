@@ -59,6 +59,39 @@
 .ekor-bubu { background: #7956a3; top: 72%; left: 7%; rotate: -30deg; }
 .mendaki .kawan { width:min(12cqw,26cqh); }
 .mendaki .bubu-malam { width:min(10cqw,21cqh); }
+/* Sisakan ruang di atas jalur terbang, termasuk saat pesan koreksi dua baris. */
+.malam:has(.bubu-terbang) .ucapan:not(.dialog) {
+  max-width: 41cqw;
+  padding-block: .32em .45em;
+  font-size: min(3dvh, 2.1vw, 1.8rem);
+}
+@media (max-height: 520px), (max-width: 850px) {
+  .malam:has(.bubu-terbang) .ucapan:not(.dialog) {
+    top: 4dvh;
+    font-size: min(3.6dvh, 2.1vw);
+  }
+}
+/* Kedua sayap dicerminkan di SVG. Badan mencapai titik tertinggi sesaat setelah kayuhan. */
+@media (prefers-reduced-motion: no-preference) {
+  .bubu-terbang, .bubu-terbang .sayap-terbang {
+    animation-duration: 1s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .bubu-terbang { animation-name: apung-bubu; }
+  .bubu-terbang .sayap-terbang {
+    transform-origin: 150px 125px;
+    animation-name: kepak-bubu;
+  }
+}
+@keyframes kepak-bubu {
+  0%, 100% { transform: rotate(-38deg); }
+  44% { transform: rotate(38deg); }
+}
+@keyframes apung-bubu {
+  0%, 100% { transform: translateY(1%); }
+  54% { transform: translateY(-7%); }
+}
 .awan-malam, .penumpang { translate: -50% -50%; }
 .menunggu-awan { --pusat-balon: 42cqw; }
 .malam.menunggu-awan .ucapan { left: var(--pusat-balon); max-width: 41cqw; }
