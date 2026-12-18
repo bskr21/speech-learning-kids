@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Kiko, Bubu } from './Karakter'
 import { HujanPelangi } from './Teluk'
-import { paus, layangan, type Cerita } from '../data/cerita'
+import { SalamMalam } from './Malam'
+import { bintang, paus, layangan, type Cerita } from '../data/cerita'
 import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
 import './perayaan.css'
@@ -66,6 +67,8 @@ function MainLayangan() {
 
 export function Perayaan({ aktif, cerita }: { aktif: boolean; cerita: Cerita }) {
   const laut = cerita === paus
+  const malam = cerita === bintang
+  const judul = malam ? 'Bintang Kecil sudah pulang!' : laut ? 'Paus Kecil bertemu Ibu!' : undefined
   const terbang = cerita === layangan
   const navigasi = useNavigate()
   const wadah = useRef<HTMLElement>(null)
@@ -73,8 +76,8 @@ export function Perayaan({ aktif, cerita }: { aktif: boolean; cerita: Cerita }) 
 
   return (
     <section className={terbang ? 'perayaan pesta-layangan' : 'perayaan'} ref={wadah} tabIndex={-1}
-      aria-label={laut ? 'Paus Kecil bertemu Ibu!' : undefined} aria-labelledby={laut ? undefined : 'selamat'}>
-      {laut ? <HujanPelangi aktif={aktif}/> : <>
+      aria-label={judul} aria-labelledby={judul ? undefined : 'selamat'}>
+      {malam ? <SalamMalam aktif={aktif}/> : laut ? <HujanPelangi aktif={aktif}/> : <>
         <div aria-hidden="true">
           <KembangApi /><KembangApi /><KembangApi /><KembangApi />
           <Taman cerah={terbang} />

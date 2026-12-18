@@ -36,20 +36,20 @@ Pilih **Paus Kecil** atau buka peta di `/main/paus`. Kabut memisahkan Paus Kecil
 
 Saat hujan pelangi, Paus Kecil dan Ibu berenang bersama. Kiko dan Bubu menari di perahu. **MAIN LAGI** mengulang Cerita 3, **KELUAR** membuka galeri. Progres TIUP terpisah dari Berburu Kue.
 
-## Draf yang belum bisa dimainkan
+## Cerita 4 · Bintang Kecil
 
-## Cerita 4 · Bintang Jatuh
+Pilih **Bintang Kecil** atau buka peta di `/main/bintang`. Kelinci Langit kehilangan ekornya. Ken membantu Kiko dan Bubu mencari bintang yang jatuh sebelum Bulan terbenam. Tidak ada batas waktu. Dialog, panduan, ejaan, suku kata, dan kalimat contoh tampil sebagai teks tanpa rekaman suara.
 
-“Ken, kok ekor gambar kelinci di langit hilang?” Kiko menemukan bintang mungil di kebun. Bintang itu ingin kembali sebelum bulan terbenam.
+| Bab | Ketikan | Suku kata | Gerakan |
+| --- | --- | --- | --- |
+| Bunga yang bersin | BUKA | BU–KA | Empat kelopak terbuka satu per satu. Sepasang mata mengintip. |
+| | BINTANG | BIN–TANG | Kiko dan Bubu kaget, lalu menyapa. Bintang Kecil membalas. |
+| | LIHAT | LI–HAT | Pantulan bintang mengisi celah di ekor kelinci. Setelah huruf T selesai dieja, Awan Kecil turun perlahan dari kiri atas ke dekat telinga kelinci. |
+| Bukit paling tinggi | TANGGA | TANG–GA | Enam batu menjadi tangga. Awan Kecil menunggu di atas bukit. |
+| | PUNCAK | PUN–CAK | Kiko menaiki tangga dan melewati dua tikungan. Bubu terbang di sampingnya, naik turun perlahan mengikuti kepakan kedua sayapnya. |
+| | PANGGIL | PANG–GIL | Bubu melambai pada P–A–N–G. Pada G–I–L, Awan Kecil turun dari dekat telinga kelinci ke sisi Kiko dan Bubu. |
+| Jalan pulang | NAIK | NA–IK | Bintang Kecil naik ke punggung awan dan terangkat ke langit. |
+| | TIUP | TI–UP | Awan melintasi kelinci. Bintang Kecil melompat ke ekornya. |
+| | BERSINAR | BER–SI–NAR | Tiga huruf pertama menerangi pusat bintang. Lima huruf terakhir menyalakan kelima ujungnya. |
 
-| Adegan | Kata | Yang terjadi |
-| --- | --- | --- |
-| 1 | BUKA | Kelopak bunga terbuka. Bintang kecil tampak di dalamnya. |
-| 2 | USAP | Serbuk sari terangkat. Cahaya bintang memantul di kolam. |
-| 3 | LIHAT | Pantulan langit memperlihatkan tempat kosong di ekor kelinci. |
-| 4 | SUSUN | Kiko menyusun batu pijakan ke bukit tertinggi. |
-| 5 | DAKI | Mereka membawa bintang naik. Langit masih terlalu jauh! |
-| 6 | PANGGIL | Bubu memanggil awan kecil yang melayang di sisi bukit. |
-| 7 | NAIK | Bintang naik ke punggung awan. |
-| 8 | TIUP | Awan terdorong ke celah di antara bintang-bintang. |
-| 9 | SINAR | Ekor kelinci menyala lagi. Kelinci di langit mengedipkan mata pada Ken. |
+Kelinci Langit dan Kiko bertukar salam dua goyangan. **MAIN LAGI** mengulang Bintang Kecil. **KELUAR** membuka galeri. Progres NAIK, TIUP dan PANGGIL terpisah dari cerita lain.

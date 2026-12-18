@@ -1,10 +1,21 @@
 import { aksi, wilayahAksi, type Aksi } from './aksi'
 import { aksiLayangan, type AksiLayangan } from './layangan'
 import { aksiPaus, type AksiPaus } from './paus'
+import { aksiBintang, type AksiBintang } from './bintang'
 
-export type Gerak = Aksi | AksiLayangan | AksiPaus
+export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang
+
+export function punyaRekaman(gerak: Gerak): gerak is Aksi | AksiLayangan {
+  return !('suku' in gerak) || 'contoh' in gerak
+}
+
+// TIUP, NAIK dan PANGGIL juga dipakai dalam cerita lain.
+export function diLangit(gerak: Gerak): gerak is AksiBintang {
+  return 'latar' in gerak && gerak.latar === 'malam'
+}
+
 export function diTeluk(gerak: Gerak): gerak is AksiPaus {
-  return 'suku' in gerak && !('contoh' in gerak)
+  return !diLangit(gerak) && !punyaRekaman(gerak)
 }
 
 export interface Cerita {
@@ -33,4 +44,10 @@ export const paus: Cerita = {
   judul: 'Paus Kecil', nomor: 3, rute: '/main/paus', penyimpanan: 'pk:progres:paus',
   tujuan: 'Bantu Paus Kecil menemukan Ibu di balik kabut!',
   wilayah: ['Suara di balik karang', 'Jalan ke teluk', 'Lagu untuk Ibu'], aksi: aksiPaus,
+}
+
+export const bintang: Cerita = {
+  judul: 'Bintang Kecil', nomor: 4, rute: '/main/bintang', penyimpanan: 'pk:progres:bintang',
+  tujuan: 'Bantu Bintang Kecil pulang ke ekor Kelinci Langit sebelum Bulan terbenam!',
+  wilayah: ['Bunga yang bersin', 'Bukit paling tinggi', 'Jalan pulang'], aksi: aksiBintang,
 }

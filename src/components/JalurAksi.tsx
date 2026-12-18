@@ -4,7 +4,8 @@ import { lanskap, useLanskap } from '../lib/layar'
 import { dialog as dialogBatu } from '../data/aksi'
 import { hitungNada } from '../data/paus'
 import { Teluk } from './Teluk'
-import { diTeluk, layangan, type Cerita, type Gerak } from '../data/cerita'
+import { Malam } from './Malam'
+import { diLangit, diTeluk, layangan, type Cerita, type Gerak } from '../data/cerita'
 import { dialogLayangan } from '../data/layangan'
 import { Kebun } from './Kebun'
 import { klip } from '../data/suara'
@@ -76,7 +77,9 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   const pengantar = gerak.pembuka[urutan]
   const { aksi } = cerita
   const laut = diTeluk(gerak)
-  const instruksi = laut ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
+  const malam = diLangit(gerak)
+  const rekaman = !laut && !malam
+  const instruksi = !rekaman ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
   const tokoh = typeof pengantar === 'object' ? pengantar.tokoh : undefined
   const lintasan = laut && gerak.kata === 'dengar' && urutan === 3
   const pesta = gerak === aksi.at(-1)
@@ -98,7 +101,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
     const jawaban = nada.panduan.ketik(h, target, kata[posisi + 1])
     setRespons(jawaban)
     const akhirKata = posisi + 1 === kata.length
-    if (p.suara && !laut) nada.tanggapi(jawaban)
+    if (p.suara && rekaman) nada.tanggapi(jawaban)
     if (h !== target) return
     setJumlah(jumlah + 1)
     if (akhirKata) hadiah()
@@ -164,6 +167,12 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
 
   useEffect(() => {
     if (!aktif || !p.suara) return
+    if (malam) {
+      if (!merayakan) return
+      nada.mainkan(4)
+      const denting = window.setTimeout(() => nada.mainkan(7), 650)
+      return () => window.clearTimeout(denting)
+    }
     if (laut) {
       if (!merayakan) return
       const duet = () => { nada.laguPaus(false); nada.laguPaus(true, 1.55) }
@@ -174,7 +183,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
     if (pesta) return nada.musik(merayakan)
     const timer = window.setInterval(() => nada.efek('burung'), 5100)
     return () => window.clearInterval(timer)
-  }, [aktif, p.suara, nada, pesta, merayakan, laut])
+  }, [aktif, p.suara, nada, pesta, merayakan, laut, malam])
 
   function pesan() {
     if (pengantar) return typeof pengantar === 'object' ? pengantar.teks : dialog[pengantar]
@@ -201,8 +210,11 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   )
   const permainan = merayakan ? <Perayaan aktif={aktif} cerita={cerita} /> : (
     <>
-      {laut
-        ? <Teluk kata={gerak.kata} jumlah={jumlah} tokoh={tokoh} lintasan={lintasan}>{balon}</Teluk>
+      {malam
+        ? <Malam kata={gerak.kata} jumlah={jumlah} urutan={urutan} bacaSuku={bagian?.sukuKata}
+            tokoh={gerak.pembuka[urutan]?.tokoh}>{balon}</Malam>
+        : laut
+        ? <Teluk kata={gerak.kata} jumlah={jumlah} tokoh={gerak.pembuka[urutan]?.tokoh} lintasan={lintasan}>{balon}</Teluk>
         : 'suku' in gerak
         ? <Kebun kata={gerak.kata} progres={progres} tujuan={pengantar === 'tujuanLayang'}>{balon}</Kebun>
         : <Adegan gerak={gerak} progres={progres} jumlah={jumlah} kata={tampil(kata)} tujuan={pengantar === 'kue'}>{balon}</Adegan>}
@@ -210,6 +222,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
         <div className="jalur-cerita">
           <div>
             <p>{pengantar === 'sapa' ? 'Kiko dan Bubu' :
+              malam ? (selesai ? 'Salam selamat tidur' : cerita.wilayah[Math.floor(nomor / 3)]) :
               laut ? (selesai ? 'Hujan pelangi' : cerita.wilayah[Math.floor(nomor / 3)]) :
               cerita === layangan ? (selesai ? 'Pesta layangan' : pengantar === 'tujuanLayang' ? '9 aksi menuju langit' : cerita.wilayah[Math.floor(nomor / 3)]) :
               pengantar === 'kue' ? `${aksi.length} aksi menuju kue stroberi` :
@@ -221,7 +234,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
             </ol>
           </div>
           <button className="tombol" disabled={!aktif} onClick={() => pengantar ? setUrutan(urutan + 1) : setMerayakan(true)}>
-            {pengantar ? 'Lanjut' : 'Pesta'} →
+            {pengantar ? 'Lanjut' : malam ? 'Salam' : 'Pesta'} →
           </button>
         </div>
       ) : <div className="papan-ketik" role="group" aria-label="Papan ketik">
@@ -241,7 +254,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
         <button className="bantuan petunjuk-ketik" disabled={!aktif || selesai}
           aria-pressed={petunjuk} onClick={() => {
             setPetunjuk(true)
-            if (p.suara && !laut && huruf(target)) nada.ucap(target)
+            if (p.suara && rekaman && huruf(target)) nada.ucap(target)
           }}>
           <span aria-hidden="true">💡</span> Petunjuk
         </button>
