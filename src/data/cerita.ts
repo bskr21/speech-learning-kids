@@ -1,9 +1,10 @@
+import { aksiKonser, type AksiKonser } from './konser'
 import { aksi, wilayahAksi, type Aksi } from './aksi'
 import { aksiLayangan, type AksiLayangan } from './layangan'
 import { aksiPaus, type AksiPaus } from './paus'
 import { aksiBintang, type AksiBintang } from './bintang'
 
-export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang
+export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang | AksiKonser
 
 export function punyaRekaman(gerak: Gerak): gerak is Aksi | AksiLayangan {
   return !('suku' in gerak) || 'contoh' in gerak
@@ -14,8 +15,12 @@ export function diLangit(gerak: Gerak): gerak is AksiBintang {
   return 'latar' in gerak && gerak.latar === 'malam'
 }
 
+export function diKonser(gerak: Gerak): gerak is AksiKonser {
+  return 'latar' in gerak && gerak.latar === 'hujan'
+}
+
 export function diTeluk(gerak: Gerak): gerak is AksiPaus {
-  return !diLangit(gerak) && !punyaRekaman(gerak)
+  return !diKonser(gerak) && !diLangit(gerak) && !punyaRekaman(gerak)
 }
 
 export interface Cerita {
@@ -50,4 +55,10 @@ export const bintang: Cerita = {
   judul: 'Bintang Kecil', nomor: 4, rute: '/main/bintang', penyimpanan: 'pk:progres:bintang',
   tujuan: 'Bantu Bintang Kecil pulang ke ekor Kelinci Langit sebelum Bulan terbenam!',
   wilayah: ['Bunga yang bersin', 'Bukit paling tinggi', 'Jalan pulang'], aksi: aksiBintang,
+}
+
+export const konser: Cerita = {
+  judul: 'Konser Tetes Hujan', nomor: 6, rute: '/main/konser', penyimpanan: 'pk:progres:konser',
+  tujuan: 'Bantu Kiko dan Bubu mengubah bunyi hujan menjadi konser kebun!',
+  wilayah: ['Nada pertama', 'Tiga mangkuk', 'Semua ikut bermain'], aksi: aksiKonser,
 }

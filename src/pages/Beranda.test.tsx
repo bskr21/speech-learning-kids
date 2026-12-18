@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
-import { batuTidur, layangan, paus, bintang } from '../data/cerita'
+import { batuTidur, layangan, paus, bintang, konser } from '../data/cerita'
 import Beranda from './Beranda'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -10,15 +10,15 @@ function galeri() {
   return renderToStaticMarkup(<MemoryRouter><Beranda /></MemoryRouter>)
 }
 
-it('menawarkan empat cerita dengan jenis panduan yang sesuai', () => {
+it('menawarkan lima cerita dengan jenis panduan yang sesuai', () => {
   const kartu = galeri().split('<li ').slice(1)
-  expect(kartu).toHaveLength(4)
-  for (const cerita of [batuTidur, layangan, paus, bintang]) {
-    const html = kartu[cerita.nomor - 1]
+  expect(kartu).toHaveLength(5)
+  for (const [i, cerita] of [batuTidur, layangan, paus, bintang, konser].entries()) {
+    const html = kartu[i]
     expect(html).toContain(cerita.judul)
     expect(html).toContain(`href="${cerita.rute}#ketik"`)
     expect(html).toContain(`aria-describedby="panduan-${cerita.nomor}"`)
-    expect(html).toContain(cerita === paus || cerita === bintang ? 'Panduan teks' : 'Panduan suara')
+    expect(html).toContain(cerita === paus || cerita === bintang || cerita === konser ? 'Panduan teks' : 'Panduan suara')
   }
 })
 
