@@ -22,7 +22,7 @@
 .anak-laut.dekat-ibu { translate: 0 0; margin-left: calc(10cqw - min(20cqw, 47cqh)); }
 .induk { width: min(29cqw, 69cqh); left: 66%; bottom: calc(11% - min(.6cqw, 1.4cqh)); translate: none; }
 .batu-teluk { bottom: 6%; width: min(18cqw, 39cqh); }
-.teluk .apung, .paus-laut { animation: apung 3s infinite ease-in-out; }
+.teluk .apung, .teluk .paus-laut { animation: apung 3s infinite ease-in-out; }
 .riak { position: absolute; bottom: 14%; display: flex; gap: 1cqw; translate: -50% 0; align-items: center; }
 .riak > div {
   font-size: min(4cqw, 10cqh);

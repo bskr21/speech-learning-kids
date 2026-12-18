@@ -1,4 +1,6 @@
 import { Bubu, Kiko } from './Karakter'
+import { PausLaut } from './Laut'
+import { BintangKecil, Kelinci } from './Rasi'
 import { Kue } from './Rintangan'
 
 function Kilau() {
@@ -51,17 +53,19 @@ export function Layang() {
 export function Paus() {
   return (
     <>
-      <circle cx="208" cy="53" r="27" fill="#fff5bf"/>
-      <path fill="#138acf" d="M0 137Q29 110 60 136T125 136T190 136T260 136V280H0Z"/>
-      <g stroke="#273763" strokeWidth="4" strokeLinejoin="round">
-        <path fill="#67b7fb" d="M19 151C18 67 130 58 157 128Q196 169 215 124Q182 126 180 89Q213 86 224 106Q234 84 257 84Q260 117 235 124C234 237 22 240 19 151Z"/>
-        <path fill="#e4fcff" d="M20 154Q55 177 85 153Q115 180 212 168C179 223 34 232 20 154Z"/>
-        <path fill="#4997e7" d="M114 150Q149 198 171 155"/>
+      <circle cx="212" cy="43" r="24" fill="#fff5bf"/>
+      <g fill="none" strokeWidth="9">
+        {['#ff6578', '#ff984a', '#ffed62', '#7bea85', '#45caff', '#9071ea'].map((warna, i) =>
+          <circle key={warna} cx="130" cy="154" r={112 - 8*i} stroke={warna}/>)}
       </g>
-      <circle cx="67" cy="130" r="9" fill="#283063"/><circle cx="70" cy="127" r="3" fill="white"/>
-      <ellipse cx="85" cy="144" rx="11" ry="6" fill="#ffafa7"/>
-      <path d="M98 76Q73 30 45 59M101 76Q109 22 142 44M100 71L92 25" fill="none" stroke="white" strokeWidth="9" strokeLinecap="round"/>
-      <path fill="#17cfd2" d="M0 197Q22 183 51 200T121 200T194 200T260 200V280H0Z"/>
+      <path fill="#fffef0" d="M-5 124Q-5 96 18 101C18 68 70 71 67 105Q89 102 92 124ZM198 103Q196 80 218 83Q241 47 265 77V103Z"/>
+      <path fill="#138acf" d="M0 137Q29 110 60 136T125 136T190 136T260 136V280H0Z"/>
+      <svg x="114" y="88" width="139" height="75"><PausLaut ibu senang /></svg>
+      <g transform="translate(134 130) scale(-1 1)">
+        <svg width="125" height="67"><PausLaut /></svg>
+      </g>
+      <path fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" d="M98 126Q89 99 73 112M104 124Q110 98 126 106M101 117V92"/>
+      <path fill="#17cfd2" d="M0 190Q22 180 51 194T121 194T194 194T260 194V280H0Z"/>
       <path fill="#096faf" d="M0 211Q35 233 80 214T166 216T260 210V280H0Z"/>
       <Kilau />
     </>
@@ -71,15 +75,15 @@ export function Paus() {
 export function Bintang() {
   return (
     <>
-      <path fill="#fff5ce" d="M190 15a36 36 0 1 0 43 47Q183 76 190 15"/>
-      <path fill="#ffa45b" opacity=".65" d="M26 0Q30 127 153 147L135 103Q77 91 26 0"/>
+      <path fill="#fff5ce" transform="translate(47 3) scale(.8)" d="M190 15a36 36 0 1 0 43 47Q183 76 190 15"/>
+      <g fill="#fffbd3">
+        {[[16,56],[120,31],[154,65],[248,105],[93,136],[32,163],[230,178],[135,197]].map(([x,y]) =>
+          <circle key={x} cx={x} cy={y} r="2"/>)}
+      </g>
       <path fill="#514590" d="M0 164L33 123L101 194L198 135L260 179V280H0Z"/>
       <path fill="#392e6c" d="M0 190Q82 162 120 209Q183 157 260 177V280H0Z"/>
-      <g transform="rotate(11 132 129)">
-        <path fill="#ffcf42" stroke="#fff4ad" strokeWidth="7" strokeLinejoin="round" d="M132 54L157 99L209 110L173 150L181 198L132 176L83 198L91 150L55 110L107 99Z"/>
-        <path d="M110 126v6m44-6v6m-30 10q8 9 16 0" fill="none" stroke="#54364a" strokeWidth="6" strokeLinecap="round"/>
-        <path d="M96 141h10m52 0h10" stroke="#ff8462" strokeWidth="8" strokeLinecap="round"/>
-      </g>
+      <svg x="2" y="47" width="200" height="131"><Kelinci /></svg>
+      <g transform="translate(170 139) rotate(12) scale(1.5)"><BintangKecil sapa /></g>
       <Kilau />
     </>
   )

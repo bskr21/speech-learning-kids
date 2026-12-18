@@ -5,13 +5,17 @@ import { aksiBintang, type AksiBintang } from './bintang'
 
 export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang
 
+export function punyaRekaman(gerak: Gerak): gerak is Aksi | AksiLayangan {
+  return !('suku' in gerak) || 'contoh' in gerak
+}
+
 // TIUP, NAIK dan PANGGIL juga dipakai dalam cerita lain.
 export function diLangit(gerak: Gerak): gerak is AksiBintang {
   return 'latar' in gerak && gerak.latar === 'malam'
 }
 
 export function diTeluk(gerak: Gerak): gerak is AksiPaus {
-  return !diLangit(gerak) && 'suku' in gerak && !('contoh' in gerak)
+  return !diLangit(gerak) && !punyaRekaman(gerak)
 }
 
 export interface Cerita {
