@@ -22,6 +22,7 @@ export interface Bagian {
   teks: string
   kotak?: readonly string[]
   indeks?: number
+  sukuKata?: boolean
 }
 
 export function bacaan(gerak: Aksi | AksiLayangan): (Bagian & { nama: Klip })[]
@@ -35,7 +36,7 @@ export function bacaan(gerak: Gerak): Bagian[] {
   const bagian: Bagian[] = [
     { nama: tanpaRekaman ? null : 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
     ...abjad.map((nama, indeks) => ({ nama: tanpaRekaman ? null : nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
-    ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku })),
+    ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku, sukuKata: true })),
     { nama: kalimat, teks },
   ]
   if (gerak.kata === 'menari') bagian.push({ nama: 'akhir', teks: gerak.hasil })

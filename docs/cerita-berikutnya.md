@@ -44,10 +44,10 @@ Pilih **Bintang Kecil** atau buka peta di `/main/bintang`. Kelinci Langit kehila
 | --- | --- | --- | --- |
 | Bunga yang bersin | BUKA | BU–KA | Empat kelopak terbuka satu per satu. Sepasang mata mengintip. |
 | | BINTANG | BIN–TANG | Kiko dan Bubu kaget, lalu menyapa. Bintang Kecil membalas. |
-| | LIHAT | LI–HAT | Riak mereda. Pantulan bintang mengisi celah di ekor kelinci. |
-| Bukit paling tinggi | TANGGA | TANG–GA | Enam batu menjadi tangga. |
+| | LIHAT | LI–HAT | Pantulan bintang mengisi celah di ekor kelinci. Setelah huruf T selesai dieja, Awan Kecil turun perlahan dari kiri atas ke dekat telinga kelinci. |
+| Bukit paling tinggi | TANGGA | TANG–GA | Enam batu menjadi tangga. Awan Kecil menunggu di atas bukit. |
 | | PUNCAK | PUN–CAK | Kiko menaiki tangga dan melewati dua tikungan. |
-| | PANGGIL | PANG–GIL | Bubu melambaikan sayap. Awan Kecil mendekat. |
+| | PANGGIL | PANG–GIL | Bubu melambai pada P–A–N–G. Pada G–I–L, Awan Kecil turun dari dekat telinga kelinci ke sisi Kiko dan Bubu. |
 | Jalan pulang | NAIK | NA–IK | Bintang Kecil naik ke punggung awan dan terangkat ke langit. |
 | | TIUP | TI–UP | Awan melintasi kelinci. Bintang Kecil melompat ke ekornya. |
 | | BERSINAR | BER–SI–NAR | Tiga huruf pertama menerangi pusat bintang. Lima huruf terakhir menyalakan kelima ujungnya. |

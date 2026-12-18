@@ -107,3 +107,32 @@ const naskah = [
 
 export const aksiBintang = naskah.map(aksi => ({ ...aksi, latar: 'malam' as const }))
 export type AksiBintang = typeof aksiBintang[number]
+
+// Koordinat pusat awan dalam persen bidang permainan. Ukuran relatif terhadap
+// awan yang dinaiki Bintang Kecil. Peta bisa langsung membuka tiap misi.
+const dekatTelinga = { x: 68, y: 25, skala: .58 }
+const diBukit = { x: 48, y: 74, skala: 1 }
+
+export function posisiAwan(kata: AksiBintang['kata'], jumlah: number, usaiEja = false) {
+  switch (kata) {
+    case 'lihat':
+      return usaiEja ? dekatTelinga : { ...dekatTelinga, y: 11 }
+    case 'tangga':
+    case 'puncak':
+      return dekatTelinga
+    case 'panggil':
+      // Bubu melambai pada P–A–N–G. Awan berbalik dan turun pada G–I–L.
+      if (jumlah <= 4) return dekatTelinga
+      if (jumlah === 5) return { x: 66.5, y: 48, skala: .72 }
+      if (jumlah === 6) return { x: 60, y: 61, skala: .88 }
+      return diBukit
+    case 'naik': {
+      const naik = Math.max(0, jumlah - 2)
+      return { x: diBukit.x + naik * 6, y: diBukit.y - naik * 4, skala: 1 }
+    }
+    case 'tiup':
+      return { x: 60 + jumlah * 8, y: 66, skala: 1 }
+    default:
+      return null
+  }
+}

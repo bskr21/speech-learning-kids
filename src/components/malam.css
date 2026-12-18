@@ -7,7 +7,7 @@
 }
 .permainan:has(.malam) .baris-atas h1 { color: #fff9da; }
 .permainan:has(.malam) button:focus-visible { outline-color: white; }
-.malam .ucapan::after { --arah: calc(var(--pembicara) - 50cqw); animation: none; }
+.malam .ucapan::after { --arah: calc(var(--pembicara) - var(--pusat-balon, 50cqw)); animation: none; }
 .malam .ucapan strong { display: block; font-size: .85em; color: #6342a0; }
 .malam .ucapan.dialog { top: max(11dvh, 48px); padding: .45em 1em; }
 .taman-malam, .lereng, .jejak-bintang, .rasi { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -60,7 +60,22 @@
 .mendaki .kawan { width:min(12cqw,26cqh); }
 .mendaki .bubu-malam { width:min(10cqw,21cqh); }
 .awan-malam, .penumpang { translate: -50% -50%; }
+.menunggu-awan { --pusat-balon: 42cqw; }
+.malam.menunggu-awan .ucapan { left: var(--pusat-balon); max-width: 41cqw; }
 .awan-malam { width:min(17cqw,36cqh); }
+.menunggu-awan .awan-malam {
+  transition: left .55s ease-out, top .55s ease-out, transform .55s ease-out;
+}
+.menunggu-awan .awan-malam.turun-perlahan {
+  transition: none;
+  animation-name: turun-awan;
+  animation-duration: 2.4s;
+  animation-timing-function: ease-in-out;
+}
+@keyframes turun-awan { from { translate: -50% calc(-50% - 14cqh); } }
+@media (min-width: 731px) and (max-width: 1080px) {
+  .permainan:has(.menunggu-awan) .skor { position: absolute; left: .5rem; top: 115%; }
+}
 .penumpang { width:min(7cqw,15cqh); overflow:visible; }
 .embusan { position: absolute; left: 26%; top: 56%; width: 23%; animation: embusan .8s both; }
 .selamat-malam { inset:0; }

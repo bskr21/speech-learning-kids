@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { penutupBintang, type AksiBintang, type TokohMalam } from '../data/bintang'
+import { penutupBintang, posisiAwan, type AksiBintang, type TokohMalam } from '../data/bintang'
 import { Kiko, Bubu } from './Karakter'
 import { Bukit } from './Bukit'
 import { Awan, BintangKecil, Bunga, Kelinci } from './Rasi'
@@ -12,6 +12,7 @@ interface Props {
   urutan: number
   tokoh?: TokohMalam
   salam?: boolean
+  bacaSuku?: boolean
   children: ReactNode
 }
 
@@ -64,17 +65,18 @@ export function Malam(props: Props) {
   const tiba = kata === 'bersinar' || kata === 'tiup' && n === 4
   const terang = kata === 'bersinar' && n === 8
   const pantulan = kata === 'lihat' ? n : terang ? 5 : 0
-  const terbang = kata === 'naik' ? Math.max(0,n-2) : kata === 'tiup' ? 2 : 0
-  const mendekat = kata === 'panggil' ? Math.max(0,n-4) : 3
-  const awanX = 48 + (3-mendekat)*12 + terbang*6 + (kata === 'tiup' ? n*8 : 0)
-  const awanY = 74 - terbang*4 + (3-mendekat)*2
-  const diAwan = kata === 'tiup' || kata === 'naik' && n >= 2
+  // Tetap di dekat telinga saat kalimat contoh, jeda, atau rotasi layar.
+  const [tahapAwan, setTahapAwan] = useState<'tinggi' | 'turun' | 'tunggu'>('tinggi')
+  if (kata === 'lihat' && props.bacaSuku && tahapAwan === 'tinggi') setTahapAwan('turun')
+  const awan = posisiAwan(kata, n, tahapAwan !== 'tinggi')
+  const diAwan = awan && (kata === 'tiup' || kata === 'naik' && n >= 2)
+  const menunggu = awan && (kata === 'lihat' || tangga !== undefined || kata === 'panggil')
   const lompat = kata === 'naik' && n === 1
-  const bintangX = diAwan ? awanX : lompat ? 39 : x+5
-  const bintangY = diAwan ? `calc(${awanY}% - min(7.35cqw, 15.5cqh))` : (lompat ? '51%' : y-15+'%')
-  const arah = { Kiko:x, Bubu:x-12, Bunga:48, 'Bintang Kecil': bunga ? 48 : tiba ? 92 : bintangX, 'Awan Kecil':awanX }
+  const bintangX = diAwan ? awan.x : lompat ? 39 : x+5
+  const bintangY = diAwan ? `calc(${awan.y}% - min(7.35cqw, 15.5cqh))` : (lompat ? '51%' : y-15+'%')
+  const arah = { Kiko:x, Bubu:x-12, Bunga:48, 'Bintang Kecil': bunga ? 48 : tiba ? 92 : bintangX, 'Awan Kecil': awan?.x ?? x }
 
-  return <div className={`malam${salam ? ' selamat-malam' : ''}${tangga !== undefined ? ' mendaki' : ''}`}
+  return <div className={`malam${menunggu ? ' menunggu-awan' : ''}${salam ? ' selamat-malam' : ''}${tangga !== undefined ? ' mendaki' : ''}`}
     style={{'--pembicara': (tokoh ? arah[tokoh] : x)+'cqw'} as CSSProperties}>
     <div aria-hidden="true" className={kata === 'buka' && urutan === 3 ? 'taman-malam jelajah-malam' : 'taman-malam'}>
       <Langit turun={!!salam && urutan >= 3} jejak={kata === 'buka' && urutan >= 3}/>
@@ -90,10 +92,11 @@ export function Malam(props: Props) {
         <Bunga buka={kata === 'buka' ? n : 4} sapa={kata === 'buka' ? -1 : n} lihat={kata === 'lihat'}/>
       </div>}
       <Sahabat kata={kata} jumlah={n} urutan={urutan} salam={salam} x={x} y={y}/>
-      {(puncak && kata !== 'bersinar' || kata === 'puncak' && n === 6) &&
-        <div className="awan-malam" style={posisi(kata === 'puncak' ? 84 : awanX,kata === 'puncak' ? 80 : awanY)}>
-          <Awan balik={kata === 'panggil' && n >= 5}/>
-        </div>}
+      {awan && <div className={tahapAwan === 'turun' ? 'awan-malam turun-perlahan' : 'awan-malam'}
+        onAnimationEnd={() => setTahapAwan('tunggu')}
+        style={{ ...posisi(awan.x, awan.y), transform: `scale(${awan.skala})` }}>
+        <Awan balik={kata === 'panggil' && n >= 5}/>
+      </div>}
       {!bunga && !tiba && <svg className="penumpang" viewBox="-50 -50 100 100" style={{left: bintangX+'%', top: bintangY}}>
         <g className={kata === 'puncak' && n === 6 ? 'jinjit' : ''}><BintangKecil/></g>
       </svg>}

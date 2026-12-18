@@ -211,7 +211,7 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   const permainan = merayakan ? <Perayaan aktif={aktif} cerita={cerita} /> : (
     <>
       {malam
-        ? <Malam kata={gerak.kata} jumlah={jumlah} urutan={urutan}
+        ? <Malam kata={gerak.kata} jumlah={jumlah} urutan={urutan} bacaSuku={bagian?.sukuKata}
             tokoh={gerak.pembuka[urutan]?.tokoh}>{balon}</Malam>
         : laut
         ? <Teluk kata={gerak.kata} jumlah={jumlah} tokoh={gerak.pembuka[urutan]?.tokoh} lintasan={lintasan}>{balon}</Teluk>

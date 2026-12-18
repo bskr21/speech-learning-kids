@@ -3,7 +3,7 @@ import { bacaan } from '../lib/bacaan'
 import { langkahKetik } from '../lib/ketik'
 import { bacaProgres, progresCerita, tuntaskan } from '../lib/progres'
 import { batuTidur, bintang, diLangit, diTeluk, layangan, paus } from './cerita'
-import { aksiBintang, penutupBintang } from './bintang'
+import { aksiBintang, penutupBintang, posisiAwan } from './bintang'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -47,4 +47,36 @@ it('membedakan latar dan progres meskipun TIUP, NAIK atau PANGGIL juga ada di ce
   expect(progresCerita(bacaProgres(bintang),bintang)).toEqual({ jumlah: 9, berikut: undefined })
   expect(bacaProgres(paus)).toEqual(['tiup'])
   expect(bacaProgres(batuTidur)).toEqual(['naik'])
+})
+
+it('menurunkan awan seusai ejaan LIHAT lalu menahannya di atas bukit', () => {
+  const tinggi = posisiAwan('lihat', 0)!
+  const tunggu = posisiAwan('tangga', 0)!
+  expect(posisiAwan('bintang', 7)).toBeNull()
+  expect(tinggi.y).toBeLessThan(tunggu.y)
+  const baca = bacaan(aksiBintang[2])
+  const suku = baca.findIndex(b => b.sukuKata)
+  expect(baca[suku - 1].indeks).toBe(4)
+  expect(baca[suku].kotak).toEqual(['li', 'hat'])
+  expect(posisiAwan('lihat', 5, baca[suku - 1].sukuKata)).toEqual(tinggi)
+  expect(posisiAwan('lihat', 5, baca[suku].sukuKata)).toEqual(tunggu)
+  for (const kata of ['tangga', 'puncak'] as const) {
+    for (let i = 0; i <= kata.length; i++) expect(posisiAwan(kata, i)).toEqual(tunggu)
+  }
+})
+
+it('mendekatkan awan ke Kiko pada G–I–L dan menyambung geraknya ke NAIK dan TIUP', () => {
+  const tunggu = posisiAwan('puncak', 6)
+  for (let i = 0; i <= 4; i++) expect(posisiAwan('panggil', i)).toEqual(tunggu)
+  for (let i = 5; i <= 7; i++) {
+    const dari = posisiAwan('panggil', i - 1)!
+    const ke = posisiAwan('panggil', i)!
+    expect(ke.x).toBeLessThan(dari.x)
+    expect(ke.y).toBeGreaterThan(dari.y)
+    expect(ke.skala).toBeGreaterThan(dari.skala)
+  }
+  expect(posisiAwan('panggil', 7)).toEqual(posisiAwan('naik', 0))
+  expect(posisiAwan('naik', 4)).toEqual(posisiAwan('tiup', 0))
+  expect(posisiAwan('tiup', 4)!.x).toBeGreaterThan(posisiAwan('tiup', 0)!.x)
+  expect(posisiAwan('bersinar', 0)).toBeNull()
 })
