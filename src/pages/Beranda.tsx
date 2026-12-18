@@ -1,7 +1,8 @@
+import { SampulKereta } from '../components/Kereta'
 import { SampulKonser } from '../components/Konser'
 import { Link } from 'react-router-dom'
 import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
-import { batuTidur, layangan, paus, bintang, konser, punyaRekaman, type Cerita } from '../data/cerita'
+import { batuTidur, layangan, paus, bintang, kereta, konser, punyaRekaman, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita } from '../lib/progres'
 import './beranda.css'
 
@@ -10,6 +11,7 @@ const cerita = [
   { main: layangan, langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
   { main: paus, langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
   { main: bintang, langit: '#292361', dasar: '#36245e', Gambar: Bintang },
+  { main: kereta, langit: '#ffbd78', dasar: '#912e42', Gambar: SampulKereta },
   { main: konser, langit: '#65d4ed', dasar: '#09535b', Gambar: SampulKonser },
 ]
 
@@ -65,7 +67,7 @@ export default function Beranda() {
               <rect y="185" width="260" height="90" fill={`url(#kabut${i})`} />
             </svg>
             <span className="nomor">Cerita {main.nomor}</span>
-            <h2 className={main === konser ? 'judul-konser' : undefined}>{main.judul}</h2>
+            <h2 className={main.judul.length > 14 ? 'judul-panjang' : undefined}>{main.judul}</h2>
             <Panduan cerita={main} />
             <Mainkan cerita={main} />
           </li>

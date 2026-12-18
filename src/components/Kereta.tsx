@@ -1,0 +1,286 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { AksiKereta } from '../data/kereta'
+import type { Nada } from '../lib/nada'
+import { usePengaturan } from '../lib/settings'
+import { Kiko, Bubu } from './Karakter'
+import './kereta.css'
+
+type Kata = AksiKereta['kata']
+const tinta = '#412d4c'
+const merah = '#f45246'
+const emas = '#ffca3f'
+const biru = '#1685aa'
+const panji = [merah, emas, biru, '#9d62bc']
+
+function Bulu() {
+  return <g stroke={tinta} strokeWidth="4" strokeLinejoin="round">
+    <path fill="#b57aef" d="M0 0Q-35-21-18-52L-14-40Q-16-72 23-95Q41-62 23-39L34-44Q26-7 0 0Z"/>
+    <path d="M-4 12Q0-26 18-72M1-14l-10-16M5-34l13-10" fill="none" stroke="#603587" strokeLinecap="round"/>
+    <path d="M1-63l12-15" stroke="#f4cfff" strokeLinecap="round"/>
+  </g>
+}
+
+function Masinis({ bulu, senang = false }: { bulu: boolean; senang?: boolean }) {
+  return <g>
+    <svg x="-100" width="200" height="220"><Kiko senang={senang}/></svg>
+    <g stroke={tinta} strokeWidth="4" strokeLinejoin="round">
+      <path d="M-49 48Q-84 14-42 7Q0-10 42 7Q84 14 49 48Z" fill={biru}/>
+      <path d="M-49 32H49V51H-49Z" fill={merah}/>
+      <path d="M-49 49Q0 39 49 49Q39 69 0 57Q-39 69-49 49Z" fill="#425183"/>
+      <circle cy="31" r="12" fill={emas}/>
+    </g>
+    {bulu && <g transform="translate(44 35) rotate(36) scale(.82)"><Bulu/></g>}
+  </g>
+}
+
+function Roda({ x, putar }: { x: number; putar: number }) {
+  return <g transform={`translate(${x} -38)`} stroke={tinta} strokeWidth="6">
+    <circle r="38" fill="#49416c"/>
+    <circle r="28" fill={merah} stroke="#fff2c7" strokeWidth="4"/>
+    <g className="roda-kereta" style={{ transform: `rotate(${putar}deg)` }}>
+      <path d="M-26 0H26M0-26V26" stroke={emas}/>
+      <circle cx="14" r="9" strokeWidth="4" fill="#fff0b9"/>
+    </g>
+  </g>
+}
+
+function Mesin({ putar = 0, tiup = 0, tali, uap, penumpang, hik }: {
+  putar?: number; tiup?: number; tali?: number; uap?: boolean; penumpang?: boolean; hik?: boolean
+}) {
+  return <g stroke={tinta} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
+    <rect x="-226" y="-202" width="161" height="148" rx="16" fill={merah}/>
+    <rect x="-241" y="-221" width="191" height="30" rx="14" fill="#d93449"/>
+    <path d="M-222-212H-72" stroke="#ff9782"/>
+    <rect x="-204" y="-175" width="118" height="84" rx="18" fill="#abebfa"/>
+    {penumpang
+      ? <g transform="translate(-145 -180) scale(.62)" stroke="none"><Masinis bulu senang/></g>
+      : <path d="M-185-132l29-29m-10 45 33-33" stroke="white" strokeWidth="10"/>}
+    <g transform={`scale(${1+tiup*.34} 1)`}>
+      <path d="M-18-129V-162L-45-194H45L18-162V-129Z" fill={emas}/>
+      <rect x="-53" y="-208" width="106" height="23" rx="10" fill="#ff9948"/>
+      <ellipse cy="-203" rx="43" ry="8" fill={tinta} strokeWidth="3"/>
+      <path d="M-7-174V-150" stroke="#fff6ae"/>
+    </g>
+    <rect x="-91" y="-142" width="220" height="89" rx="33" fill={biru}/>
+    <path d="M-70-122H66" stroke="#70d5de" strokeWidth="10"/>
+    {[-62,52].map(x => <rect key={x} x={x} y="-145" width="18" height="87" rx="6" fill={emas}/>)}
+    <rect x="92" y="-149" width="42" height="94" rx="18" fill={merah}/>
+    <circle cx="136" cy="-116" r="21" fill={emas}/>
+    <circle cx="141" cy="-120" r="8" fill="#fff9c7" stroke="none"/>
+    <path d="M104-64H143L177-12H106Z" fill="#ff774e"/>
+    <rect x="-245" y="-85" width="399" height="29" rx="10" fill={emas}/>
+    <Roda x={-151} putar={putar}/><Roda x={-40} putar={putar}/><Roda x={68} putar={putar}/>
+    {tali !== undefined && <g>
+      <path d={`M22-162Q111-215 206 ${-171+tali*72}`} fill="none"/>
+      <rect x="184" y={-180+tali*72} width="58" height="23" rx="10" fill={merah}/>
+    </g>}
+    {uap && <g className="asap-kereta" fill="white" stroke="#9cd8e6" strokeWidth="3">
+      <circle cx="3" cy="-231" r="13"/><circle cx="36" cy="-254" r="19"/><circle cx="81" cy="-263" r="25"/>
+    </g>}
+    {(hik || uap) && <text x="95" y="-182" stroke="#fffde6" fill="#822856" paintOrder="stroke" fontSize="45">{hik ? 'Hik!' : 'Tuuut!'}</text>}
+  </g>
+}
+
+export function SampulKereta() {
+  return <>
+    <circle cx="203" cy="52" r="33" fill="#fff2aa"/>
+    <path d="M0 169Q63 77 151 159Q222 79 260 120V250H0Z" fill="#6db774"/>
+    <path d="M0 219H260" stroke={tinta} strokeWidth="9"/>
+    <g transform="translate(154 216) scale(.56)"><Mesin penumpang/></g>
+    <g transform="translate(154 103) rotate(13) scale(.56)"><Bulu/></g>
+    <text x="174" y="83" fill="#8e2242" stroke="white" strokeWidth="5" paintOrder="stroke" fontSize="31">Hik!</text>
+  </>
+}
+
+function TamanRel({ parade = false }: { parade?: boolean }) {
+  return <svg className="taman-rel" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="1044" cy="127" r="61" fill="#fff6a1" stroke="#ffe693" strokeWidth="12"/>
+    <path d="M-10 163Q8 107 60 123Q112 54 163 120Q221 105 240 163ZM895 193Q926 144 974 164Q1019 104 1080 166Q1158 132 1210 193Z" fill="#fffbea"/>
+    <path d="M0 293Q195 94 401 294Q594 131 778 286Q1015 112 1200 269V480H0Z" fill="#6dcbb3"/>
+    <path d="M0 296Q254 196 459 333Q776 193 1062 290L1200 222V480H0Z" fill="#abdb69"/>
+    {[30,105,1080,1173].map((x,i) => <g key={x} transform={`translate(${x} ${330-(i%2)*52})`}>
+      <path d="M0 100V-24" stroke="#996046" strokeWidth="22"/>
+      <circle cy="-41" r="61" fill="#279d80"/>
+      <circle cy="-65" r="53" fill="#57bd70"/>
+      <path d="M-30-79Q-24-99-6-99" stroke="#bbec7a" strokeWidth="12" strokeLinecap="round" fill="none"/>
+    </g>)}
+    <path d="M0 384H1200V480H0Z" fill="#ffcc82"/>
+    <path d="M0 402H1200" stroke="#fff1b5" strokeWidth="13" strokeDasharray="48 21"/>
+    {parade && <g>
+      <path d="M0 22Q188 157 376-14M824-14Q1012 157 1200 22" stroke={tinta} strokeWidth="4" fill="none"/>
+      {[0,1].map(cermin => <g key={cermin} transform={cermin ? 'translate(1200) scale(-1 1)' : undefined}>
+        {Array.from({length: 8}, (_,i) => <path key={i} transform={`translate(${i*47} ${22+270*i/8-306*(i/8)**2})`} d="M0 0l21 46 22-46Z" fill={panji[i%4]}/>)}
+      </g>)}
+    </g>}
+  </svg>
+}
+
+function Rel() {
+  return <g>
+    <path d="M-800 454H2000" stroke="#a5533d" strokeWidth="34" strokeDasharray="59 25"/>
+    <path d="M-800 441H2000" stroke={tinta} strokeWidth="17"/>
+    <path d="M-800 437H2000" stroke="#92a2c2" strokeWidth="6"/>
+  </g>
+}
+
+function Karcis({ jumlah }: { jumlah: number }) {
+  return <g transform="translate(600 327) rotate(-3)" stroke={tinta} strokeWidth="6">
+    <path d="M-237-99H237Q247-99 247-89V-29A29 29 0 0 0 247 29V89Q247 99 237 99H-237Q-247 99-247 89V29A29 29 0 0 0-247-29V-89Q-247-99-237-99Z" fill="#fff3c4"/>
+    <path d="M-216 0H216" stroke="#e29d59" strokeDasharray="12 9" strokeWidth="4"/>
+    <g transform="translate(-108 -11) scale(.35)"><Mesin/></g>
+    <text x="-25" y="-23" fontSize="40" fill="#912e42" stroke="none">PARADE</text>
+    {Array.from({length:6}, (_,i) => <g key={i} transform={`translate(${i*69-172} 49)`}>
+      <rect x="-27" y="-27" width="54" height="54" rx="9" strokeWidth="4" fill={i < jumlah ? '#69d6b0' : '#ffdb73'}/>
+      {i < jumlah && <circle className="lubang-karcis" r="16" fill={tinta} stroke="white" strokeWidth="3"/>}
+    </g>)}
+  </g>
+}
+
+function Terowongan() {
+  return <g stroke={tinta} strokeWidth="6">
+    <path d="M962 428V263Q979 97 1153 132L1310 167V428Z" fill="#92667a"/>
+    <path d="M980 428V278A122 122 0 0 1 1224 278V428" fill="#514066" stroke="#ffc07d" strokeWidth="35"/>
+    <path d="M965 277A137 137 0 0 1 1239 277" fill="none" stroke="#bb714c" strokeWidth="28" strokeDasharray="6 37"/>
+    <rect x="944" y="286" width="72" height="26" rx="5" fill="#ffdba3"/>
+  </g>
+}
+
+function Penumpang({ hik, putar = 0 }: { hik: boolean; putar?: number }) {
+  return <g transform="translate(-375)" stroke={tinta} strokeWidth="6">
+    <path d="M-100-60H138" strokeWidth="18"/>
+    <g className={hik ? 'bubu-hik' : undefined} stroke="none">
+      <svg x="-90" y="-264" width="180" height="198"><Bubu menari/></svg>
+      {hik && <text x="-48" y="-261" fill="#862755" stroke="white" strokeWidth="7" paintOrder="stroke" fontSize="48">Hik!</text>}
+    </g>
+    <rect x="-109" y="-119" width="218" height="63" rx="13" fill="#17ae98"/>
+    <path d="M-97-91H97" stroke={emas} strokeWidth="13" strokeDasharray="19 9"/>
+    <Roda x={-63} putar={putar}/><Roda x={63} putar={putar}/>
+  </g>
+}
+
+function Perjalanan({ jumlah }: { jumlah: number }) {
+  return <>
+    <Terowongan/>
+    <svg width="1125" height="480" overflow="hidden">
+      <g className="gerak-rel" style={{ transform: `translate(${527+jumlah*121}px, 434px)` }}>
+        <Penumpang hik={false} putar={jumlah*182}/>
+        <Mesin putar={jumlah*182} penumpang/>
+      </g>
+    </svg>
+    <path d="M1125 161Q1276 109 1450 170V430H1125Z" fill="#90586b" stroke={tinta} strokeWidth="6"/>
+    <path d="M1122 177Q1220 138 1340 173" stroke="#ffbf86" strokeWidth="28"/>
+    {jumlah === 9 && <text x="754" y="352" fontSize="57" fill={tinta} stroke="white" strokeWidth="8" paintOrder="stroke">Tuuut!</text>}
+  </>
+}
+
+function CariBulu({ kata, jumlah }: { kata: Kata; jumlah: number }) {
+  const p = jumlah / kata.length
+  const tiba = kata === 'peron'
+  const hik = (kata === 'peluit' || kata === 'bulu') && p === 1
+  const lihat = kata === 'periksa'
+  const keluar = kata === 'keluarkan'
+  const pasang = kata === 'pasang'
+  const tiup = kata === 'bunyikan'
+  const x = tiba ? 600 - (1-p)*784 : 600
+  const tampak = lihat && p === 1 ? 0 : kata === 'peluit' ? Math.max(0, p-.45) : 1
+  const hidung = pasang ? 1 : keluar ? p : 0
+  const topi = pasang ? p : 0
+  const buluX = 600 + hidung*360 + topi*44
+  const buluY = 230 + hidung*88 - topi*70 - 58*Math.sin(Math.PI*hidung)
+  return <>
+    <g className="gerak-rel" style={{ transform: `translate(${x}px, 434px)` }}>
+      <Mesin putar={tiba ? 1180*p : 0} hik={hik} tiup={kata === 'peluit' ? p : 0}
+        tali={tiup ? p : undefined} uap={tiup && p === 1}/>
+    </g>
+    <g transform={`translate(161 308) rotate(${kata === 'bulu' ? (jumlah%2 ? -17 : 12) : 0})`}>
+      <svg x="-105" y="-118" width="210" height="231"><Bubu menari={kata === 'bulu'}/></svg>
+    </g>
+    <g className="gerak-rel" style={{ transform: `translate(${tiba ? 1110-150*p : tiup ? 960-40*p : 960}px, ${213+(tiba ? jumlah%2 * -10 : 0)}px)` }}>
+      {tiup && <path d={`M-50 133Q-80 171 ${-149+40*p} ${50+p*72}`} stroke="#b7733c" strokeWidth="22" strokeLinecap="round" fill="none"/>}
+      <Masinis bulu={tiup} senang={tiup || pasang}/>
+    </g>
+    {!tiba && !tiup && tampak > 0 && <g className="bulu-kereta"
+      style={{ transform: `translate(${buluX}px, ${buluY}px) rotate(${kata === 'bulu' ? (jumlah%2 ? -43 : 40) : -28+64*topi}deg) scale(${tampak*(.47+.35*hidung)})` }}>
+      <Bulu/>
+    </g>}
+    {lihat && <g className="gerak-rel" style={{ transform: `translate(${304+p*290}px, ${306-p*83}px) scale(.79)` }} stroke={tinta}>
+      <path d="M-50 54l-65 65" strokeWidth="35" strokeLinecap="round"/>
+      <path d="M-50 54l-65 65" strokeWidth="21" strokeLinecap="round" stroke={merah}/>
+      <circle r="75" fill="#b6faff" fillOpacity=".26" strokeWidth="15"/>
+      <circle r="75" fill="none" strokeWidth="6" stroke={emas}/>
+      <path d="M-51-15Q-41-48-12-52" fill="none" stroke="white" strokeWidth="10" strokeLinecap="round"/>
+      {p === 1 && <g transform="translate(8 15) rotate(-28) scale(.78)"><Bulu/></g>}
+    </g>}
+  </>
+}
+
+interface RelProps {
+  kata: Kata
+  jumlah: number
+  tokoh?: string
+  children: ReactNode
+}
+
+export function RelKereta({ kata, jumlah, tokoh, children }: RelProps) {
+  return <div className="stasiun" data-tokoh={tokoh}>
+    <TamanRel/>
+    <svg className="lintas-kereta" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <Rel/>
+      {kata === 'karcis' ? <>
+        <svg x="60" y="180" width="224" height="246"><Bubu/></svg>
+        <Karcis jumlah={jumlah}/>
+        <g transform="translate(986 182) scale(1.12)"><Masinis bulu={false}/></g>
+      </> : kata === 'berangkat' ? <Perjalanan jumlah={jumlah}/> : <CariBulu kata={kata} jumlah={jumlah}/>}
+    </svg>
+    {children}
+  </div>
+}
+
+function Beruang({ warna }: { warna: string }) {
+  return <g stroke={tinta} strokeWidth="5" fill="#cc8248">
+    {[-1,1].map(i => <circle key={i} cx={i*45} cy="-116" r="22"/>)}
+    <circle cy="-85" r="56"/>
+    <ellipse cy="-66" rx="32" ry="22" fill="#ffe2af"/>
+    <g fill={tinta}><circle cy="-73" r="8"/><circle cx="-22" cy="-96" r="5"/><circle cx="22" cy="-96" r="5"/></g>
+    <rect x="-49" y="-37" width="98" height="60" rx="10" fill={warna}/>
+    <path d="M-43-25L-22 13 0-25 22 13 43-25" fill="none" stroke="#ffda49" strokeWidth="8"/>
+    <path d="M-51-35H51M-51 19H51" strokeWidth="10" strokeLinecap="round"/>
+  </g>
+}
+
+const penutup = [
+  ['Parade mainan', 'Kereta kita sampai!'],
+  ['Tuuut!', 'Peluitnya merdu lagi!'],
+  ['Bubu', 'Hik! Sekarang aku yang cegukan!'],
+  ['Kiko', 'Untung topiku masih muat satu bulu lagi!'],
+  ['Kereta ikut parade!', 'Hebat, Ken!'],
+]
+
+export function Parade({ aktif, nada }: { aktif: boolean; nada: Nada }) {
+  const { p } = usePengaturan()
+  const [bab, setBab] = useState(0)
+  useEffect(() => {
+    if (!aktif) return
+    if (p.suara && (bab === 1 || bab === 2)) nada.peluit(bab === 2)
+    if (bab === penutup.length - 1) return p.suara ? nada.musik(true) : undefined
+    const timer = window.setTimeout(() => setBab(v => v+1), [1900, 1900, 2800, 3500][bab])
+    return () => window.clearTimeout(timer)
+  }, [aktif, bab, nada, p.suara])
+  return <div className="stasiun parade">
+    <TamanRel parade/>
+    <svg className="lintas-kereta" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <Rel/>
+      <g transform="translate(1200) scale(-1 1)"><Terowongan/></g>
+      <g className="masuk-parade">
+        <Penumpang hik={bab === 2}/>
+        <Mesin uap={bab === 1} penumpang/>
+      </g>
+      {[171, 1031, 1150].map((x,i) => <g key={x} transform={`translate(${x} 414) scale(.92)`}>
+        <g className="beruang-parade" style={{animationDelay: `-${i*.25}s`}}><Beruang warna={panji[i]}/></g>
+      </g>)}
+    </svg>
+    <h2 id="selamat" aria-live="polite" className={bab === 2 || bab === 3 ? 'canda' : ''}>
+      <span>{penutup[bab][0]}</span>{penutup[bab][1]}
+    </h2>
+  </div>
+}

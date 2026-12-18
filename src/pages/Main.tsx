@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
-import { batuTidur, layangan, paus, bintang, konser, type Cerita } from '../data/cerita'
+import { semuaCerita, paus, kereta, konser, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
 import { bacaProgres, kataTerkini, progresCerita, tuntaskan } from '../lib/progres'
@@ -72,13 +72,13 @@ export default function Main({ cerita }: { cerita: Cerita }) {
           lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {
             setSelesai(tuntaskan(selesai, gerak.kata, cerita))
-            if (p.suara && cerita !== paus && cerita !== konser) nada.mainkan(2, 4, 5, 7)
+            if (p.suara && ![paus, kereta, konser].includes(cerita)) nada.mainkan(2, 4, 5, 7)
           }}
           bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />
       ) : (
         <>
           <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label="Peta cerita">
-            {[batuTidur, layangan, paus, bintang, konser].map(c => <Link key={c.rute} to={c.rute}
+            {semuaCerita.map(c => <Link key={c.rute} to={c.rute}
               aria-current={cerita === c ? 'page' : undefined}
               className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
           </nav>
