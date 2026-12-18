@@ -20,6 +20,14 @@ function Bulu() {
   </g>
 }
 
+const posisiKabin = 'translate(-182 -185) scale(.68)'
+
+function posisiBulu(x: number, y: number, sudut: number, skala = .78) {
+  return `translate(${x}px, ${y}px) rotate(${sudut}deg) scale(${skala})`
+}
+
+const buluTopi = posisiBulu(36, 35, -10)
+
 function Masinis({ bulu, senang = false, kaget = false }: { bulu: boolean; senang?: boolean; kaget?: boolean }) {
   return <g>
     <svg x="-100" width="200" height="220"><Kiko senang={senang} kaget={kaget}/></svg>
@@ -29,7 +37,7 @@ function Masinis({ bulu, senang = false, kaget = false }: { bulu: boolean; senan
       <path d="M-49 49Q0 39 49 49Q39 69 0 57Q-39 69-49 49Z" fill="#425183"/>
       <circle cy="31" r="12" fill={emas}/>
     </g>
-    {bulu && <g transform="translate(36 35) rotate(-10) scale(.78)"><Bulu/></g>}
+    {bulu && <g style={{ transform: buluTopi }}><Bulu/></g>}
   </g>
 }
 
@@ -79,7 +87,7 @@ function Mesin({ putar = 0, tiup = 0, tuas, bulu = false, uap, penumpang, hik, k
     <rect x="-229" y="-180" width="151" height="99" rx="16" fill="#abebfa"/>
     {tuas !== undefined || penumpang
       ? <svg x="-240" y="-230" width="170" height="145" viewBox="-240 -230 170 145" overflow="hidden" stroke="none">
-          <g transform={tuas === undefined ? 'translate(-157 -185) scale(.68)' : 'translate(-182 -185) scale(.68)'}>
+          <g transform={tuas === undefined ? 'translate(-157 -185) scale(.68)' : posisiKabin}>
             <Masinis bulu={penumpang || bulu} senang={penumpang || bulu} kaget={kaget}/>
           </g>
         </svg>
@@ -200,46 +208,58 @@ function Perjalanan({ jumlah }: { jumlah: number }) {
   </>
 }
 
+function KacaPembesar({ progres }: { progres: number }) {
+  // Dari sisi Bubu ke corong. Pegangan selalu di kanan, menjauhi jendela Kiko.
+  return <g className="gerak-rel" style={{ transform: `translate(${210-230*progres}px, ${-134-58*progres}px) scale(.68)` }} stroke={tinta}>
+    <path d="M50 54l65 65" strokeWidth="35" strokeLinecap="round"/>
+    <path d="M50 54l65 65" strokeWidth="21" strokeLinecap="round" stroke={merah}/>
+    <circle r="75" fill="#b6faff" fillOpacity=".26" strokeWidth="15"/>
+    <circle r="75" fill="none" strokeWidth="6" stroke={emas}/>
+    <path d="M51-15Q41-48 12-52" fill="none" stroke="white" strokeWidth="10" strokeLinecap="round"/>
+  </g>
+}
+
+// Dalam koordinat Kiko, corong berada di (268, -26) dan hidung di (0, 105).
+// Lengkungkan kedua lintasan ke kiri agar bulu tidak melintasi mata Kiko.
+function gerakBulu(kata: Kata, jumlah: number) {
+  const p = jumlah / kata.length
+  const lengkung = Math.sin(Math.PI * p)
+  if (kata === 'keluarkan') {
+    return posisiBulu(268*(1-p) - 178*lengkung, -26 + 131*p - 64*lengkung, -80 - 26*p)
+  }
+  if (kata === 'pasang') {
+    if (p === 1) return buluTopi
+    return posisiBulu(36*p - 96*lengkung, 105 - 70*p - 64*lengkung, -106 + 96*p)
+  }
+  if (kata === 'periksa') return posisiBulu(268, -26, p === 1 ? -80 : -28, p === 1 ? .78 : .38)
+  if (kata === 'bulu') return posisiBulu(268, -26, jumlah%2 ? 28 : -80)
+}
+
 function CariBulu({ kata, jumlah, kaget }: { kata: Kata; jumlah: number; kaget: boolean }) {
   const p = jumlah / kata.length
   const tiba = kata === 'peron'
   const hik = (kata === 'peluit' || kata === 'bulu') && p === 1
-  const lihat = kata === 'periksa'
-  const keluar = kata === 'keluarkan'
-  const pasang = kata === 'pasang'
   const tiup = kata === 'bunyikan'
-  const kabin = kata === 'peluit' || tiup
-  const x = tiba ? 600 - (1-p)*784 : kabin ? 545 : 600
-  const tampak = !tiba && !kabin && !(lihat && p === 1)
-  const hidung = pasang ? 1 : keluar ? p : 0
-  const topi = pasang ? p : 0
-  const buluX = 600 + hidung*360 + topi*44
-  const buluY = 230 + hidung*88 - topi*70 - 58*Math.sin(Math.PI*hidung)
+  const tarik = kata === 'peluit' || tiup
+  const bulu = gerakBulu(kata, jumlah)
+  const x = tiba ? 600 - (1-p)*784 : 545
   return <>
-    <g className="gerak-rel" style={{ transform: `translate(${x}px, 434px) scale(${kabin ? 1.15 : 1})` }}>
+    <g className="gerak-rel" style={{ transform: `translate(${x}px, 434px) scale(${tiba ? 1 : 1.15})` }}>
       <Mesin putar={tiba ? 1180*p : 0} hik={hik} tiup={kata === 'peluit' ? p : 0}
-        tuas={kabin ? p : undefined} bulu={tiup} kaget={kaget} uap={tiup && p === 1}/>
+        tuas={tiba ? undefined : tarik ? p : 0} bulu={tiup} kaget={kaget} uap={tiup && p === 1}/>
+      {kata === 'periksa' && <KacaPembesar progres={p}/>}
+      {bulu && <g transform={posisiKabin}>
+        <g className="bulu-kereta" style={{ transform: bulu }}><Bulu/></g>
+      </g>}
     </g>
-    <g transform={`translate(${tiba ? 890 : kabin ? 980 : 161} 308) rotate(${kata === 'bulu' ? (jumlah%2 ? -17 : 12) : 0})`}>
+    <g transform={`translate(${tiba ? 890 : 980} 308) rotate(${kata === 'bulu' ? (jumlah%2 ? -17 : 12) : 0})`}>
       <g className={kaget ? 'kaget-kereta' : undefined}>
         <svg x="-105" y="-118" width="210" height="231"><Bubu menari={kata === 'bulu'} terbang={kaget}/></svg>
         {kaget && <g transform="translate(-89 -69) rotate(-20)"><Kaget/></g>}
       </g>
     </g>
-    {!kabin && <g className="gerak-rel" style={{ transform: `translate(${tiba ? 1130-60*p : 960}px, ${213+(tiba ? jumlah%2 * -10 : 0)}px)` }}>
-      <Masinis bulu={false} senang={pasang}/>
-    </g>}
-    {tampak && <g className="bulu-kereta"
-      style={{ transform: `translate(${buluX}px, ${buluY}px) rotate(${kata === 'bulu' ? (jumlah%2 ? -43 : 40) : -28+64*topi}deg) scale(${lihat ? .26 : .47+.35*hidung})` }}>
-      <Bulu/>
-    </g>}
-    {lihat && <g className="gerak-rel" style={{ transform: `translate(${304+p*290}px, ${306-p*83}px) scale(.79)` }} stroke={tinta}>
-      <path d="M-50 54l-65 65" strokeWidth="35" strokeLinecap="round"/>
-      <path d="M-50 54l-65 65" strokeWidth="21" strokeLinecap="round" stroke={merah}/>
-      <circle r="75" fill="#b6faff" fillOpacity=".26" strokeWidth="15"/>
-      <circle r="75" fill="none" strokeWidth="6" stroke={emas}/>
-      <path d="M-51-15Q-41-48-12-52" fill="none" stroke="white" strokeWidth="10" strokeLinecap="round"/>
-      {p === 1 && <g transform="translate(8 15) rotate(-28) scale(.78)"><Bulu/></g>}
+    {tiba && <g className="gerak-rel" style={{ transform: `translate(${1130-60*p}px, ${213+jumlah%2 * -10}px)` }}>
+      <Masinis bulu={false}/>
     </g>}
   </>
 }

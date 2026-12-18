@@ -13,7 +13,8 @@
 .stasiun .ucapan strong { display: block; font-size: .83em; color: #922949; }
 .stasiun .ucapan::after { display: none; }
 .stasiun[data-tokoh] .ucapan::after { display: block; --arah: 34vw; }
-.stasiun[data-tokoh="Bubu"] .ucapan::after { --arah: -34vw; }
+.stasiun:is([data-aksi="karcis"], [data-aksi="berangkat"])[data-tokoh="Bubu"] .ucapan::after { --arah: -34vw; }
+.stasiun:not([data-aksi="karcis"], [data-aksi="peron"])[data-tokoh="Kiko"] .ucapan::after { --arah: -25vw; }
 .stasiun .ejaan { font-size: min(1.65em, 4.1vw); }
 .gerak-rel, .bulu-kereta, .roda-kereta { transition: transform .26s ease-out; }
 .lubang-karcis { transform-box: fill-box; transform-origin: center; animation: lubangi .2s ease-out; }
@@ -35,8 +36,6 @@
   .stasiun .ucapan:not(.dialog) { top: 7dvh; max-width: 53vw; font-size: min(3.45dvh, 2.2vw); }
   .stasiun .ucapan.dialog { font-size: 3.5dvh; max-width: 54vw; }
 }
-.stasiun:is([data-aksi="peron"], [data-aksi="peluit"], [data-aksi="bunyikan"])[data-tokoh="Bubu"] .ucapan::after { --arah: 30vw; }
-.stasiun:is([data-aksi="peluit"], [data-aksi="bunyikan"])[data-tokoh="Kiko"] .ucapan::after { --arah: -25vw; }
 .kaget-kereta svg { overflow: visible; }
 .kaget-kereta { animation: kaget-kereta .42s ease-out; }
 @keyframes kaget-kereta { 42% { transform: translateY(-12px); } }
