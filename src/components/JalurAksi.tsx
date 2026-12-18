@@ -133,7 +133,10 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
 
   const tekan = useEffectEvent((e: KeyboardEvent) => {
     const h = hurufKetik(e)
-    if (h) ketik(h)
+    if (!h || !aktif || pengantar || selesai || !lanskap() || document.hidden) return
+    // Saat mengeja, huruf seperti C milik permainan, bukan pintasan panel komentar.
+    e.stopImmediatePropagation()
+    ketik(h)
   })
   const latar = useEffectEvent(() => {
     if (document.hidden) nada.tutup()
@@ -144,10 +147,10 @@ export function Tantangan({ cerita, gerak, nada, hadiah, bunyi, lanjut }: Tantan
   useEffect(() => {
     const tombol = (e: KeyboardEvent) => tekan(e)
     const visibilitas = () => latar()
-    window.addEventListener('keydown', tombol)
+    window.addEventListener('keydown', tombol, true)
     document.addEventListener('visibilitychange', visibilitas)
     return () => {
-      window.removeEventListener('keydown', tombol)
+      window.removeEventListener('keydown', tombol, true)
       document.removeEventListener('visibilitychange', visibilitas)
     }
   }, [])

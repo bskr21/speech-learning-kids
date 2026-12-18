@@ -18,7 +18,10 @@ export function langkahKetik(gerak: Gerak, jumlah: number) {
 }
 
 export function hurufKetik(e: KeyboardEvent) {
-  if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return
+  // Panel pratinjau dapat memesan huruf biasa sebelum giliran mengetik.
+  const diGim = e.target instanceof HTMLElement && (e.target === document.body || e.target.closest('#utama'))
+  if (e.defaultPrevented && !diGim) return
+  if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return
   if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input, textarea, select'))) return
   if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase()
 }
