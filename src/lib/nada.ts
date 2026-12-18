@@ -90,6 +90,28 @@ export class Nada {
     }
   }
 
+  peluit(cegukan: boolean) {
+    const ctx = this.buka()
+    if (!ctx) return
+    const t = ctx.currentTime
+    const panjang = cegukan ? .16 : .82
+    for (const hz of cegukan ? [380] : [523, 659]) {
+      const pipa = ctx.createOscillator()
+      const volume = ctx.createGain()
+      pipa.type = 'triangle'
+      pipa.frequency.setValueAtTime(hz * .85, t)
+      pipa.frequency.exponentialRampToValueAtTime(cegukan ? 880 : hz, t + .09)
+      pipa.frequency.exponentialRampToValueAtTime(cegukan ? 260 : hz * .96, t + panjang)
+      volume.gain.setValueAtTime(0, t)
+      volume.gain.linearRampToValueAtTime(.065, t + .025)
+      volume.gain.setValueAtTime(.065, t + panjang * .7)
+      volume.gain.linearRampToValueAtTime(0, t + panjang)
+      pipa.connect(volume).connect(ctx.destination)
+      pipa.start(t)
+      pipa.stop(t + panjang)
+    }
+  }
+
   // Dua panggilan pendek dan satu panjang. Ibu menjawab satu oktaf di bawah.
   paus(indeks: number, ibu: boolean, tunda = 0) {
     const ctx = this.buka()
@@ -116,8 +138,8 @@ export class Nada {
 
   // Kicau pendek dan ketukan kayu ikut memakai pengaturan suara permainan.
   efek(jenis: 'burung' | 'papan' | 'batu' | 'tepuk') {
-    const ctx = this.audio
-    if (!ctx || ctx.state !== 'running') return
+    const ctx = jenis === 'papan' ? this.buka() : this.audio
+    if (!ctx || ctx.state === 'closed') return
     const urutan = {
       burung: [[1350, 1970, .12], [1600, 1260, .18]],
       papan: [[220, 95, .09]],

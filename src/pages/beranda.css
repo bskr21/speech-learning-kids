@@ -45,7 +45,7 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   font: 800 11.3cqw/1.4 var(--font-judul);
   text-shadow: 0 .08em .08em #19243a;
 }
-.film .judul-konser { font-size: 8.7cqw; line-height: 1.85; }
+.film .judul-panjang { font-size: 8.7cqw; line-height: 1.85; }
 .panduan-cerita {
   display: flex;
   justify-content: center;
@@ -83,10 +83,10 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
 }
 .cara { margin: 2rem auto 0; font-size: 1.05rem; font-weight: 700; text-wrap: balance; }
 @media (min-width: 48rem), (orientation: landscape) and (min-width: 40rem) {
-  .film { grid-template-columns: repeat(4, 1fr); max-width: none; }
+  .film { grid-template-columns: repeat(3, 1fr); max-width: none; }
 }
-@media (min-width: 54rem) {
-  .film { grid-template-columns: repeat(5, 1fr); }
+@media (min-width: 62rem) {
+  .film { grid-template-columns: repeat(6, 1fr); }
 }
 @media (max-width: 22rem) {
   .bioskop { padding-top: .5rem; }
@@ -107,6 +107,6 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
 }
 @media (orientation: landscape) and (min-width: 34rem) and (max-width: 40rem) {
   body:has(.bioskop) header > a { font-size: 1.1rem; }
-  .film { grid-template-columns: repeat(4, 1fr); }
+  .film { grid-template-columns: repeat(3, 1fr); }
   .film .nomor { font-size: .7rem; }
 }
