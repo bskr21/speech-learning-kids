@@ -31,7 +31,16 @@ function Topi() {
   </g>
 }
 
-function Naga({ tiup = false, pesta = false }: { tiup?: boolean; pesta?: boolean }) {
+function TopiNaga({ p }: { p: number }) {
+  // Koordinat relatif terhadap kaki Naga, dari tengah panggung ke sela tanduk.
+  const x = -239 + 259*p
+  const y = -77 - 131*p - 42*Math.sin(Math.PI*p)
+  return <g className="topi-naga" style={{transform: `translate(${x}px, ${y}px) rotate(${13*p}deg) scale(${.74+.26*p})`}}>
+    <Topi/>
+  </g>
+}
+
+function Naga({ tiup = false, topi }: { tiup?: boolean; topi?: number }) {
   return <g stroke={tinta} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
     <path d="M30-55Q101-14 127-90Q134 12 32-8Z" fill={mint}/>
     <path d="M108-65L129-102 144-58Z" fill={emas}/>
@@ -56,7 +65,7 @@ function Naga({ tiup = false, pesta = false }: { tiup?: boolean; pesta?: boolean
     <ellipse cy="-119" rx="57" ry="32" fill="#a6eeac"/>
     <path d="M-14-133v4M14-133v4"/>
     {tiup ? <ellipse cy="-111" rx="9" ry="8" fill={tinta}/> : <path d="M-20-115Q0-91 20-115Z" fill={merah}/>}
-    {pesta && <g transform="translate(20 -208) rotate(13)"><Topi/></g>}
+    {topi !== undefined && <TopiNaga p={topi}/>}
   </g>
 }
 
@@ -238,12 +247,13 @@ function Undangan({ kata, p, jumlah }: { kata: Kata; p: number; jumlah: number }
   return <>
     {!pesta &&
       <g transform={`translate(${895+(ketuk && jumlah%2 ? 8 : 0)} 426)`}><Pintu buka={buka}/></g>}
-    {buka > 0 && <g className="antar-surat" style={{transform: `translate(${pesta ? 815 : 938-47*buka}px,421px) scale(${.36+.54*buka})`}}><Naga pesta={pesta && p===1}/></g>}
+    {buka > 0 && <g className="antar-surat" style={{transform: `translate(${pesta ? 815 : 938-47*buka}px,421px) scale(${.36+.54*buka})`}}>
+      <Naga topi={pesta ? p : undefined}/>
+    </g>}
     {ketuk && jumlah > 0 && jumlah <= 5 && <text key={jumlah} x="572" y="302" fill={tinta} stroke="white" strokeWidth="9" paintOrder="stroke" fontSize="58" className="tuk-naga">Tuk!</text>}
     {!pesta && <g className="antar-surat" style={{transform: `translate(${ketuk ? 260 : 260+497*serah}px,${ketuk ? 361 : 361-42*Math.sin(serah*Math.PI)}px) scale(${ketuk ? .44 : .44+.27*serah})`}}>
       <Amplop buka={Math.max(0,(jumlah-5)/3) * (ketuk ? 0 : 1)}/>
     </g>}
-    {pesta && <g transform={`translate(600 ${352-13*p}) scale(${.67+.44*p})`}><Topi/></g>}
   </>
 }
 
@@ -265,7 +275,9 @@ export function SuratNaga({ kata, jumlah, tokoh, children }: {
         {(seberang || kata === 'teropong' || kata === 'penunjuk') && <g transform="translate(58 -63) scale(.4)"><Amplop/></g>}
       </g>
       <g transform={`translate(${gua ? 422 : seberang ? 127 : 1032} ${kepak ? 396 : 426})`}>
-        <svg x="-104" y="-219" width="208" height="229" overflow="visible"><Bubu terbang={kepak} menari={kata==='rayakan'}/></svg>
+        <svg x="-104" y="-219" width="208" height="229" overflow="visible" className={kepak ? 'bubu-terbang' : undefined}>
+          <Bubu terbang={kepak} menari={kata==='rayakan'}/>
+        </svg>
       </g>
       {gua ? <Undangan kata={kata} jumlah={jumlah} p={p}/> :
         kata === 'teropong' ? <Teropong p={p}/> :
@@ -317,10 +329,16 @@ export function UlangTahun({ aktif, nada }: { aktif: boolean; nada: Nada }) {
     <Lembah gua/>
     <svg className="kisah-naga" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <Panggung p={1}/>
-      <svg x="0" y="226" width="184" height="202"><Kiko senang menari/></svg>
-      <svg x="982" y="226" width="184" height="202"><Bubu menari/></svg>
+      <g className={kejutan ? 'tari-kiko-naga' : undefined}>
+        <svg x="-6" y="226" width="184" height="202"><Kiko senang menari/></svg>
+      </g>
+      <g className={kejutan ? 'tari-bubu-naga' : undefined}>
+        <svg x="1006" y="226" width="184" height="202"><Bubu menari/></svg>
+      </g>
       <g transform="translate(328 420) scale(.94)"><Pintu buka={kejutan ? 1 : 0} tamu={kejutan}/></g>
-      <g transform={`translate(${bab === 1 ? 807 : 854} 417) rotate(${bab === 1 ? -16 : 0})`}><Naga tiup={bab===1} pesta/></g>
+      <g className="antar-surat" style={{transform: `translate(${bab === 1 ? 807 : 854}px,417px) rotate(${bab === 1 ? -16 : 0}deg)`}}>
+        <g className={kejutan ? 'tari-naga' : undefined}><Naga tiup={bab===1} topi={1}/></g>
+      </g>
       {bab===1 && <path d="M738 309l-83-7M742 324l-72 9" stroke="white" strokeWidth="10" strokeLinecap="round"/>}
       <KueNaga padam={bab >= 2}/>
       {kejutan && Array.from({length:34},(_,i) => <path key={i} className="konfeti-naga"

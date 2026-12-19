@@ -17,22 +17,36 @@
 .surat-naga[data-tokoh="Bubu"]:is([data-aksi="ketuklah"], [data-aksi="serahkan"]) .ucapan::after { --arah: -13vw; }
 .surat-naga .ejaan { font-size: min(1.65em, 4.1vw); }
 .antar-surat { transition: transform .28s ease-out; }
-.angin-bubu { animation: kepak-bubu .45s ease-out both; }
+.kisah-naga .bubu-terbang svg { overflow: visible; }
+.angin-bubu { animation: embus-bubu .45s ease-out both; }
+.topi-naga { transition: transform .45s ease-in-out; }
 .tuk-naga { animation: ketuk-naga .4s ease-out; }
 .asap-hati { animation: apung-hati 1.55s ease-in-out alternate infinite; }
 .api-naga { animation: nyala-naga .33s ease-in-out alternate infinite; transform-origin: 0 -147px; }
-.tamu-naga { animation: lompat-tamu .6s ease-in-out alternate infinite; }
+.tamu-naga { animation: lompat-tamu .5s ease-in-out alternate infinite; }
 @keyframes lompat-tamu { to { transform: translateY(-16px); } }
+.tari-kiko-naga, .tari-bubu-naga, .tari-naga {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: tari-pesta-naga 1s ease-in-out infinite;
+}
+.tari-bubu-naga { animation-direction: reverse; }
+.tari-naga { animation-delay: .25s; }
+@keyframes tari-pesta-naga {
+  0%, 50%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-12px) rotate(-4deg); }
+  75% { transform: translateY(-12px) rotate(4deg); }
+}
 .konfeti-naga { animation: tabur-naga 2.6s ease-in infinite; }
 .perayaan .pesta-naga h2 {
-  font-size: min(6.2dvh,4.7vw);
-  top: 8%;
+  font-size: min(5.6dvh,4.7vw);
+  top: 4%;
   background: #4c236d;
   padding: .35em .85em .5em;
   border-radius: 1em;
 }
 .perayaan .pesta-naga h2 span { font-size: .63em; }
-@keyframes kepak-bubu { from { transform: translateX(36px); } to { transform: translateX(-51px); opacity: 0; } }
+@keyframes embus-bubu { from { transform: translateX(36px); } to { transform: translateX(-51px); opacity: 0; } }
 @keyframes ketuk-naga { from { transform: translateY(28px); opacity: .2; } }
 @keyframes apung-hati { to { transform: translateY(-13px); } }
 @keyframes nyala-naga { to { transform: rotate(9deg); } }
