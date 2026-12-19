@@ -10,9 +10,9 @@ function galeri() {
   return renderToStaticMarkup(<MemoryRouter><Beranda /></MemoryRouter>)
 }
 
-it('menawarkan enam cerita dengan jenis panduan yang sesuai', () => {
+it('menawarkan tujuh cerita dengan jenis panduan yang sesuai', () => {
   const kartu = galeri().split('<li ').slice(1)
-  expect(kartu).toHaveLength(6)
+  expect(kartu).toHaveLength(7)
   for (const [i, cerita] of semuaCerita.entries()) {
     const html = kartu[i]
     expect(html).toContain(cerita.judul)

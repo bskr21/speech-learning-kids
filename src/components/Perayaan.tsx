@@ -6,7 +6,8 @@ import { SalamMalam } from './Malam'
 import { AkhirKonser } from './Konser'
 import type { Nada } from '../lib/nada'
 import { Parade } from './Kereta'
-import { kereta, konser, bintang, paus, layangan, type Cerita } from '../data/cerita'
+import { UlangTahun } from './Naga'
+import { surat, kereta, konser, bintang, paus, layangan, type Cerita } from '../data/cerita'
 import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
 import './perayaan.css'
@@ -80,7 +81,8 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
   return (
     <section className={terbang ? 'perayaan pesta-layangan' : 'perayaan'} ref={wadah} tabIndex={-1}
       aria-label={judul} aria-labelledby={judul ? undefined : 'selamat'}>
-      {cerita === kereta ? <Parade aktif={aktif} nada={nada} />
+      {cerita === surat ? <UlangTahun aktif={aktif} nada={nada} />
+        : cerita === kereta ? <Parade aktif={aktif} nada={nada} />
         : cerita === konser ? <AkhirKonser aktif={aktif} nada={nada} /> : malam ? <SalamMalam aktif={aktif}/> : laut ? <HujanPelangi aktif={aktif}/> : <>
         <div aria-hidden="true">
           <KembangApi /><KembangApi /><KembangApi /><KembangApi />

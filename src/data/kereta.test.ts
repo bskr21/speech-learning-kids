@@ -6,10 +6,10 @@ import { diKereta, diTeluk, kereta, punyaRekaman, semuaCerita } from './cerita'
 import { aksiKereta } from './kereta'
 
 it('menempatkan kereta di antara Bintang Kecil dan Konser dengan progres terpisah', () => {
-  expect(semuaCerita.map(c => c.nomor)).toEqual([1, 2, 3, 4, 5, 6])
+  expect(semuaCerita.map(c => c.nomor)).toEqual(semuaCerita.map((_, i) => i+1))
   expect(semuaCerita[4]).toBe(kereta)
-  expect(new Set(semuaCerita.map(c => c.penyimpanan)).size).toBe(6)
-  expect(new Set(semuaCerita.map(c => c.rute)).size).toBe(6)
+  expect(new Set(semuaCerita.map(c => c.penyimpanan)).size).toBe(semuaCerita.length)
+  expect(new Set(semuaCerita.map(c => c.rute)).size).toBe(semuaCerita.length)
   expect(semuaCerita.flatMap(c => c.aksi.filter(diKereta))).toEqual(aksiKereta)
 })
 

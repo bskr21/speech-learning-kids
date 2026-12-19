@@ -1,0 +1,43 @@
+.surat-naga {
+  position: absolute;
+  inset: 0 0 31%;
+  background: linear-gradient(#cca9ff, #ffe3c6 64%, #c0df8e);
+}
+.pesta-naga { inset: 0; background: linear-gradient(#9758cf, #ffc6b4 64%, #8ace75); }
+.lembah-naga, .kisah-naga { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kisah-naga { top: auto; height: 94%; overflow: visible; }
+.pesta-naga .kisah-naga, .pesta-naga .lembah-naga { top: 0; bottom: auto; height: 80%; }
+.surat-naga .ucapan { top: max(9dvh, 45px); max-width: 57vw; text-wrap: balance; }
+.surat-naga .ucapan.dialog { top: max(12dvh, 46px); padding: .43em .8em; }
+.surat-naga .ucapan strong { display: block; color: #713577; font-size: .83em; }
+.surat-naga .ucapan::after { display: none; }
+.surat-naga[data-tokoh] .ucapan::after { display: block; --arah: 31vw; }
+.surat-naga[data-tokoh="Kiko"] .ucapan::after,
+.surat-naga[data-tokoh="Bubu"][data-aksi="jembatan"] .ucapan::after { --arah: -31vw; }
+.surat-naga[data-tokoh="Bubu"]:is([data-aksi="ketuklah"], [data-aksi="serahkan"]) .ucapan::after { --arah: -13vw; }
+.surat-naga .ejaan { font-size: min(1.65em, 4.1vw); }
+.antar-surat { transition: transform .28s ease-out; }
+.angin-bubu { animation: kepak-bubu .45s ease-out both; }
+.tuk-naga { animation: ketuk-naga .4s ease-out; }
+.asap-hati { animation: apung-hati 1.55s ease-in-out alternate infinite; }
+.api-naga { animation: nyala-naga .33s ease-in-out alternate infinite; transform-origin: 0 -147px; }
+.tamu-naga { animation: lompat-tamu .6s ease-in-out alternate infinite; }
+@keyframes lompat-tamu { to { transform: translateY(-16px); } }
+.konfeti-naga { animation: tabur-naga 2.6s ease-in infinite; }
+.perayaan .pesta-naga h2 {
+  font-size: min(6.2dvh,4.7vw);
+  top: 8%;
+  background: #4c236d;
+  padding: .35em .85em .5em;
+  border-radius: 1em;
+}
+.perayaan .pesta-naga h2 span { font-size: .63em; }
+@keyframes kepak-bubu { from { transform: translateX(36px); } to { transform: translateX(-51px); opacity: 0; } }
+@keyframes ketuk-naga { from { transform: translateY(28px); opacity: .2; } }
+@keyframes apung-hati { to { transform: translateY(-13px); } }
+@keyframes nyala-naga { to { transform: rotate(9deg); } }
+@keyframes tabur-naga { from { transform: translateY(-165px); } to { transform: translateY(295px); opacity: 0; } }
+@media (max-height: 480px) {
+  .surat-naga .ucapan:not(.dialog) { top: 7dvh; max-width: 53vw; font-size: min(3.45dvh, 2.2vw); }
+  .surat-naga .ucapan.dialog { font-size: 3.5dvh; max-width: 54vw; }
+}
