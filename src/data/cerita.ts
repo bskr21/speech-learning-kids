@@ -1,3 +1,4 @@
+import { aksiNaga, type AksiNaga } from './naga'
 import { aksiKereta, type AksiKereta } from './kereta'
 import { aksiKonser, type AksiKonser } from './konser'
 import { aksi, wilayahAksi, type Aksi } from './aksi'
@@ -5,7 +6,7 @@ import { aksiLayangan, type AksiLayangan } from './layangan'
 import { aksiPaus, type AksiPaus } from './paus'
 import { aksiBintang, type AksiBintang } from './bintang'
 
-export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang | AksiKereta | AksiKonser
+export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang | AksiKereta | AksiKonser | AksiNaga
 
 export function punyaRekaman(gerak: Gerak): gerak is Aksi | AksiLayangan {
   return !('suku' in gerak) || 'contoh' in gerak
@@ -22,6 +23,10 @@ export function diKonser(gerak: Gerak): gerak is AksiKonser {
 
 export function diKereta(gerak: Gerak): gerak is AksiKereta {
   return 'latar' in gerak && gerak.latar === 'kereta'
+}
+
+export function diGua(gerak: Gerak): gerak is AksiNaga {
+  return 'latar' in gerak && gerak.latar === 'gua'
 }
 
 export function diTeluk(gerak: Gerak): gerak is AksiPaus {
@@ -74,4 +79,10 @@ export const konser: Cerita = {
   wilayah: ['Nada pertama', 'Tiga mangkuk', 'Semua ikut bermain'], aksi: aksiKonser,
 }
 
-export const semuaCerita = [batuTidur, layangan, paus, bintang, kereta, konser]
+export const surat: Cerita = {
+  judul: 'Surat untuk Naga', nomor: 7, rute: '/main/naga', penyimpanan: 'pk:progres:naga',
+  tujuan: 'Cari pemilik surat lewat cap tiga sisik dan antar undangannya!',
+  wilayah: ['Petunjuk di amplop', 'Menuju gua', 'Undangan rahasia'], aksi: aksiNaga,
+}
+
+export const semuaCerita = [batuTidur, layangan, paus, bintang, kereta, konser, surat]

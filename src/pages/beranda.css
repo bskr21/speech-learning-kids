@@ -86,7 +86,10 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
   .film { grid-template-columns: repeat(3, 1fr); max-width: none; }
 }
 @media (min-width: 62rem) {
-  .film { grid-template-columns: repeat(6, 1fr); }
+  .film { grid-template-columns: repeat(4, 1fr); max-width: 59rem; }
+}
+@media (min-width: 70rem) {
+  .film { grid-template-columns: repeat(7, 1fr); max-width: none; column-gap: 1rem; }
 }
 @media (max-width: 22rem) {
   .bioskop { padding-top: .5rem; }
@@ -102,7 +105,7 @@ body:has(.bioskop) :is(header,main,footer) { max-width: 74rem; }
 @media (orientation: landscape) and (max-height: 31rem) {
   .bioskop { padding-top: 0; }
   .bioskop h1 { font-size: 1.75rem; margin-bottom: .6rem; }
-  .film { max-width: max(36rem, 174dvh); }
+  .film { max-width: max(36rem, 174dvh); grid-template-columns: repeat(3, 1fr); }
   .cara { margin-top: 1.2rem; }
 }
 @media (orientation: landscape) and (min-width: 34rem) and (max-width: 40rem) {
