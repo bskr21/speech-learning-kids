@@ -293,7 +293,7 @@ const pestaNaga = [
   ['Naga', 'Fuuuh…'],
   ['Kiko', 'Asap hati seperti di teropong!'],
   ['Teman-teman', 'Kejutan!'],
-  ['Suratnya sampai, Ken!', 'Selamat ulang tahun, Naga!'],
+  ['Suratnya sampai!', 'Selamat ulang tahun, Naga!'],
 ]
 
 function KueNaga({ padam }: { padam: boolean }) {

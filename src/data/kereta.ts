@@ -5,10 +5,10 @@ const naskah = [
   {
     kata: 'karcis', suku: ['kar', 'cis'],
     pembuka: [
-      bubu('Ken, tadi aku dengar kereta bilang hik! Kereta bisa cegukan, ya?'),
+      bubu('Tadi aku dengar kereta bilang hik! Kereta bisa cegukan, ya?'),
       kiko('Wah, sebentar lagi parade mainan dimulai!'),
       bubu('Yuk, bantu kereta supaya bisa ikut parade!'),
-      kiko('Ken, ini karcis kita!'),
+      kiko('Ini karcis kita!'),
     ],
     misi: 'Lubangi enam kotak di karcis!', hasil: 'Karcis kita siap!',
     kalimat: 'Kita punya karcis kereta.',

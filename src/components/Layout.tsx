@@ -56,7 +56,7 @@ export default function Layout() {
           <Link to="/privasi">Privasi</Link>
           <Link to="/ketentuan">Ketentuan</Link>
         </nav>
-        <p>Suara Kiko dan Bubu dibuat dengan ElevenLabs (elevenlabs.io).</p>
+        <p>Suara panduan dibuat dengan AI (Supertonic 3).</p>
       </footer>
     </div>
   )

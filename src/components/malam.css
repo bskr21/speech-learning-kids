@@ -124,10 +124,10 @@
 .oleng { transform-origin: bottom; animation-delay: 2.6s; }
 .kedip-rasi { transform-origin:57px 93px; animation: mata-bunga 1.4s 3.6s; }
 .terkejut, .muncul-bintang { animation: kaget-malam .65s ease-out; }
-.lambai .tangan-kanan { transform-origin: 137px 144px; animation: sapa-ken .48s; }
-.mengepak .sayap-kanan, .terkejut .sayap-kanan { transform-origin: 155px 125px; animation: sapa-ken .4s; }
-.terkejut .sayap-kanan { animation: sapa-ken .2s 3; }
-@keyframes sapa-ken { 45% { rotate: calc(-1 * var(--angkat, 44deg)); } }
+.lambai .tangan-kanan { transform-origin: 137px 144px; animation: sapa-teman .48s; }
+.mengepak .sayap-kanan, .terkejut .sayap-kanan { transform-origin: 155px 125px; animation: sapa-teman .4s; }
+.terkejut .sayap-kanan { animation: sapa-teman .2s 3; }
+@keyframes sapa-teman { 45% { rotate: calc(-1 * var(--angkat, 44deg)); } }
 .sapa-balik, .bersin { transform-origin: bottom; animation: sambut .4s; }
 .sapa-balik, .bersin { animation-iteration-count: 2; }
 .jinjit { transform: translateY(-30%); transition: transform .4s; }

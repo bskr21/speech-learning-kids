@@ -22,16 +22,19 @@ export class Nada {
   ucap(...pesan: Klip[]) {
     const ctx = this.buka()
     if (ctx) this.pemandu.ucap(ctx, ...pesan)
+    else this.pemandu.laporGagal?.(true)
   }
 
   tanggapi(respons: Respons) {
     const ctx = this.buka()
     if (ctx) this.pemandu.instruksi(ctx, respons.audio, respons.mulai)
+    else this.pemandu.laporGagal?.(true)
   }
 
   baca(urutan: Klip[], mulai: (i: number) => void, selesai: () => void) {
     const ctx = this.buka()
     if (ctx) this.pemandu.baca(ctx, urutan, mulai, selesai)
+    else this.pemandu.laporGagal?.(true)
   }
 
   mainkan(...not: number[]) {

@@ -155,3 +155,16 @@ it('memakai dua rekaman sekali saja meski ejaan dan cerita bergantian', async ()
     [klip.ketikCari, klip.c, klip.ca, klip.ri].map(([mulai]) => mulai),
   )
 })
+
+it('melaporkan kegagalan HTTP lalu mengunduh ulang saat panduan diulangi', async () => {
+  const { p, ctx, putar } = pemutar()
+  const lapor = p.laporGagal = vi.fn()
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 503 }))
+  p.ucap(ctx, 'sapa')
+  await vi.waitFor(() => expect(lapor).toHaveBeenCalledWith(true))
+  expect(putar).not.toHaveBeenCalled()
+  p.ucap(ctx, 'sapa')
+  await vi.waitFor(() => expect(lapor).toHaveBeenLastCalledWith(false))
+  expect(putar).toHaveBeenCalledOnce()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})

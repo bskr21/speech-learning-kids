@@ -16,9 +16,9 @@ export function Privasi() {
     <Halaman judul="Kebijakan Privasi">
       <p>Petualangan Kata dibuat untuk anak-anak, jadi kami mengumpulkan data sesedikit mungkin.</p>
       <H>Yang kami simpan</H>
-      <p>Pengaturan (huruf kapital/kecil, suara) dan progres (kata yang selesai, bintang) disimpan di peramban perangkat Anda lewat <code>localStorage</code>. Data ini tidak dikirim ke server kami dan bisa dihapus lewat pengaturan peramban.</p>
+      <p>Pengaturan (huruf kapital/kecil, suara), nama panggilan opsional, dan progres (kata yang selesai, bintang) disimpan di peramban perangkat Anda lewat <code>localStorage</code>. Data ini tidak dikirim ke server kami dan bisa dihapus lewat pengaturan peramban.</p>
       <H>Mikrofon dan suara</H>
-      <p>Permainan memutar rekaman panduan dan musik. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
+      <p>Permainan memutar rekaman panduan buatan AI dan musik. Nama panggilan hanya muncul di layar. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
       <H>Pelacakan</H>
       <p>Kami tidak memakai analitik atau iklan pihak ketiga.</p>
       <H>Anak-anak</H>

@@ -1,4 +1,4 @@
-import rekaman from '../data/dayyana.mp3'
+import rekaman from '../data/panduan.mp3'
 import layangan from '../data/layangan.mp3'
 import { jedaEjaMs, klip, klipLayangan, type Klip } from '../data/suara'
 
@@ -12,6 +12,7 @@ interface Pesan {
 
 // Simpan hasil dekode per berkas selama sesi permainan.
 export class Pemandu {
+  laporGagal?: (gagal: boolean) => void
   private rekaman = new Map<string, Promise<AudioBuffer>>()
   private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
@@ -80,8 +81,11 @@ export class Pemandu {
       const url = nama in klipLayangan ? layangan : rekaman
       let audio = this.rekaman.get(url)
       if (!audio) {
-        audio = fetch(url)
-          .then(res => res.arrayBuffer())
+        audio = fetch(url, { signal: AbortSignal.timeout?.(10000) })
+          .then(res => {
+            if (!res.ok) throw new Error('Audio tidak tersedia')
+            return res.arrayBuffer()
+          })
           .then(data => ctx.decodeAudioData(data))
           .catch(error => {
             this.rekaman.delete(url)
@@ -104,10 +108,14 @@ export class Pemandu {
       }
       const [mulai, durasi] = klip[nama]
       sumber.start(0, mulai / 1000, durasi / 1000)
+      this.laporGagal?.(false)
       tampil?.()
     } catch {
       // Jika unduhan gagal, permainan berjalan dan ketukan berikut dapat mencoba lagi.
-      if (this.sumber === sumber) this.diam()
+      if (this.sumber === sumber) {
+        this.diam()
+        this.laporGagal?.(true)
+      }
     }
   }
 }

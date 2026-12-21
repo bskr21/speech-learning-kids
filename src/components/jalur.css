@@ -90,7 +90,30 @@
   box-shadow: 0 4px;
   z-index: 2;
 }
-.istirahat { position: absolute; inset: 0; display: grid; place-items: center; background: #30214395; }
+.istirahat {
+  margin: auto;
+  width: min(90vw, 24rem);
+  max-height: 95dvh;
+  padding: min(4dvh, 1.5rem);
+  text-align: center;
+  color: var(--color-tinta);
+}
+.istirahat::backdrop { background: #2119419e; }
+.istirahat h2 { font-size: clamp(1.2rem, 5dvh, 1.7rem); overflow-wrap: anywhere; }
+.istirahat .tombol { margin-block: min(1.4dvh, .6rem); width: 100%; min-height: 44px; padding-block: .2rem; }
+.gagal-suara {
+  position: absolute;
+  bottom: 32%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff7dc;
+  border-radius: 1rem;
+  padding: .22em .85em;
+  font-size: clamp(.8rem, 3dvh, 1.1rem);
+  text-align: center;
+  width: max-content;
+  max-width: 85%;
+}
 .tantangan.jeda *, .permainan[hidden] .tantangan * { animation-play-state: paused; }
 .ucapan {
   position: absolute;
@@ -159,7 +182,7 @@
   grid-row: 3 / 4;
   height: 100%;
   width: min(15vw, 23dvh, 10rem);
-  font-size: min(2.1vw, 3.55dvh, 1.3rem);
+  font-size: clamp(.8rem, min(2.1vw, 3.55dvh), 1.3rem);
   background: #ceeefd;
   box-shadow: 0 .6dvh #649ab3, 0 .9dvh #542937;
 }
@@ -179,11 +202,11 @@
   .kendali-jeda { width: 2.45rem; }
   .ucapan { top: 7dvh; font-size: clamp(.85rem, 3.6dvh, 1.1rem); }
 }
-@media (max-width: 730px) {
-  .permainan:has(.tantangan) .skor { position: absolute; top: 100%; left: .5rem; font-size: .95rem; }
-  .ucapan { top: 10dvh; font-size: min(3.6dvh, 2.2vw); }
+@media (max-width: 850px) {
+  .permainan:has(.tantangan) .skor { position: absolute; top: 115%; left: .5rem; font-size: .95rem; }
+  .ucapan { top: 10dvh; font-size: clamp(.82rem, 3.6dvh, 2.2vw); }
 }
-.ucapan.sukses { max-width: 58vw; text-wrap: balance; }
+.ucapan:not(.dialog) { max-width: 58vw; text-wrap: balance; overflow-wrap: anywhere; }
 .bacaan span { padding-inline: .14em; }
 .bacaan .dibaca {
   background: #ffce4b;
@@ -194,10 +217,6 @@
 .permainan:has(.tantangan) .skor {
   display: flex; align-items: center; gap: .22em;
   background: #fff7dc; border-radius: 2em; padding: .05em .55em;
-}
-.istirahat { z-index: 1; }
-@media (max-width: 730px) {
-  .permainan:has(.tantangan) .skor { top: 115%; }
 }
 
 .ucapan.dialog {
@@ -216,7 +235,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6vw;
+  gap: 3vw;
   padding-bottom: env(safe-area-inset-bottom);
   font-size: min(4.1dvh, 3vw, 2rem);
 }
@@ -232,4 +251,7 @@
 }
 .jalur-cerita li[aria-current] { background: #ffce42; outline: .1em solid #fffbeb; }
 .jalur-cerita li[aria-current] ~ li { background: #ffe6c0; }
-.jalur-cerita .tombol { font-size: .93em; min-height: 2.6em; padding: .5em .9em; }
+.jalur-cerita .tombol { font-size: .93em; min-height: max(2.6em, 42px); padding: .5em .9em; }
+@media (max-aspect-ratio: 3/2) {
+  .jalur-cerita:has(.polos) { font-size: 2.55vw; gap: 2vw; }
+}

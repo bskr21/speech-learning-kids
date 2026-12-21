@@ -303,7 +303,7 @@ const penutup = [
   ['Tuuut!', 'Peluitnya merdu lagi!'],
   ['Bubu', 'Hik! Sekarang aku yang cegukan!'],
   ['Kiko', 'Untung topiku masih muat satu bulu lagi!'],
-  ['Kereta ikut parade!', 'Hebat, Ken!'],
+  ['Kereta ikut parade!', 'Hebat!'],
 ]
 
 export function Parade({ aktif, nada }: { aktif: boolean; nada: Nada }) {

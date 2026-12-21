@@ -1,4 +1,4 @@
-import { batuTidur, layangan, type Gerak } from '../data/cerita'
+import { batuTidur, layangan, type Cerita, type Gerak } from '../data/cerita'
 
 // Data lama juga berisi kata latihan dan bintang dari permainan lain.
 export function progresCerita(selesai: string[], { aksi } = batuTidur) {
@@ -31,4 +31,8 @@ export function tuntaskan(selesai: string[], kata: Gerak['kata'], cerita = batuT
     localStorage.setItem(cerita.penyimpanan, JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
   } catch { /* Tetap bisa bermain jika penyimpanan dibatasi. */ }
   return baru
+}
+
+export function ruteLanjut(cerita: Cerita, progres = progresCerita(bacaProgres(cerita), cerita)) {
+  return cerita.rute + '#' + (progres.jumlah && progres.berikut ? progres.berikut.kata : 'ketik')
 }

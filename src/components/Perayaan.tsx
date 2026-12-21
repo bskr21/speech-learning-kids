@@ -7,7 +7,10 @@ import { AkhirKonser } from './Konser'
 import type { Nada } from '../lib/nada'
 import { Parade } from './Kereta'
 import { UlangTahun } from './Naga'
-import { surat, kereta, konser, bintang, paus, layangan, type Cerita } from '../data/cerita'
+import { ceritaBerikut } from '../lib/akses'
+import { useAkses } from '../lib/AksesProvider'
+import { ruteLanjut } from '../lib/progres'
+import { semuaCerita, surat, kereta, konser, bintang, paus, layangan, type Cerita } from '../data/cerita'
 import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
 import './perayaan.css'
@@ -70,6 +73,8 @@ function MainLayangan() {
 }
 
 export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; cerita: Cerita }) {
+  const { akses } = useAkses()
+  const berikut = ceritaBerikut(semuaCerita, cerita, akses)
   const laut = cerita === paus
   const malam = cerita === bintang
   const judul = malam ? 'Bintang Kecil sudah pulang!' : laut ? 'Paus Kecil bertemu Ibu!' : undefined
@@ -96,21 +101,25 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
         </div>
         <h2 id="selamat">
           <span>{terbang ? 'Layangan merah terbang!' : 'Misi selesai!'}</span>
-          Hebat, Ken!
+          Hebat!
         </h2>
       </>}
       <div className="pilihan-pesta">
-        <button className="tombol" disabled={!aktif} onClick={() => navigasi(cerita.rute + '#ketik', { replace: true })}>
+        {berikut && <button className="tombol" disabled={!aktif}
+          onClick={() => navigasi(ruteLanjut(berikut), { replace: true })}>
+          {berikut.judul} →
+        </button>}
+        <button className="tombol polos" disabled={!aktif} onClick={() => navigasi(cerita.rute + '#ketik', { replace: true })}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 10a8 8 0 1 1 1 7M4 4v7h7" />
           </svg>
-          MAIN LAGI
+          Main lagi
         </button>
         <button className="tombol polos" disabled={!aktif} onClick={() => navigasi('/', { replace: true })}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" />
           </svg>
-          KELUAR
+          Ke rak
         </button>
       </div>
     </section>

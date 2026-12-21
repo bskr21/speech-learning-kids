@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { namaLokal } from '../lib/nama'
 import { bisaMain, infoCerita } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -25,6 +26,8 @@ function Permainan({ cerita }: { cerita: Cerita }) {
   const { p, set } = usePengaturan()
   const [selesai, setSelesai] = useState(() => bacaProgres(cerita))
   const { jumlah } = progresCerita(selesai, cerita)
+  const namaAnak = namaLokal(akses)
+  const [ulangan, ulang] = useState(0)
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
   const mendatar = useLanskap()
@@ -43,7 +46,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
   useLayoutEffect(() => {
     judul.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [gerak])
+  }, [gerak, ulangan, mendatar])
 
   return (
     <BatasLayar mendatar={mendatar || !gerak}>
@@ -78,7 +81,8 @@ function Permainan({ cerita }: { cerita: Cerita }) {
       </div>
 
       {gerak ? (
-        <Tantangan cerita={cerita} key={gerak.kata} gerak={gerak} nada={nada}
+        <Tantangan cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
+          namaAnak={namaAnak} ulang={() => ulang(n => n + 1)}
           lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {
             setSelesai(tuntaskan(selesai, gerak.kata, cerita))
@@ -92,6 +96,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
               aria-current={cerita === c ? 'page' : undefined}
               className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
           </nav>
+          {namaAnak && <p className="mb-3 text-xl font-bold">Ayo main, {namaAnak}!</p>}
           <PetaAksi cerita={cerita} tuntas={selesai} pilih={a => navigasi(rute + '#' + a.kata)} />
         </>
       )}
@@ -110,6 +115,7 @@ function BatasLayar({ mendatar, children }: { mendatar: boolean; children: React
           </svg>
           <h1 className="judul-bab">Putar layar untuk bermain</h1>
           <p>Gunakan posisi mendatar atau perlebar jendela. Permainan akan dilanjutkan dari sini.</p>
+          <Link className="tombol mt-4" to="/">Kembali ke rak</Link>
         </section>
       )}
       <div className="permainan" hidden={!mendatar}>

@@ -103,6 +103,6 @@ export function HujanPelangi({ aktif }: { aktif: boolean }) {
     <div role="status">
       {dialog && <p className="ucapan dialog"><strong>{dialog.tokoh}</strong>{dialog.teks}</p>}
     </div>
-    {!dialog && <h2 id="selamat"><span>Paus Kecil bertemu Ibu!</span>Hebat, Ken!</h2>}
+    {!dialog && <h2 id="selamat"><span>Paus Kecil bertemu Ibu!</span>Hebat!</h2>}
   </Teluk>
 }

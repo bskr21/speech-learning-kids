@@ -6,8 +6,8 @@ function ucap(tokoh: Tokoh, teks: string) {
 }
 
 export const penutupPaus = [
-  ucap('Kiko', 'Berhasil, Ken! Paus Kecil sudah bertemu Ibu!'),
-  ucap('Paus Kecil', 'Terima kasih, Ken! Lagu kita sampai ke Ibu!'),
+  ucap('Kiko', 'Berhasil! Paus Kecil sudah bertemu Ibu!'),
+  ucap('Paus Kecil', 'Terima kasih! Lagu kita sampai ke Ibu!'),
 ]
 
 export const aksiPaus = [
@@ -17,8 +17,8 @@ export const aksiPaus = [
       ucap('Kiko', dialog.sapa),
       ucap('Paus Kecil', 'Ibu… Ibu di mana?'),
       ucap('Bubu', 'Itu Paus Kecil! Tadi dia berenang bersama ibunya.'),
-      ucap('Kiko', 'Kabutnya tebal sekali. Ken, yuk, kita bantu Paus Kecil menemukan Ibu!'),
-      ucap('Bubu', 'Ssst, Ken. Coba dengar lagu di balik karang itu.'),
+      ucap('Kiko', 'Kabutnya tebal sekali. Yuk, kita bantu Paus Kecil menemukan Ibu!'),
+      ucap('Bubu', 'Ssst. Coba dengar lagu di balik karang itu.'),
     ],
     misi: 'Cari asal suara!', hasil: 'Itu Paus Kecil!',
     kalimat: 'Aku dengar suara Paus Kecil.',
@@ -43,7 +43,7 @@ export const aksiPaus = [
     kata: 'tiup', suku: ['ti', 'up'],
     pembuka: [
       ucap('Paus Kecil', 'Itu suara Ibu! Tapi aku tak bisa melihatnya.'),
-      ucap('Bubu', 'Ken, ayo kita tiup kabutnya. Fuuuh!'),
+      ucap('Bubu', 'Ayo kita tiup kabutnya. Fuuuh!'),
     ],
     misi: 'Buka jalan!', hasil: 'Kabutnya hilang!',
     kalimat: 'Kita tiup kabut bersama Bubu.',
@@ -52,7 +52,7 @@ export const aksiPaus = [
     kata: 'kanan', suku: ['ka', 'nan'],
     pembuka: [
       ucap('Kiko', 'Ada dua jalan. Yang mana, ya?'),
-      ucap('Bubu', 'Dari mana suara Ibu, Ken? Yuk, kita pilih jalan ke sana!'),
+      ucap('Bubu', 'Dari mana suara Ibu? Yuk, kita pilih jalan ke sana!'),
     ],
     misi: 'Temukan jalan Ibu!', hasil: 'Di sebelah kanan!',
     kalimat: 'Kita pilih jalan di sebelah kanan.',
@@ -67,7 +67,7 @@ export const aksiPaus = [
     kata: 'ikuti', suku: ['i', 'ku', 'ti'],
     pembuka: [
       ucap('Paus Kecil', 'Dua kecil, satu besar. Itu gelembung Ibu!'),
-      ucap('Kiko', 'Ayo, Ken! Kita ikuti gelembungnya.'),
+      ucap('Kiko', 'Ayo! Kita ikuti gelembungnya.'),
     ],
     misi: 'Susuri jejak Ibu!', hasil: 'Kita tiba di teluk!',
     kalimat: 'Kita ikuti jejak gelembung.',
@@ -76,7 +76,7 @@ export const aksiPaus = [
     kata: 'panggil', suku: ['pang', 'gil'],
     pembuka: [
       ucap('Bubu', 'Aku di sini, kok. Mau coba nyanyi sendiri?'),
-      ucap('Paus Kecil', 'Mau! Ken, bantu aku panggil Ibu, ya!'),
+      ucap('Paus Kecil', 'Mau! Bantu aku panggil Ibu, ya!'),
     ],
     misi: 'Panggil Ibu!', hasil: 'Ibu datang!',
     kalimat: 'Paus Kecil, ayo panggil Ibu!',

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { tamu, type Akses, type Koleksi } from './akses'
+import { tamu, type Akses, type HakKeluarga } from './akses'
 
 interface Sesi {
   akses: Akses
@@ -8,7 +8,7 @@ interface Sesi {
 
 const Konteks = createContext<Sesi | null>(null)
 
-export function AksesProvider({ children, muat }: { children: ReactNode, muat?: (signal: AbortSignal) => Promise<Koleksi> }) {
+export function AksesProvider({ children, muat }: { children: ReactNode, muat?: (signal: AbortSignal) => Promise<HakKeluarga> }) {
   const [akses, setAkses] = useState<Akses>(muat ? { status: 'memuat' } : tamu)
   const [percobaan, setPercobaan] = useState(0)
 
@@ -17,7 +17,7 @@ export function AksesProvider({ children, muat }: { children: ReactNode, muat?: 
     const controller = new AbortController()
     const { signal } = controller
     muat(signal).then(
-      koleksi => { if (!signal.aborted) setAkses({ status: 'siap', koleksi }) },
+      hak => { if (!signal.aborted) setAkses({ status: 'siap', ...hak }) },
       () => { if (!signal.aborted) setAkses({ status: 'gagal' }) },
     )
     return () => controller.abort()

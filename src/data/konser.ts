@@ -7,7 +7,7 @@ const naskah = [
     pembuka: [
       kiko('Aduh, hujan! Konser kebun kita batal, Bubu.'),
       bubu('Ting!'),
-      kiko('Ken, dengar! Tadi siapa yang main musik di dalam mangkuk?'),
+      kiko('Dengar! Tadi siapa yang main musik di dalam mangkuk?'),
       bubu('Satu tetes lagi, dong!'),
     ],
     misi: 'Ayo, jatuhkan air dari daun!', hasil: 'Ting!',
@@ -27,7 +27,7 @@ const naskah = [
   },
   {
     kata: 'bedakan', suku: ['be', 'da', 'kan'],
-    pembuka: [kiko('Coba bedakan bunyinya, Ken.')],
+    pembuka: [kiko('Coba bedakan bunyinya.')],
     misi: 'Perhatikan lingkaran tiap nada!', hasil: 'Ting, tung, tong!',
     kalimat: 'Kita bedakan nada tinggi dan rendah.',
   },
@@ -57,7 +57,7 @@ const naskah = [
   },
   {
     kata: 'nyanyikan', suku: ['nya', 'nyi', 'kan'],
-    pembuka: [bubu('Ken, ayo nyanyikan lagu hujan!')],
+    pembuka: [bubu('Ayo nyanyikan lagu hujan!')],
     misi: 'Semua ikut bermain!', hasil: 'La, la, la!',
     kalimat: 'Kita nyanyikan lagu hujan bersama.',
   },

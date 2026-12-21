@@ -120,7 +120,7 @@ export function SalamMalam({ aktif }: { aktif:boolean }) {
   return <Malam kata="bersinar" jumlah={8} urutan={urutan} salam tokoh={dialog?.tokoh}>
     <div role="status">
       {dialog ? <p className="ucapan dialog"><strong>{dialog.tokoh}</strong>{dialog.teks}</p>
-        : <h2 id="selamat"><span>Bintang Kecil sudah pulang!</span>Hebat, Ken!</h2>}
+        : <h2 id="selamat"><span>Bintang Kecil sudah pulang!</span>Hebat!</h2>}
     </div>
   </Malam>
 }

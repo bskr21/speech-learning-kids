@@ -7,7 +7,7 @@ import { useAkses } from '../lib/AksesProvider'
 import { Link } from 'react-router-dom'
 import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
 import { batuTidur, layangan, paus, bintang, kereta, konser, surat, punyaRekaman, type Cerita } from '../data/cerita'
-import { bacaProgres, progresCerita } from '../lib/progres'
+import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
 import './beranda.css'
 
 const cerita = [
@@ -39,7 +39,7 @@ function Mainkan({ cerita, hak }: { cerita: Cerita, hak: Status }) {
   const { jumlah, berikut } = progresCerita(bacaProgres(cerita), cerita)
   const lanjut = jumlah > 0 && berikut
   const terkunci = hak === 'terkunci' || hak === 'kedaluwarsa'
-  const tujuan = terkunci ? infoCerita(cerita) : cerita.rute + '#' + (lanjut ? lanjut.kata : 'ketik')
+  const tujuan = terkunci ? infoCerita(cerita) : ruteLanjut(cerita, { jumlah, berikut })
   return (
     <Link to={tujuan} className={terkunci ? 'main-cerita terkunci' : 'main-cerita'}
       aria-describedby={`panduan-${cerita.nomor} akses-${cerita.nomor}`}>

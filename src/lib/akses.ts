@@ -5,8 +5,13 @@ const gratis = new Set([batuTidur.nomor, layangan.nomor])
 // Status per judul dari server. Hak nama dan progres bukan bukti kepemilikan.
 export type Hak = 'aktif' | 'kedaluwarsa'
 export type Koleksi = Readonly<Partial<Record<number, Hak>>>
+export interface HakKeluarga {
+  koleksi: Koleksi
+  idAkun?: string
+  hakNama?: Hak
+}
 export type Akses =
-  | { status: 'siap', koleksi: Koleksi }
+  | ({ status: 'siap' } & HakKeluarga)
   | { status: 'memuat' | 'gagal' }
 
 export const tamu: Akses = { status: 'siap', koleksi: {} }
@@ -26,4 +31,10 @@ export function bisaMain(cerita: Cerita, akses: Akses) {
 
 export function infoCerita(cerita: Cerita) {
   return '/orang-tua?cerita=' + cerita.nomor
+}
+
+// Lanjutkan ke cerita berikut yang dapat dimainkan, kembali ke awal setelah judul terakhir.
+export function ceritaBerikut(daftar: Cerita[], sekarang: Cerita, akses: Akses) {
+  const i = daftar.indexOf(sekarang)
+  return [...daftar.slice(i + 1), ...daftar.slice(0, i)].find(c => bisaMain(c, akses))
 }
