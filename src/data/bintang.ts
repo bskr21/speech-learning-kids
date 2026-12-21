@@ -5,17 +5,17 @@ function ucap(tokoh: TokohMalam, teks: string) {
 }
 
 export const penutupBintang = [
-  ucap('Bubu', 'Ken, coba hitung! Satu… dua!'),
-  ucap('Kiko', 'Berhasil, Ken! Bintang Kecil sudah pulang!'),
-  ucap('Bintang Kecil', 'Terima kasih, Ken. Selamat tidur. Sampai besok malam!'),
+  ucap('Bubu', 'Coba hitung! Satu… dua!'),
+  ucap('Kiko', 'Berhasil! Bintang Kecil sudah pulang!'),
+  ucap('Bintang Kecil', 'Terima kasih. Selamat tidur. Sampai besok malam!'),
 ]
 
 const naskah = [
   {
     kata: 'buka', suku: ['bu', 'ka'],
     pembuka: [
-      ucap('Kiko', 'Hai, Kenzra! Aku Kiko, dan ini temanku Bubu.'),
-      ucap('Kiko', 'Ken, setiap malam Kelinci Langit bilang selamat tidur begini. Goyang, goyang!'),
+      ucap('Kiko', 'Hai! Aku Kiko, dan ini temanku Bubu.'),
+      ucap('Kiko', 'Setiap malam Kelinci Langit bilang selamat tidur begini. Goyang, goyang!'),
       ucap('Bubu', 'Kok malam ini ekornya hilang?'),
       ucap('Kiko', 'Yuk, kita cari sebelum Bulan turun di balik bukit!'),
       ucap('Bunga', 'Ha… ha… hacii!'),
@@ -31,7 +31,7 @@ const naskah = [
       ucap('Kiko', 'Wah! Bubu, lihat! Ada bintang di balik bunga!'),
       ucap('Bubu', 'Hah? Bintang jatuh di kebun kita?'),
       ucap('Bintang Kecil', 'Iya! Aku mau lihat bunga dari dekat. Eh, aku malah jatuh!'),
-      ucap('Kiko', 'Ken, yuk, kita sapa Bintang Kecil!'),
+      ucap('Kiko', 'Yuk, kita sapa Bintang Kecil!'),
     ],
     misi: 'Sapa Bintang Kecil!', hasil: 'Hai, Bintang Kecil!',
     kalimat: 'Ada bintang di balik bunga!',
@@ -40,7 +40,7 @@ const naskah = [
     kata: 'lihat', suku: ['li', 'hat'],
     pembuka: [
       ucap('Bintang Kecil', 'Aku ingin pulang. Dari sini, semua bintang kelihatan sama.'),
-      ucap('Bubu', 'Ken, coba lihat ke kolam. Seluruh langit ada di sana!'),
+      ucap('Bubu', 'Coba lihat ke kolam. Seluruh langit ada di sana!'),
     ],
     misi: 'Temukan rumah Bintang Kecil!', hasil: 'Itu rumahnya!',
     kalimat: 'Lihat, itu ekor kelinci!',
@@ -50,7 +50,7 @@ const naskah = [
     pembuka: [
       ucap('Bintang Kecil', 'Itu rumahku! Akulah ekor yang bergoyang setiap malam!'),
       ucap('Kiko', 'Dari puncak bukit kita lebih dekat ke langit.'),
-      ucap('Bubu', 'Wah, curam sekali! Ken, yuk, kita buat tangga dari batu!'),
+      ucap('Bubu', 'Wah, curam sekali! Yuk, kita buat tangga dari batu!'),
     ],
     misi: 'Buat tangga batu!', hasil: 'Tangganya siap!',
     kalimat: 'Kita buat tangga batu.',
@@ -58,7 +58,7 @@ const naskah = [
   {
     kata: 'puncak', suku: ['pun', 'cak'],
     pembuka: [
-      ucap('Bubu', 'Tangganya sudah siap! Ken, ayo ke puncak bukit!'),
+      ucap('Bubu', 'Tangganya sudah siap! Ayo ke puncak bukit!'),
       ucap('Kiko', 'Pegangan, ya, Bintang Kecil!'),
       ucap('Bintang Kecil', 'Kalau sudah di puncak, aku bisa menyentuh langit, ya?'),
     ],
@@ -79,7 +79,7 @@ const naskah = [
     kata: 'naik', suku: ['na', 'ik'],
     pembuka: [
       ucap('Awan Kecil', 'Mau pulang ke langit? Naik ke punggungku, yuk!'),
-      ucap('Bintang Kecil', 'Ken, kalau aku sudah sampai, tunggu dua goyangan, ya!'),
+      ucap('Bintang Kecil', 'Kalau aku sudah sampai, tunggu dua goyangan, ya!'),
     ],
     misi: 'Bantu Bintang Kecil naik!', hasil: 'Kita sudah di langit!',
     kalimat: 'Bintang Kecil naik ke punggung awan.',
@@ -88,7 +88,7 @@ const naskah = [
     kata: 'tiup', suku: ['ti', 'up'],
     pembuka: [
       ucap('Awan Kecil', 'Wah, anginnya berhenti. Aku tak bisa maju!'),
-      ucap('Bubu', 'Ken, ayo kita tiup awannya ke arah ekor kelinci. Fuuuh!'),
+      ucap('Bubu', 'Ayo kita tiup awannya ke arah ekor kelinci. Fuuuh!'),
     ],
     misi: 'Dorong awan sampai ke ekor!', hasil: 'Bintang Kecil sampai!',
     kalimat: 'Kita tiup awan pelan-pelan.',
@@ -96,9 +96,9 @@ const naskah = [
   {
     kata: 'bersinar', suku: ['ber', 'si', 'nar'],
     pembuka: [
-      ucap('Bintang Kecil', 'Aku sudah sampai! Ken, kamu bisa melihatku?'),
+      ucap('Bintang Kecil', 'Aku sudah sampai! Kamu bisa melihatku?'),
       ucap('Kiko', 'Masih redup, nih. Aku cuma bisa lihat ujungmu!'),
-      ucap('Bubu', 'Ken, ayo bantu Bintang Kecil bersinar lagi!'),
+      ucap('Bubu', 'Ayo bantu Bintang Kecil bersinar lagi!'),
     ],
     misi: 'Bantu Bintang Kecil bersinar!', hasil: 'Bintang Kecil sudah pulang!',
     kalimat: 'Bintang Kecil bersinar lagi!',

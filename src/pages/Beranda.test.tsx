@@ -19,7 +19,8 @@ it('menampilkan tujuh sampul berurutan dengan jenis panduan yang sesuai', () => 
     expect(html).toContain(cerita.judul)
     expect(html).toContain('<svg viewBox="0 0 260 280"')
     expect(html).toContain(`aria-describedby="panduan-${cerita.nomor} akses-${cerita.nomor}"`)
-    expect(html).toContain(i >= 2 ? 'Panduan teks' : 'Panduan suara')
+    expect(html).toContain('Panduan teks')
+    expect(html).not.toContain('Panduan suara')
     if (i < 2) {
       expect(html).toContain('Gratis')
       expect(html).toContain(`href="${cerita.rute}#ketik"`)

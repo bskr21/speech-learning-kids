@@ -8,7 +8,7 @@ const koreksi = [
   ['ituHuruf', 'Wah, itu huruf', 'ayoCari', 'Ayo cari huruf'],
   ['kamuTekan', 'Kamu menekan huruf', 'yukTemukan', 'Yuk, temukan huruf'],
   ['ohItu', 'Oh, itu huruf', 'kitaCari', 'Kita cari huruf'],
-  ['kenItu', 'Ken, itu huruf', 'cobaTekan', 'Coba tekan huruf'],
+  ['tadiItu', 'Tadi itu huruf', 'cobaTekan', 'Coba tekan huruf'],
   ['upsPilih', 'Ups, kamu pilih huruf', 'yangDicari', 'Yang kita cari huruf'],
 ] as const satisfies [Klip, string, Klip, string][]
 
@@ -16,7 +16,7 @@ const pujian = [
   ['mantap', 'Mantap! Sekarang cari huruf'],
   ['betul', 'Betul! Selanjutnya huruf'],
   ['bagusCari', 'Bagus! Yuk, cari huruf'],
-  ['hebatLanjut', 'Hebat, Ken! Lanjut ke huruf'],
+  ['hebatLanjut', 'Hebat! Lanjut ke huruf'],
   ['tepatTekan', 'Tepat sekali! Tekan huruf'],
   ['sipMana', 'Sip! Mana huruf'],
   ['pintarSekarang', 'Pintar! Sekarang huruf'],

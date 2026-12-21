@@ -103,7 +103,10 @@
   justify-content: center;
   gap: 2vw;
 }
-.pilihan-pesta .tombol { font-size: clamp(.95rem, min(4dvh, 3.6vw), 2rem); padding: .42em 1em; min-height: 44px; }
+.pilihan-pesta .tombol { font-size: clamp(.95rem, min(4dvh, 2.65vw), 2rem); padding: .42em 1em; min-height: 44px; }
+@media (max-width: 640px) {
+  .pilihan-pesta .tombol { padding-inline: .6em; gap: .25em; }
+}
 .pilihan-pesta svg { width: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.7; stroke-linejoin: round; stroke-linecap: round; }
 .permainan:has(.perayaan) button:focus-visible { outline-color: white; }
 

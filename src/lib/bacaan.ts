@@ -1,4 +1,4 @@
-import { punyaRekaman, type Gerak } from '../data/cerita'
+import { punyaNaskahSuara, type Gerak } from '../data/cerita'
 import type { AksiLayangan } from '../data/layangan'
 import type { Aksi } from '../data/aksi'
 import type { Klip } from '../data/suara'
@@ -30,7 +30,7 @@ export function bacaan(gerak: Aksi | AksiLayangan): (Bagian & { nama: Klip })[]
 export function bacaan(gerak: Gerak): Bagian[]
 export function bacaan(gerak: Gerak): Bagian[] {
   const abjad = [...perintah(gerak)].filter(huruf)
-  const tanpaRekaman = !punyaRekaman(gerak)
+  const tanpaRekaman = !punyaNaskahSuara(gerak)
   const [suku, kalimat, teks] = tanpaRekaman
     ? [gerak.suku, null, gerak.kalimat] as const
     : 'suku' in gerak ? [gerak.suku, gerak.contoh, gerak.kalimat] as const : contoh[gerak.kata]

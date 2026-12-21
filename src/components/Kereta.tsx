@@ -1,3 +1,4 @@
+import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { AksiKereta } from '../data/kereta'
 import type { Nada } from '../lib/nada'
@@ -303,7 +304,7 @@ const penutup = [
   ['Tuuut!', 'Peluitnya merdu lagi!'],
   ['Bubu', 'Hik! Sekarang aku yang cegukan!'],
   ['Kiko', 'Untung topiku masih muat satu bulu lagi!'],
-  ['Kereta ikut parade!', 'Hebat, Ken!'],
+  ['Kereta ikut parade!', pujianAkhir],
 ]
 
 export function Parade({ aktif, nada }: { aktif: boolean; nada: Nada }) {

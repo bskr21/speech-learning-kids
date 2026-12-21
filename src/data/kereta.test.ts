@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { bacaan } from '../lib/bacaan'
 import { langkahKetik } from '../lib/ketik'
 import { progresCerita } from '../lib/progres'
-import { diKereta, diTeluk, kereta, punyaRekaman, semuaCerita } from './cerita'
+import { diKereta, diTeluk, kereta, punyaNaskahSuara, semuaCerita } from './cerita'
 import { aksiKereta } from './kereta'
 
 it('menempatkan kereta di antara Bintang Kecil dan Konser dengan progres terpisah', () => {
@@ -22,7 +22,7 @@ it('menyelesaikan 60 huruf dari karcis sampai parade, termasuk NY dan NG', () =>
   for (const aksi of aksiKereta) {
     expect(aksi.suku.join('')).toBe(aksi.kata)
     expect(aksi.pembuka.at(-1)?.teks.toLowerCase()).toContain(aksi.kata)
-    expect(diTeluk(aksi) || punyaRekaman(aksi)).toBe(false)
+    expect(diTeluk(aksi) || punyaNaskahSuara(aksi)).toBe(false)
     expect(bacaan(aksi).at(-1)?.teks).toBe(aksi.kalimat)
     expect(langkahKetik(aksi, aksi.kata.length - 1).selesai).toBe(false)
     expect(langkahKetik(aksi, aksi.kata.length).selesai).toBe(true)
@@ -31,7 +31,7 @@ it('menyelesaikan 60 huruf dari karcis sampai parade, termasuk NY dan NG', () =>
   expect(progresCerita(kata, kereta)).toEqual({ jumlah: 9, berikut: undefined })
 })
 
-it('memberi waktu untuk Kiko dan Bubu bereaksi sebelum mengajak Ken memeriksa peluit', () => {
+it('memberi waktu untuk Kiko dan Bubu bereaksi sebelum mengajak pemain memeriksa peluit', () => {
   const peluit = bacaan(aksiKereta[2])
   expect(peluit.slice(0, 2).map(b => b.tokoh)).toEqual(['Kiko', 'Bubu'])
   expect(peluit[0].teks).toContain('?')

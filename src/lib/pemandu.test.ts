@@ -15,7 +15,7 @@ function pemutar() {
     buat.mock.results.at(-1)?.value.onended?.()
     await Promise.resolve()
   }
-  return { p: new Pemandu(), ctx, putar, stop, lanjut }
+  return { p: new Pemandu({ panduan: 'uji-a', layangan: 'uji-b' }), ctx, putar, stop, lanjut }
 }
 
 it('menyediakan klip yang terpisah untuk setiap instruksi dan huruf', () => {
@@ -154,4 +154,26 @@ it('memakai dua rekaman sekali saja meski ejaan dan cerita bergantian', async ()
   expect(putar.mock.calls.map(([, detik]) => Math.round(detik * 1000))).toEqual(
     [klip.ketikCari, klip.c, klip.ca, klip.ri].map(([mulai]) => mulai),
   )
+})
+
+it('melaporkan kegagalan HTTP lalu mengunduh ulang saat panduan diulangi', async () => {
+  const { p, ctx, putar } = pemutar()
+  const lapor = p.laporGagal = vi.fn()
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 503 }))
+  p.ucap(ctx, 'sapa')
+  await vi.waitFor(() => expect(lapor).toHaveBeenCalledWith(true))
+  expect(putar).not.toHaveBeenCalled()
+  p.ucap(ctx, 'sapa')
+  await vi.waitFor(() => expect(lapor).toHaveBeenLastCalledWith(false))
+  expect(putar).toHaveBeenCalledOnce()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+it('tidak membuat sumber suara atau permintaan saat berkas belum dipasang', () => {
+  const { ctx } = pemutar()
+  const p = new Pemandu()
+  p.ucap(ctx, 'sapa')
+  expect(p.berbicara).toBe(false)
+  expect(ctx.createBufferSource).not.toHaveBeenCalled()
+  expect(fetch).not.toHaveBeenCalled()
 })

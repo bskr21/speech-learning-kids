@@ -1,5 +1,5 @@
 export const dialogLayangan = {
-  angin: 'Aduh, Ken! Layangan merahku terbawa angin!',
+  angin: 'Aduh! Layangan merahku terbawa angin!',
   tujuanLayang: 'Ayo kita temukan dan terbangkan lagi!',
   rumput: 'Bubu melihat benang merah di rumput!',
   jejak: 'Itu benangnya! Ujungnya menuju pohon jambu.',
@@ -8,8 +8,8 @@ export const dialogLayangan = {
   daun: 'Daunnya sudah dekat. Ayo, Ulat, pelan-pelan!',
   ranting: 'Ulat sudah aman! Benangnya masih melilit ranting.',
   gulung: 'Benangnya putus! Ayo, ikatkan benang ke layangan!',
-  lipat: 'Wah, ekornya masih terlipat. Bantu aku, Ken!',
-  langit: 'Anginnya datang! Siap terbang, Ken?',
+  lipat: 'Wah! Ekornya masih terlipat. Bantu aku!',
+  langit: 'Anginnya datang! Siap terbang?',
 }
 
 export const aksiLayangan = [
@@ -55,7 +55,7 @@ export const aksiLayangan = [
   },
   {
     kata: 'terbangkan', pembuka: ['langit'], instruksi: 'terbangkan',
-    misi: 'Ayo, tinggi lagi!', hasil: 'Berhasil, Ken! Layangan merah kita terbang tinggi!',
+    misi: 'Ayo, tinggi lagi!', hasil: 'Berhasil! Layangan merah kita terbang tinggi!',
     suku: ['ter', 'bang', 'kan'], contoh: 'contohTerbangkan', kalimat: 'Kita terbangkan layangan merah tinggi sekali!',
   },
 ] as const

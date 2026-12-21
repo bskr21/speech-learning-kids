@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { rekaman } from './audio'
 
 export type Kapital = 'kecil' | 'KAPITAL'
 export interface Pengaturan {
@@ -30,7 +31,7 @@ export function PengaturanProvider({ children }: { children: ReactNode }) {
   }, [p])
   const v = useMemo<Ctx>(
     () => ({
-      p,
+      p: { ...p, suara: Boolean(rekaman && p.suara) },
       set: (u) => setP((x) => ({ ...x, ...u })),
       tampil: (s) => (p.kapital === 'KAPITAL' ? s.toLocaleUpperCase('id-ID') : s.toLocaleLowerCase('id-ID')),
     }),

@@ -3,7 +3,7 @@ import { bacaan } from '../lib/bacaan'
 import { langkahKetik } from '../lib/ketik'
 import { progresCerita } from '../lib/progres'
 import { aksiNaga } from './naga'
-import { diGua, diTeluk, punyaRekaman, semuaCerita, surat } from './cerita'
+import { diGua, diTeluk, punyaNaskahSuara, semuaCerita, surat } from './cerita'
 
 it('menyediakan sembilan aksi dengan 70 huruf dan progres sendiri', () => {
   expect(semuaCerita[6]).toBe(surat)
@@ -26,7 +26,7 @@ it('mempertahankan kedua huruf K dalam ketikan, ejaan dan suku kata', () => {
 
 it('menyebut kata sebelum mulai, lalu memperlihatkan kalimat setelah mengeja', () => {
   for (const aksi of aksiNaga) {
-    expect(diTeluk(aksi) || punyaRekaman(aksi)).toBe(false)
+    expect(diTeluk(aksi) || punyaNaskahSuara(aksi)).toBe(false)
     expect(aksi.pembuka.at(-1)?.teks.toLowerCase()).toContain(aksi.kata)
     expect(aksi.suku.join('')).toBe(aksi.kata)
     expect(bacaan(aksi).at(-1)?.teks).toBe(aksi.kalimat)

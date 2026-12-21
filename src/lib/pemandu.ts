@@ -1,5 +1,4 @@
-import rekaman from '../data/dayyana.mp3'
-import layangan from '../data/layangan.mp3'
+import { rekaman, type Rekaman } from './audio'
 import { jedaEjaMs, klip, klipLayangan, type Klip } from '../data/suara'
 
 interface Pesan {
@@ -12,11 +11,14 @@ interface Pesan {
 
 // Simpan hasil dekode per berkas selama sesi permainan.
 export class Pemandu {
+  laporGagal?: (gagal: boolean) => void
   private rekaman = new Map<string, Promise<AudioBuffer>>()
   private antrean: Pesan[] = []
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
   private jeda?: ReturnType<typeof setTimeout>
+
+  constructor(private readonly berkas: Rekaman | undefined = rekaman) {}
 
   get berbicara() {
     return this.aktif !== undefined
@@ -74,14 +76,21 @@ export class Pemandu {
   private async putar(ctx: AudioContext) {
     this.aktif = this.antrean.shift()
     if (!this.aktif) return
+    if (!this.berkas) {
+      this.diam()
+      return
+    }
     const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
-      const url = nama in klipLayangan ? layangan : rekaman
+      const url = nama in klipLayangan ? this.berkas.layangan : this.berkas.panduan
       let audio = this.rekaman.get(url)
       if (!audio) {
-        audio = fetch(url)
-          .then(res => res.arrayBuffer())
+        audio = fetch(url, { signal: AbortSignal.timeout?.(10000) })
+          .then(res => {
+            if (!res.ok) throw new Error('Audio tidak tersedia')
+            return res.arrayBuffer()
+          })
           .then(data => ctx.decodeAudioData(data))
           .catch(error => {
             this.rekaman.delete(url)
@@ -104,10 +113,14 @@ export class Pemandu {
       }
       const [mulai, durasi] = klip[nama]
       sumber.start(0, mulai / 1000, durasi / 1000)
+      this.laporGagal?.(false)
       tampil?.()
     } catch {
       // Jika unduhan gagal, permainan berjalan dan ketukan berikut dapat mencoba lagi.
-      if (this.sumber === sumber) this.diam()
+      if (this.sumber === sumber) {
+        this.diam()
+        this.laporGagal?.(true)
+      }
     }
   }
 }

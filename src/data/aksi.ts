@@ -2,17 +2,17 @@ import { normalisasi } from '../lib/match'
 
 export const wilayahAksi = ['Tepi sungai', 'Kaki bukit', 'Puncak pesta']
 export const dialog = {
-  sapa: 'Hai, Kenzra! Aku Kiko, dan ini temanku Bubu.',
-  kue: 'Ada kue stroberi di garis akhir! Mau ikut, Ken?',
+  sapa: 'Hai! Aku Kiko, dan ini temanku Bubu.',
+  kue: 'Ada kue stroberi di garis akhir! Mau ikut?',
   batu: 'Wah, batu tidur ini menutup jalan kita!',
-  balok: 'Awas, Ken! Ada balok di tepi sungai!',
-  sungai: 'Oh, papannya hilang! Bagaimana kita menyeberang?',
-  kucing: 'Ssst, Ken. Ada kucing tidur di seberang sungai.',
-  kincir: 'Lihat, Ken! Kincir penggerak lift ini berhenti.',
+  balok: 'Awas! Ada balok di tepi sungai!',
+  sungai: 'Oh, papan kita hilang! Bagaimana kita menyeberang?',
+  kucing: 'Pelan-pelan. Ada kucing tidur di seberang sungai.',
+  kincir: 'Lihat! Kincir penggerak lift ini berhenti.',
   roda: 'Kincirnya hidup! Roda warna ini kunci liftnya.',
   lift: 'Klik! Liftnya siap membawa kita ke puncak.',
-  bendera: 'Itu bendera merahnya, Ken! Kuemu sudah dekat!',
-  pesta: 'Hore, kita sampai! Yuk, rayakan sebelum makan kue!',
+  bendera: 'Itu bendera merahnya! Kuemu sudah dekat!',
+  pesta: 'Hore! Kita sampai! Yuk, rayakan sebelum makan kue!',
 }
 
 export const aksi = [
@@ -24,7 +24,7 @@ export const aksi = [
   { kata: 'putar', pembuka: ['roda'], misi: 'Buka kunci lift!', hasil: 'Kunci lift terbuka!' },
   { kata: 'naik', pembuka: ['lift'], misi: 'Ayo naik ke puncak!', hasil: 'Kita sampai di puncak!' },
   { kata: 'lari', pembuka: ['bendera'], misi: 'Ayo ke bendera merah!', hasil: 'Kita sampai di garis akhir!' },
-  { kata: 'menari', pembuka: ['pesta'], misi: 'Ayo ikuti irama musik!', hasil: 'Selamat, Ken! Ini kue stroberi untukmu!' },
+  { kata: 'menari', pembuka: ['pesta'], misi: 'Ayo ikuti irama musik!', hasil: 'Selamat! Ini kue stroberi untukmu!' },
 ] as const
 export type Aksi = typeof aksi[number]
 

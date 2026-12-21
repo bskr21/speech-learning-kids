@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AksesProvider } from './lib/AksesProvider'
+import { keluarga } from './simulasi/keluarga'
 import { muatSimulasi } from './simulasi/rak'
 import Layout from './components/Layout'
 import { PengaturanProvider } from './lib/settings'
@@ -13,11 +14,13 @@ import OrangTua from './pages/OrangTua'
 import Pengaturan from './pages/Pengaturan'
 import { Privasi, Ketentuan } from './pages/Hukum'
 
+const Router = keluarga ? HashRouter : BrowserRouter
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PengaturanProvider>
-      <AksesProvider muat={import.meta.env.MODE === 'simulasi' ? muatSimulasi : undefined}>
-        <BrowserRouter>
+      <AksesProvider muat={import.meta.env.MODE === 'simulasi' ? muatSimulasi : keluarga?.muat}>
+        <Router>
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Beranda />} />
@@ -29,7 +32,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="*" element={<Beranda />} />
             </Route>
           </Routes>
-        </BrowserRouter>
+        </Router>
       </AksesProvider>
     </PengaturanProvider>
   </StrictMode>,

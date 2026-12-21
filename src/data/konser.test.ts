@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { bacaan } from '../lib/bacaan'
 import { langkahKetik } from '../lib/ketik'
 import { progresCerita } from '../lib/progres'
-import { konser, diKonser, diLangit, diTeluk, punyaRekaman } from './cerita'
+import { konser, diKonser, diLangit, diTeluk, punyaNaskahSuara } from './cerita'
 import { aksiKonser, nadaTetes } from './konser'
 
 it('mengajarkan sembilan kata dan 64 huruf dengan panduan teks', () => {
@@ -10,7 +10,7 @@ it('mengajarkan sembilan kata dan 64 huruf dengan panduan teks', () => {
   expect(aksiKonser.map(a => a.kata).join('')).toHaveLength(64)
   for (const a of aksiKonser) {
     expect(diKonser(a)).toBe(true)
-    expect(diTeluk(a) || diLangit(a) || punyaRekaman(a)).toBe(false)
+    expect(diTeluk(a) || diLangit(a) || punyaNaskahSuara(a)).toBe(false)
     expect(a.suku.join('')).toBe(a.kata)
     expect(a.pembuka.at(-1)?.teks.toLowerCase()).toContain(a.kata)
     expect(bacaan(a).at(-1)?.teks).toBe(a.kalimat)

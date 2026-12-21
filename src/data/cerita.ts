@@ -8,7 +8,7 @@ import { aksiBintang, type AksiBintang } from './bintang'
 
 export type Gerak = Aksi | AksiLayangan | AksiPaus | AksiBintang | AksiKereta | AksiKonser | AksiNaga
 
-export function punyaRekaman(gerak: Gerak): gerak is Aksi | AksiLayangan {
+export function punyaNaskahSuara(gerak: Gerak): gerak is Aksi | AksiLayangan {
   return !('suku' in gerak) || 'contoh' in gerak
 }
 
@@ -30,7 +30,7 @@ export function diGua(gerak: Gerak): gerak is AksiNaga {
 }
 
 export function diTeluk(gerak: Gerak): gerak is AksiPaus {
-  return !('latar' in gerak) && !punyaRekaman(gerak)
+  return !('latar' in gerak) && !punyaNaskahSuara(gerak)
 }
 
 export interface Cerita {

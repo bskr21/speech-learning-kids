@@ -6,7 +6,7 @@ const naskah = [
   {
     kata: 'amplop', suku: ['am', 'plop'],
     pembuka: [
-      kiko('Ken, ada amplop basah di kotak pos!'),
+      kiko('Ada amplop basah di kotak pos!'),
       bubu('Waduh, nama di surat ini hilang! Tapi kenapa perangkonya hangat, ya?'),
       kiko('Yuk, cari tahu siapa pemilik amplop ini!'),
     ],
@@ -40,12 +40,12 @@ const naskah = [
   {
     kata: 'jembatan', suku: ['jem', 'ba', 'tan'],
     pembuka: [bubu('Ayo lewat jembatan itu.'), kiko('Bantu aku menjaga surat tetap kering di jembatan, ya!')],
-    misi: 'Seberangi sungai, Ken!', hasil: 'Suratnya tetap kering!',
+    misi: 'Seberangi sungai!', hasil: 'Suratnya tetap kering!',
     kalimat: 'Kiko membawa surat melewati jembatan.',
   },
   {
     kata: 'ketuklah', suku: ['ke', 'tuk', 'lah'],
-    pembuka: [bubu('Ada pintu mungil di gua!'), kiko('Ken, ketuklah pintu kecil itu.')],
+    pembuka: [bubu('Ada pintu mungil di gua!'), kiko('Ketuklah pintu kecil itu.')],
     misi: 'Tuk, tuk, tuk!', hasil: 'Halo, Naga!',
     kalimat: 'Ketuklah pintu dengan lembut.',
   },
