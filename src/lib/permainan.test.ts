@@ -6,12 +6,12 @@ import naskah from '../../tools/audio/naskah.json'
 import { klip } from '../data/suara'
 import { bacaan } from './bacaan'
 import { bisaMain, ceritaBerikut, tamu, type Akses } from './akses'
-import { namaLokal } from './nama'
+import { namaLokal, sapaAwal } from './nama'
 import { ruteLanjut } from './progres'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('menjaga teks umum dan memastikan setiap bagian dari 18 misi gratis memiliki suara', () => {
+it('menjaga teks umum dan memastikan setiap bagian dari 18 misi gratis memiliki naskah untuk rekaman mendatang', () => {
   expect(JSON.stringify([semuaCerita, dialog, dialogLayangan])).not.toMatch(/\bken(zra)?\b/i)
   for (const cerita of [batuTidur, layangan]) {
     for (const aksi of cerita.aksi) {
@@ -65,5 +65,38 @@ it('mencocokkan naskah rekaman dengan indeks dan teks dialog', () => {
         if (bagian.nama && bagian.indeks === undefined) expect(suara[bagian.nama]).toBe(bagian.teks)
       }
     }
+  }
+})
+
+it('mempertahankan sapaan tamu dan menyapa sekali di awal setiap cerita', () => {
+  for (const cerita of semuaCerita) {
+    const pembuka = cerita.aksi[0].pembuka[0]
+    const teks = typeof pembuka === 'object' ? pembuka.teks : dialog.sapa
+    expect(sapaAwal(teks)).toBe(teks)
+    const sapa = sapaAwal(teks, 'Awan')
+    expect(sapa).toMatch(/^Hai, Awan! /)
+    expect(sapa.match(/Hai/g)).toHaveLength(1)
+  }
+})
+
+it('menyediakan profil keluarga hanya di build lokal terpisah', async () => {
+  try {
+    vi.stubEnv('MODE', 'keluarga')
+    vi.resetModules()
+    const { keluarga, pujianAkhir } = await import('../simulasi/keluarga')
+    expect(keluarga?.nama).toBe('Kenzra')
+    expect(pujianAkhir).toBe('Hebat, Ken!')
+    const akses: Akses = { status: 'siap', ...await keluarga!.muat() }
+    expect(semuaCerita.every(c => bisaMain(c, akses))).toBe(true)
+    for (const mode of ['production', 'simulasi']) {
+      vi.stubEnv('MODE', mode)
+      vi.resetModules()
+      const web = await import('../simulasi/keluarga')
+      expect(web.keluarga).toBeUndefined()
+      expect(web.pujianAkhir).toBe('Hebat!')
+    }
+  } finally {
+    vi.unstubAllEnvs()
+    vi.resetModules()
   }
 })

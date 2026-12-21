@@ -1,5 +1,4 @@
-import rekaman from '../data/panduan.mp3'
-import layangan from '../data/layangan.mp3'
+import { rekaman, type Rekaman } from './audio'
 import { jedaEjaMs, klip, klipLayangan, type Klip } from '../data/suara'
 
 interface Pesan {
@@ -18,6 +17,8 @@ export class Pemandu {
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
   private jeda?: ReturnType<typeof setTimeout>
+
+  constructor(private readonly berkas: Rekaman | undefined = rekaman) {}
 
   get berbicara() {
     return this.aktif !== undefined
@@ -75,10 +76,14 @@ export class Pemandu {
   private async putar(ctx: AudioContext) {
     this.aktif = this.antrean.shift()
     if (!this.aktif) return
+    if (!this.berkas) {
+      this.diam()
+      return
+    }
     const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
-      const url = nama in klipLayangan ? layangan : rekaman
+      const url = nama in klipLayangan ? this.berkas.layangan : this.berkas.panduan
       let audio = this.rekaman.get(url)
       if (!audio) {
         audio = fetch(url, { signal: AbortSignal.timeout?.(10000) })

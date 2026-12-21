@@ -1,6 +1,6 @@
 export const jedaEjaMs = 650
 
-// Suara sintetis Supertonic 3. Posisi dan durasi klip dalam milidetik.
+// Indeks referensi untuk pengujian pemutar. Perbarui posisi dan durasi (ms) saat rekaman baru siap.
 export const klipUtama = {
   sapa: [0, 3080],
   dorong: [3220, 760],

@@ -1,3 +1,4 @@
+import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Kiko, Bubu } from './Karakter'
@@ -101,7 +102,7 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
         </div>
         <h2 id="selamat">
           <span>{terbang ? 'Layangan merah terbang!' : 'Misi selesai!'}</span>
-          Hebat!
+          {pujianAkhir}
         </h2>
       </>}
       <div className="pilihan-pesta">

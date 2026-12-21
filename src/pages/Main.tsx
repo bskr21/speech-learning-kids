@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { rekaman } from '../lib/audio'
+import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
 import { bisaMain, infoCerita } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
@@ -26,7 +28,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
   const { p, set } = usePengaturan()
   const [selesai, setSelesai] = useState(() => bacaProgres(cerita))
   const { jumlah } = progresCerita(selesai, cerita)
-  const namaAnak = namaLokal(akses)
+  const namaAnak = keluarga ? keluarga.panggilan : namaLokal(akses)
   const [ulangan, ulang] = useState(0)
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
@@ -69,20 +71,20 @@ function Permainan({ cerita }: { cerita: Cerita }) {
           >
             {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
           </button>
-          <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
+          {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
             onClick={() => {
               if (p.suara) nada.tutup()
               else nada.mainkan(2, 5)
               set({ suara: !p.suara })
             }}>
             <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
-          </button>
+          </button>}
         </div>
       </div>
 
       {gerak ? (
         <Tantangan cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
-          namaAnak={namaAnak} ulang={() => ulang(n => n + 1)}
+          namaAnak={namaAnak} namaSapa={keluarga?.nama} ulang={() => ulang(n => n + 1)}
           lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {
             setSelesai(tuntaskan(selesai, gerak.kata, cerita))

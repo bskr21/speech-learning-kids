@@ -1,3 +1,4 @@
+import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { hitungNada, penutupPaus, type AksiPaus, type Tokoh } from '../data/paus'
 import { BatuTeluk, Laut, PausLaut, Perahu } from './Laut'
@@ -103,6 +104,6 @@ export function HujanPelangi({ aktif }: { aktif: boolean }) {
     <div role="status">
       {dialog && <p className="ucapan dialog"><strong>{dialog.tokoh}</strong>{dialog.teks}</p>}
     </div>
-    {!dialog && <h2 id="selamat"><span>Paus Kecil bertemu Ibu!</span>Hebat!</h2>}
+    {!dialog && <h2 id="selamat"><span>Paus Kecil bertemu Ibu!</span>{pujianAkhir}</h2>}
   </Teluk>
 }

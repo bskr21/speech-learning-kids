@@ -1,3 +1,5 @@
+import { keluarga } from '../simulasi/keluarga'
+import { rekaman } from '../lib/audio'
 import { SampulNaga } from '../components/Naga'
 import { SampulKereta } from '../components/Kereta'
 import { SampulKonser } from '../components/Konser'
@@ -6,7 +8,7 @@ import { aksesCerita, infoCerita, type Akses } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
 import { Link } from 'react-router-dom'
 import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
-import { batuTidur, layangan, paus, bintang, kereta, konser, surat, punyaRekaman, type Cerita } from '../data/cerita'
+import { batuTidur, layangan, paus, bintang, kereta, konser, surat, punyaNaskahSuara, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
 import './beranda.css'
 
@@ -21,7 +23,7 @@ const cerita = [
 ]
 
 function Panduan({ cerita }: { cerita: Cerita }) {
-  const suara = cerita.aksi.every(punyaRekaman)
+  const suara = rekaman && cerita.aksi.every(punyaNaskahSuara)
   return (
     <span className="panduan-cerita" id={`panduan-${cerita.nomor}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,7 +75,7 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
   return (
     <section className="bioskop">
       <title>Pilih cerita · Petualangan Kata</title>
-      <h1>Pilih cerita</h1>
+      <h1>{keluarga ? `Pilih cerita, ${keluarga.panggilan}!` : 'Pilih cerita'}</h1>
       <div role="group" aria-label="Tampilkan cerita" className="pilihan-rak">
         {pilihan.map(nama => (
           <button key={nama} ref={filter === nama ? pilihanAktif : null}

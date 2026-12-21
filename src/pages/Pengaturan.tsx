@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { rekaman } from '../lib/audio'
 import { Nada } from '../lib/nada'
 import { usePengaturan, type Kapital } from '../lib/settings'
 
@@ -26,7 +27,7 @@ export default function Pengaturan() {
         <p className="font-judul text-5xl font-extrabold" aria-live="polite">{tampil('jembatan')}</p>
       </section>
 
-      <section aria-labelledby="sw" className="kartu mt-5 p-5">
+      {rekaman && <section aria-labelledby="sw" className="kartu mt-5 p-5">
         <h2 id="sw" className="font-judul text-2xl font-extrabold">Suara permainan</h2>
         <label className="mt-3 flex min-h-11 items-center gap-3 text-lg font-bold">
           <input type="checkbox" className="size-6 accent-koral" checked={p.suara} onChange={(e) => set({ suara: e.target.checked })} />
@@ -35,7 +36,7 @@ export default function Pengaturan() {
         <button type="button" className="tombol polos mt-3" disabled={!p.suara} onClick={() => nada.ucap('sapa')}>
           Coba suara
         </button>
-      </section>
+      </section>}
     </div>
   )
 }

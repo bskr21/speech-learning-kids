@@ -7,3 +7,9 @@ export function namaLokal(akses: Akses) {
     if (nama && [...nama].length <= 16 && /^\p{L}[\p{L}\p{M} '’-]*$/u.test(nama)) return nama
   } catch { /* Penyimpanan dibatasi. Lanjutkan dengan sapaan umum. */ }
 }
+
+export function sapaAwal(teks: string, nama?: string) {
+  if (!nama) return teks
+  const salam = `Hai, ${nama}!`
+  return teks.startsWith('Hai!') ? salam + teks.slice(4) : `${salam} ${teks}`
+}

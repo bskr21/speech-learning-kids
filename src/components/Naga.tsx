@@ -1,3 +1,4 @@
+import { suratSampai } from '../simulasi/keluarga'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { AksiNaga } from '../data/naga'
 import type { Nada } from '../lib/nada'
@@ -293,7 +294,7 @@ const pestaNaga = [
   ['Naga', 'Fuuuh…'],
   ['Kiko', 'Asap hati seperti di teropong!'],
   ['Teman-teman', 'Kejutan!'],
-  ['Suratnya sampai!', 'Selamat ulang tahun, Naga!'],
+  [suratSampai, 'Selamat ulang tahun, Naga!'],
 ]
 
 function KueNaga({ padam }: { padam: boolean }) {

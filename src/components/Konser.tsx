@@ -1,3 +1,4 @@
+import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useState, type ReactNode } from 'react'
 import { nadaTetes, type AksiKonser } from '../data/konser'
 import type { Nada } from '../lib/nada'
@@ -192,7 +193,7 @@ export function AkhirKonser({ aktif, nada }: { aktif: boolean; nada: Nada }) {
   return <Konser kata="nyanyikan" jumlah={ketuk} akhir nadaTerakhir={selesai}>
     <h2 id="selamat" aria-live="polite">
       <span>{selesai ? 'Ting! Katak bertepuk kaki!' : ketuk >= 9 ? 'Hujannya reda…' : 'La, la, la…'}</span>
-      {selesai ? 'Hebat!' : ketuk >= 9 ? 'Satu tetes lagi!' : 'Konser kebun!'}
+      {selesai ? pujianAkhir : ketuk >= 9 ? 'Satu tetes lagi!' : 'Konser kebun!'}
     </h2>
   </Konser>
 }

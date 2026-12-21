@@ -9,11 +9,12 @@ import { Konser } from './Konser'
 import { nadaTetes } from '../data/konser'
 import { RelKereta } from './Kereta'
 import { SuratNaga } from './Naga'
-import { diGua, punyaRekaman, diKereta, diKonser, diLangit, diTeluk, layangan, type Cerita, type Gerak } from '../data/cerita'
+import { diGua, punyaNaskahSuara, diKereta, diKonser, diLangit, diTeluk, layangan, type Cerita, type Gerak } from '../data/cerita'
 import { dialogLayangan } from '../data/layangan'
 import { Kebun } from './Kebun'
 import { klip } from '../data/suara'
 import { huruf, type Respons } from '../lib/panduan'
+import { sapaAwal } from '../lib/nama'
 import { Jeda } from './Jeda'
 import { Perayaan } from './Perayaan'
 import { useBacaan } from './useBacaan'
@@ -63,6 +64,7 @@ export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
 
 interface TantanganProps {
   namaAnak?: string
+  namaSapa?: string
   ulang: () => void
   cerita: Cerita
   gerak: Gerak
@@ -74,7 +76,7 @@ interface TantanganProps {
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 
-export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
+export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
   const { p, tampil } = usePengaturan()
   const mendatar = useLanskap()
   const [jumlah, setJumlah] = useState(0)
@@ -95,11 +97,13 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
   const denting = hujan && gerak.kata === 'tetes' && urutan === 1
   const rel = diKereta(gerak)
   const gua = diGua(gerak)
-  const rekaman = punyaRekaman(gerak)
-  const instruksi = !rekaman ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
+  const bernaskah = punyaNaskahSuara(gerak)
+  const instruksi = !bernaskah ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
   const lintasan = laut && gerak.kata === 'dengar' && urutan === 3
   const pesta = gerak === aksi.at(-1)
   const nomor = aksi.indexOf(gerak)
+  const teksPembuka = typeof pengantar === 'object' ? pengantar.teks : dialog[pengantar]
+  const pembuka = nomor === 0 && urutan === 0 ? sapaAwal(teksPembuka, namaSapa ?? namaAnak) : teksPembuka
   const [jeda, setJeda] = useState(false)
   const [tersembunyi, setTersembunyi] = useState(document.hidden)
   const aktif = mendatar && !jeda && !tersembunyi
@@ -119,7 +123,7 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
     const jawaban = nada.panduan.ketik(h, target, kata[posisi + 1])
     setRespons(jawaban)
     const akhirKata = posisi + 1 === kata.length
-    if (p.suara && rekaman) nada.tanggapi(jawaban)
+    if (p.suara && bernaskah) nada.tanggapi(jawaban)
     if (h !== target) return
     setJumlah(jumlah + 1)
     if (akhirKata) hadiah()
@@ -172,9 +176,8 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
   useEffect(() => {
     if (!aktif || !pengantar) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
-    const waktuBaca = typeof pengantar === 'object'
-      ? Math.max(2500, pengantar.teks.length * 82)
-      : Math.max(klip[pengantar][1] + 350, dialog[pengantar].length * 75)
+    const durasiSuara = p.suara && typeof pengantar === 'string' ? klip[pengantar][1] + 350 : 0
+    const waktuBaca = Math.max(2500, pembuka.length * 82, durasiSuara)
     const durasi = Math.max(waktuBaca, lintasan || pengantar === 'kue' || pengantar === 'tujuanLayang' ? durasiLintasan : 0)
     const batas = performance.now() + durasi + 2000
     function cek() {
@@ -183,7 +186,7 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
     }
     let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, nada, pengantar, lintasan, putarUlang])
+  }, [aktif, nada, pengantar, pembuka, lintasan, putarUlang, p.suara])
 
   const pandu = useEffectEvent(() => {
     if (selesai) return
@@ -220,15 +223,12 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
   }, [aktif, p.suara, nada, pesta, merayakan, laut, malam, hujan, rel, gua])
 
   function pesan() {
-    if (pengantar) {
-      const teks = typeof pengantar === 'object' ? pengantar.teks : dialog[pengantar]
-      return teks === dialog.sapa && namaAnak ? teks.replace('Hai!', `Hai, ${namaAnak}!`) : teks
-    }
+    if (pengantar) return pembuka
     if (bagian) return bagian.teks
     if (selesai) return gerak.hasil
-    if (!respons && namaAnak && !rekaman) return `${namaAnak}, ${gerak.misi.charAt(0).toLowerCase()}${gerak.misi.slice(1)}`
-    if (!respons) return gerak.misi.replace('DORONG', tampil('dorong'))
-    return respons.teks(tampil)
+    if (respons) return respons.teks(tampil)
+    const misi = gerak.misi.replace('DORONG', tampil('dorong'))
+    return namaAnak ? `${namaAnak}, ${misi.charAt(0).toLowerCase()}${misi.slice(1)}` : misi
   }
 
   const balon = (
@@ -280,7 +280,7 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
               </li>)}
             </ol>
           </div>
-          {pengantar && rekaman && p.suara && (
+          {pengantar && bernaskah && p.suara && (
             <button className="tombol polos" disabled={!aktif} aria-label="Ulangi suara" onClick={() => putar(n => n + 1)}>
               ↻ Ulangi
             </button>
@@ -306,7 +306,7 @@ export function Tantangan({ namaAnak, ulang, cerita, gerak, nada, hadiah, bunyi,
         <button className="bantuan petunjuk-ketik" disabled={!aktif || selesai}
           aria-pressed={petunjuk} onClick={() => {
             setPetunjuk(true)
-            if (p.suara && rekaman && huruf(target)) nada.ucap(target)
+            if (p.suara && bernaskah && huruf(target)) nada.ucap(target)
           }}>
           <span aria-hidden="true">💡</span> Petunjuk
         </button>

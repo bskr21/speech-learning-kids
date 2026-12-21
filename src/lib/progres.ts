@@ -12,9 +12,13 @@ export function kataTerkini(kata: string, cerita = batuTidur) {
   return cerita === layangan && kata === 'simpul' ? 'ikat' : kata
 }
 
+function kunci(cerita: Cerita) {
+  return import.meta.env.MODE === 'keluarga' ? 'uji:' + cerita.penyimpanan : cerita.penyimpanan
+}
+
 export function bacaProgres(cerita = batuTidur): string[] {
   try {
-    const data = JSON.parse(localStorage.getItem(cerita.penyimpanan) ?? '{}')
+    const data = JSON.parse(localStorage.getItem(kunci(cerita)) ?? '{}')
     if (!Array.isArray(data.selesai)) return []
     const kata: string[] = data.selesai.filter((k: unknown) => typeof k === 'string')
     return [...new Set(kata.map(k => kataTerkini(k, cerita)))]
@@ -27,8 +31,8 @@ export function tuntaskan(selesai: string[], kata: Gerak['kata'], cerita = batuT
   if (selesai.includes(kata)) return selesai
   const baru = [...selesai, kata]
   try {
-    const data = JSON.parse(localStorage.getItem(cerita.penyimpanan) ?? '{}')
-    localStorage.setItem(cerita.penyimpanan, JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
+    const data = JSON.parse(localStorage.getItem(kunci(cerita)) ?? '{}')
+    localStorage.setItem(kunci(cerita), JSON.stringify({ ...data, selesai: baru, bintang: (Number(data?.bintang) || 0) + 1 }))
   } catch { /* Tetap bisa bermain jika penyimpanan dibatasi. */ }
   return baru
 }
