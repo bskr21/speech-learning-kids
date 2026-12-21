@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { bisaMain, infoCerita } from '../lib/akses'
+import { useAkses } from '../lib/AksesProvider'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
 import { semuaCerita, paus, kereta, konser, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
@@ -10,6 +12,14 @@ import './main.css'
 import '../components/jalur.css'
 
 export default function Main({ cerita }: { cerita: Cerita }) {
+  const { akses } = useAkses()
+  if (bisaMain(cerita, akses)) return <Permainan cerita={cerita} />
+  if (akses.status === 'memuat') return <p role="status">Memeriksa akses cerita…</p>
+  return <Navigate replace to={akses.status === 'gagal' ? '/' : infoCerita(cerita)} />
+}
+
+function Permainan({ cerita }: { cerita: Cerita }) {
+  const { akses } = useAkses()
   const { aksi, judul: nama, rute } = cerita
   const judulCerita = `Cerita ${cerita.nomor} · ${nama}`
   const { p, set } = usePengaturan()
@@ -78,7 +88,7 @@ export default function Main({ cerita }: { cerita: Cerita }) {
       ) : (
         <>
           <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label="Peta cerita">
-            {semuaCerita.map(c => <Link key={c.rute} to={c.rute}
+            {semuaCerita.filter(c => bisaMain(c, akses)).map(c => <Link key={c.rute} to={c.rute}
               aria-current={cerita === c ? 'page' : undefined}
               className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
           </nav>
