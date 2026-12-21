@@ -4,11 +4,27 @@ Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan 
 
 ## Pilih cerita
 
-Beranda menampilkan empat sampul. **Berburu Kue** adalah Cerita 1. **Layangan Merah** adalah Cerita 2. **Paus Kecil** adalah Cerita 3. [Bintang Kecil](docs/cerita-berikutnya.md) adalah Cerita 4.
+Rak di `/` mempertahankan ketujuh sampul berurutan. **Main gratis** menampilkan Berburu Kue dan Layangan Merah, keduanya berpanduan suara. **Cerita saya** menampilkan judul dengan hak aktif. Paus Kecil, Bintang Kecil, Kereta Cegukan, Konser Tetes Hujan, dan Surat untuk Naga berpanduan teks. Status terkunci mengantar orang tua ke penjelasan di `/orang-tua`.
 
-- Klik sampul cerita untuk mulai, melanjutkan aksi pertama yang belum selesai, atau mengulang dari awal setelah sembilan aksi tuntas. Peta aksi di `/main`, `/main/layangan`, `/main/paus`, dan `/main/bintang` memungkinkan anak memilih rintangan tertentu. Tautan `/main#ketik` tetap memulai perkenalan.
+### Pengujian hak akses
+
+Build biasa memakai akses tamu. Jalankan `npm run dev -- --mode simulasi` atau `npm run build -- --mode simulasi` lalu `npm run preview` untuk mencoba data uji di `src/simulasi/rak.tsx`. Jangan gunakan mode simulasi di produksi.
+
+1. Pilih **Sudah pernah beli?** atau **Untuk orang tua**, tentukan skenario, lalu **Coba di rak**. Pilihan disimpan di sesi tab. Tidak ada login, transaksi, atau pemulihan sungguhan.
+2. Paket aktif membuka kelima cerita teks. Paket kedaluwarsa mengunci kembali tanpa menghapus bintang. Pada simulasi gagal, cerita gratis tetap tersedia dan **Coba lagi** memuat paket aktif.
+3. Kembali ke tamu untuk menguji tautan langsung seperti `/main/paus#ketik`. Muat ulang rute memerlukan fallback SPA ke `index.html`.
+
+### Integrasi berikutnya dengan WEB-BE
+
+`AksesProvider` menerima fungsi asinkron `muat(signal)`. Adaptor sesi perlu memetakan hak dari server ke nomor cerita dengan status `aktif` atau `kedaluwarsa`. Tamu dan akun tanpa hak menghasilkan koleksi kosong. Kegagalan permintaan harus ditolak agar pengguna bisa mencoba lagi. Hak personalisasi terpisah dari hak judul.
+
+Saat login Google tersedia, hubungkan `/orang-tua?pulihkan` ke pemeriksaan pembelian untuk akun yang sama. Muat ulang hak setelah perubahan sesi, pembayaran, refund, atau masa aktif berakhir. Server harus memeriksa sesi, hak per cerita dan akses aset premium pada setiap permintaan. Saat ini bundel masih memuat aset, pemeriksaan di klien hanya mengatur navigasi. Bintang memakai penyimpanan lokal lama dan belum dipisahkan per akun.
+
+### Bermain
+
+- Klik sampul cerita untuk mulai, melanjutkan aksi pertama yang belum selesai, atau mengulang dari awal setelah sembilan aksi tuntas. Peta aksi setiap cerita yang dapat dimainkan memungkinkan anak memilih rintangan tertentu. Tautan `/main#ketik` tetap memulai perkenalan.
 - Beranda dan peta bisa dibuka dalam kedua orientasi. Bermainlah dalam posisi mendatar. Saat layar tegak, permainan dan suara berhenti sementara. Putar kembali untuk melanjutkan dari huruf yang sama.
-- Progres disimpan di `pk:progres` untuk Berburu Kue, `pk:progres:layangan` untuk Layangan Merah, `pk:progres:paus` untuk Paus Kecil, dan `pk:progres:bintang` untuk Bintang Kecil pada peramban ini. Satu aksi yang sudah selesai bernilai satu bintang. Kata latihan lama tetap tersimpan dan tidak memengaruhi hitungan. Huruf dalam aksi yang belum selesai tidak tersimpan setelah memuat ulang.
+- Progres disimpan di `pk:progres` untuk Berburu Kue, `pk:progres:layangan` untuk Layangan Merah, `pk:progres:paus` untuk Paus Kecil, dan `pk:progres:bintang` untuk Bintang Kecil, serta kunci berakhiran `kereta`, `konser`, dan `naga` pada peramban ini. Satu aksi yang sudah selesai bernilai satu bintang. Kata latihan lama tetap tersimpan dan tidak memengaruhi hitungan. Huruf dalam aksi yang belum selesai tidak tersimpan setelah memuat ulang.
 - Setiap adegan menampilkan dialog sebelum kata dan papan ketik muncul otomatis. **Lanjut** mempercepat dialog. Gunakan keyboard fisik atau papan ketik di layar.
 - Dalam Berburu Kue, setelah perkenalan, kamera menyusuri lintasan sampai ke kue di bendera merah lalu kembali ke Kiko dan Bubu. Jika pengurangan gerak aktif, tujuan ditampilkan tanpa pergeseran kamera.
 - Ketik **DORONG** sekali agar batu menggelinding, **LOMPAT** untuk melewati balok, lalu **JEMBATAN** untuk memasang delapan papan. Setelah melewati kucing tidur, hidupkan kincir dan buka kunci lift. Naik ke puncak, lari ke bendera lalu menari di pesta kue stroberi.

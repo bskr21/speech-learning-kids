@@ -12,7 +12,10 @@ const nav = [
 export default function Layout() {
   const { pathname } = useLocation()
   const utama = useRef<HTMLElement>(null)
+  const sebelumnya = useRef(pathname)
   useEffect(() => {
+    if (sebelumnya.current === pathname) return
+    sebelumnya.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
   }, [pathname])
@@ -26,7 +29,7 @@ export default function Layout() {
         Lewati ke konten
       </a>
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 px-3 py-2 min-[640px]:justify-between">
-        <Link to="/" className="flex items-center gap-1 font-judul text-2xl font-extrabold"><span aria-hidden="true"><Kiko className="w-10" senang /></span>Petualangan Kata</Link>
+        <Link to="/" className="flex min-h-11 items-center gap-1 font-judul text-2xl font-extrabold"><span aria-hidden="true"><Kiko className="w-10" senang /></span>Petualangan Kata</Link>
         <nav aria-label="Menu utama">
           <ul className="flex flex-wrap justify-center text-sm lg:text-lg font-bold">
             {nav.map((n) => (
@@ -49,7 +52,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm">
-        <nav aria-label="Tautan hukum" className="flex gap-x-5 underline">
+        <nav aria-label="Tautan hukum" className="flex gap-x-5 underline [&>a]:flex [&>a]:min-h-11 [&>a]:items-center">
           <Link to="/privasi">Privasi</Link>
           <Link to="/ketentuan">Ketentuan</Link>
         </nav>
