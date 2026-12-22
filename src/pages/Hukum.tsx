@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { simulasi, tersedia } from '../lib/layanan'
 
 function Halaman({ judul, children }: { judul: string; children: ReactNode }) {
   return (
@@ -17,6 +18,13 @@ export function Privasi() {
       <p>Petualangan Kata dibuat untuk anak-anak, jadi kami mengumpulkan data sesedikit mungkin.</p>
       <H>Yang kami simpan</H>
       <p>Pengaturan huruf, nama panggilan opsional, dan progres (kata yang selesai, bintang) disimpan di peramban perangkat Anda lewat <code>localStorage</code>. Data ini tidak dikirim ke server kami dan bisa dihapus lewat pengaturan peramban.</p>
+      {tersedia && <>
+        <H>Akun orang tua dan masukan</H>
+        {simulasi ? <p>Ini simulasi. Peramban menyimpan pilihan akun uji dalam cookie sesi. Server uji hanya menerima penanda percobaan saat Anda mengirim masukan. Komentar dan email tidak dikirim.</p> :
+          <p>Setelah orang tua masuk dengan Google, cookie sesi digunakan untuk memeriksa akses. Email akun ditampilkan agar Anda bisa mengenali akun yang aktif. Keluar setelah menggunakan perangkat bersama.</p>}
+        {!simulasi && <p>Anda dapat memberi masukan tanpa masuk. Kami menerima kategori, komentar serta cerita dan misi jika dipilih. Email balasan hanya dikirim jika Anda mengisinya.</p>}
+        <p>Jangan sertakan nama atau data pribadi anak. Isian yang belum terkirim akan hilang saat Anda meninggalkan halaman.</p>
+      </>}
       <H>Mikrofon dan suara</H>
       <p>Panduan ditampilkan sebagai teks. Nama panggilan hanya muncul di layar. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
       <H>Pelacakan</H>

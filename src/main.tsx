@@ -4,7 +4,7 @@ import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AksesProvider } from './lib/AksesProvider'
 import { keluarga } from './simulasi/keluarga'
-import { muatSimulasi } from './simulasi/rak'
+import { muatSesi, tersedia } from './lib/layanan'
 import Layout from './components/Layout'
 import { PengaturanProvider } from './lib/settings'
 import Beranda from './pages/Beranda'
@@ -19,7 +19,7 @@ const Router = keluarga ? HashRouter : BrowserRouter
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PengaturanProvider>
-      <AksesProvider muat={import.meta.env.MODE === 'simulasi' ? muatSimulasi : keluarga?.muat}>
+      <AksesProvider muat={tersedia ? muatSesi : keluarga?.muat}>
         <Router>
           <Routes>
             <Route element={<Layout />}>

@@ -1,0 +1,45 @@
+body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac); }
+.orang-tua { padding-block: 1rem; line-height: 1.55; }
+.orang-tua h1 { font: 800 clamp(2rem,5vw,3rem)/1.15 var(--font-judul); text-shadow: 0 2px white; }
+.orang-tua h2 { font: 800 1.65rem/1.2 var(--font-judul); margin-bottom: .4rem; }
+.buku-keluarga { display: grid; overflow: clip; }
+.akun {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: .85rem; padding: 1.25rem; background: #fff0c0; min-width: 0;
+}
+.akun h2 { margin: 0; }
+.bukit-akun {
+  display: flex; align-items: end; justify-content: center;
+  margin: -1.25rem -1.25rem 0; align-self: stretch; padding: .7rem 0 .25rem;
+  background: radial-gradient(ellipse 78% 28% at 50% 101%, #fff0c0 99%, transparent),
+    radial-gradient(circle at 75% 42%, #ffdb65 12%, transparent 12.5%), linear-gradient(#80d8ff, #e6fbff);
+}
+.bukit-akun svg { width: clamp(5rem,10vw,7rem); }
+.bukit-akun svg + svg { width: clamp(4rem,8vw,5.5rem); margin-left: -1rem; }
+.pilihan-keluarga { padding: .6rem 1rem; align-self: center; }
+.pilihan-keluarga > div { border-bottom: 1px dashed #b4a88e; }
+.baris {
+  display: flex; width: 100%; align-items: center; gap: .8rem; min-height: 4.4rem; text-align: left;
+  font: 800 clamp(1.15rem,3vw,1.4rem)/1.2 var(--font-judul); cursor: pointer;
+}
+.baris:hover { text-decoration: underline; }
+.baris span { margin-left: auto; font-size: 1.6rem; }
+.baris svg {
+  width: 2.55rem; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round;
+  border-radius: 50%; padding: .55rem; background: #98dcff;
+}
+.pilihan-keluarga > :nth-child(2) svg { background: #ffc1af; }
+.pilihan-keluarga > :nth-child(3) svg { background: #c5ec96; }
+.pilihan-keluarga > :nth-child(4) svg { background: #e2cff7; }
+#masukan { scroll-margin-top: 2rem; }
+.form-masukan { display: grid; margin-top: 1rem; gap: 1rem; }
+.form-masukan label { font-weight: 800; min-width: 0; }
+.form-masukan :is(select, input, textarea) {
+  display: block; width: 100%; min-height: 3rem; padding: .55rem; background: white; color: var(--color-tinta);
+  border: 2px solid #716681; border-radius: .7rem; margin-top: .25rem; font-weight: 400;
+}
+@media (min-width: 48rem) {
+  .buku-keluarga { grid-template-columns: 2fr 3fr; }
+  .pilihan-keluarga { padding: 1rem 2rem; }
+  .baris { min-height: 5rem; }
+}
