@@ -29,7 +29,7 @@ it('memisahkan tombol dengar gratis dari checkbox kustom nama', () => {
   expect(html).toContain('Order Nama Kustom')
   expect(html).toContain('Tambah kustom nama')
   expect(html).toContain('Rp0')
-  expect(html).not.toMatch(/pengembalian dana|ElevenLabs|audio nama|<form|checked=/i)
+  expect(html).not.toMatch(/Dengarkan gratis|Memutar contoh|pengembalian dana|ElevenLabs|audio nama|<form|checked=/i)
 })
 
 it('mengarahkan akun tanpa kustom nama ke pilihan tanpa membeli otomatis', () => {
@@ -60,3 +60,13 @@ it.each([['diproses', 'Sapaan sedang dibuat'], ['siap', 'Sapaan siap']] as const
     expect(html).not.toContain('placeholder="Contoh, Kenzra"')
   },
 )
+
+it.each([true, false])('menawarkan pengelolaan saat sapaan siap, digunakan %s', digunakan => {
+  akun({ idAkun: 'uji', audio: 'siap', sapaan: { id: 'contoh', digunakan } })
+  const html = halaman('/orang-tua?bagian=nama')
+  expect(html).toContain(digunakan ? 'Jangan gunakan nama' : 'Gunakan nama lagi')
+  expect(html).toContain('Hapus nama kustom')
+  expect(html).toContain('Rp50.000 lagi')
+  expect(html).toContain('Ya, hapus permanen')
+  expect(halaman('/orang-tua/paket?audio=1')).not.toContain('Tambah kustom nama')
+})

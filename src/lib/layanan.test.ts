@@ -80,3 +80,16 @@ it.each([new Response('ok'), Response.json({ diterima: false }), Response.json({
   balas(res)
   await expect(kirimMasukan(isiMasukan(form(draf))!, 'id')).rejects.toThrow()
 })
+
+it('membatasi sesi pada ID dan pilihan penggunaan sapaan yang sudah siap', async () => {
+  const sapaan = { id: 'klip-1', digunakan: false, namaLengkap: 'Contoh' }
+  balas(Response.json({ ...akun, audio: 'siap', sapaan }))
+  expect((await muat()).sapaan).toEqual({ id: 'klip-1', digunakan: false })
+  balas(Response.json({ ...akun, audio: 'diproses', sapaan }))
+  expect((await muat()).sapaan).toBeUndefined()
+})
+
+it.each([null, { id: '', digunakan: false }, { id: '1', digunakan: 'false' }])('menolak pengaturan sapaan rusak %#', async sapaan => {
+  balas(Response.json({ ...akun, audio: 'siap', sapaan }))
+  await expect(muat()).rejects.toThrow()
+})

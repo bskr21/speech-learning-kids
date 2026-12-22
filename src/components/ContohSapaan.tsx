@@ -35,7 +35,6 @@ export default function ContohSapaan() {
 
   return <div>
     <h2>Contoh nama sapaan di dalam cerita</h2>
-    <p>Dengarkan gratis. Memutar contoh tidak menambah pesanan.</p>
     <div className="pilih-sapaan" role="group" aria-label="Dengarkan contoh sapaan">
       {contoh.map(({ label, suara }) => <button key={label} type="button"
         aria-label={(aktif === suara ? 'Hentikan contoh ' : 'Putar contoh ') + label}

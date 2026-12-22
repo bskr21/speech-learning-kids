@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { aksiPaus } from '../data/paus'
 import { cerita } from '../components/DaftarSampul'
 import { Paus } from '../components/Sampul'
@@ -29,6 +29,7 @@ function Cuplikan() {
 }
 
 export default function Paket() {
+  const { state } = useLocation()
   const { akses } = useAkses()
   const [params, setParams] = useSearchParams()
   const akun = akses.status === 'siap' ? akses : undefined
@@ -79,8 +80,9 @@ export default function Paket() {
         })}
         {!keluarga && <section className="audio-nama" aria-labelledby="audio">
           <h2 id="audio" tabIndex={-1}>Order Nama Kustom</h2>
+          {akun?.idAkun && state?.dihapus === akun.idAkun && !akun.audio && <p role="status" className="font-extrabold">Nama kustom dan rekaman sudah dihapus. Cerita Anda tetap tersedia.</p>}
           {akun?.audio ? <>
-            <p>Kustom nama sudah aktif untuk akun ini.</p>
+            <p>{akun.sapaan?.digunakan === false ? 'Nama tersimpan. Gunakan lagi kapan saja secara gratis.' : 'Akun ini sudah memiliki kustom nama.'}</p>
             <Link className="tombol mt-3" to="/orang-tua?bagian=nama#atur-nama">Atur Nama Sapaan</Link>
           </> : <>
             <p>Cukup order 1x dan bisa langsung digunakan di seluruh cerita yang dibeli.</p>

@@ -47,6 +47,7 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
         <button className="tombol polos" onClick={() => pilih('kosong')}>Akun 2 · Belum beli</button>
         <button className="tombol polos" onClick={() => pilih('satuan')}>Akun 3 · Punya 1 cerita</button>
         <button className="tombol polos" onClick={() => pilih('nama')}>Akun 4 · Nama di layar</button>
+        <button className="tombol polos" onClick={() => pilih('siap')}>Akun 5 · Sapaan siap</button>
         <button className="tombol polos" onClick={() => pilih('kedaluwarsa')}>Masa main habis</button>
         <button className="tombol polos" onClick={() => pilih('gagal')}>Coba saat internet putus</button>
         <button className="min-h-11 cursor-pointer underline" onClick={() => {

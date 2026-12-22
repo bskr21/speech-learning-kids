@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { klipNama } from '../lib/audioNama'
+import netral from '../assets/sapaan-netral.mp3'
 
-export default function SuaraNama() {
+export default function SuaraNama({ gunakanNama }: { gunakanNama: boolean }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [main, setMain] = useState(false)
   const [gagal, setGagal] = useState(false)
@@ -22,8 +23,8 @@ export default function SuaraNama() {
     }
   }, [])
   return <>
-    <audio ref={audio} src={klipNama} preload="none" onPlay={() => setMain(true)} onPause={() => setMain(false)} />
-    <button type="button" className="tombol polos" aria-label={main ? 'Hentikan sapaan' : 'Putar sapaan nama'}
+    <audio ref={audio} src={gunakanNama ? klipNama : netral} preload="none" onPlay={() => setMain(true)} onPause={() => setMain(false)} />
+    <button type="button" className="tombol polos" aria-label={main ? 'Hentikan sapaan' : gunakanNama ? 'Putar sapaan nama' : 'Putar sapaan tanpa nama'}
       onClick={() => {
         const klip = audio.current!
         setGagal(false)

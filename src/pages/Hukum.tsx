@@ -29,8 +29,8 @@ export function Privasi() {
       <H>Mikrofon dan suara</H>
       <p>Panduan ditampilkan sebagai teks. Nama untuk teks tersimpan terpisah dari audio. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
       {layananAudio && <p>{simulasi
-        ? 'Simulasi memakai rekaman contoh. Nama lengkap dan panggilan yang Anda ketik untuk sapaan tidak dikirim atau disimpan. Server uji mencatat pilihan pembelian dan waktu mulai simulasi di cookie selama 30 menit.'
-        : 'Saat wali menyetujui pembuatan audio, nama lengkap dan panggilan dikirim melalui server ke ElevenLabs untuk membuat sapaan di cerita yang dibeli.'}</p>}
+        ? 'Simulasi memakai rekaman contoh. Nama lengkap dan panggilan yang Anda ketik untuk sapaan tidak dikirim atau disimpan. Server uji mencatat pilihan pembelian, waktu mulai dan status sapaan di cookie selama 30 menit.'
+        : 'Saat wali menyetujui pembuatan audio, nama lengkap dan panggilan dikirim melalui server ke ElevenLabs untuk membuat sapaan di cerita yang dibeli. Nama dan rekaman tetap tersimpan di akun saat sapaan dinonaktifkan. Anda bisa menghapus keduanya lewat Atur Nama Sapaan.'}</p>}
       <H>Pelacakan</H>
       <p>Kami tidak memakai layanan pihak lain untuk melacak aktivitas atau menampilkan iklan.</p>
       <H>Anak-anak</H>

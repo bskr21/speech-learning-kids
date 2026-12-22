@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import SapaanSiap from './SapaanSiap'
 import { buatAudio, klipNama, layananAudio } from '../lib/audioNama'
 import { useAkses } from '../lib/AksesProvider'
 import { simulasi } from '../lib/layanan'
@@ -91,7 +92,10 @@ export default function AudioNama() {
         <p role="status" className="my-3 font-extrabold">{simulasi && 'Simulasi · '}Sapaan sedang dibuat. Biasanya 1–2 menit.</p>
         <p>Anda bisa tetap bermain. Status diperbarui otomatis.</p>
         <button className="min-h-11 cursor-pointer font-bold underline" onClick={() => cobaLagi()}>Cek status</button>
-      </> : status === 'siap' ? <>
+      </> : status === 'siap' && akses.sapaan ?
+        <SapaanSiap key={akses.idAkun + ':' + akses.sapaan.id} idAkun={akses.idAkun}
+          idSapaan={akses.sapaan.id} digunakan={akses.sapaan.digunakan} />
+      : status === 'siap' ? <>
         <p role="status" className="my-3 font-extrabold">{simulasi ? 'Sapaan contoh siap.' : 'Sapaan siap.'} Pilih tombol suara di cerita yang dibeli.</p>
         <audio aria-label="Dengarkan sapaan nama" controls preload="none" className="w-full" src={klipNama} />
       </> : <>

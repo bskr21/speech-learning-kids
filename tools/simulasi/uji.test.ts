@@ -80,3 +80,52 @@ it('hanya mengaktifkan audio sesudah simulasi lunas dan menjaga satu proses per 
   const selesai = aktif + '; uji_audio_uji2=' + (Date.now() - 61000)
   expect((await (await kirim('sesi', selesai)).json()).audio).toBe('siap')
 })
+
+const pengaturan = { idAkun: 'uji6', idSapaan: 'contoh', tindakan: 'jeda' }
+const hapus = { ...pengaturan, tindakan: 'hapus', konfirmasi: true }
+const orderNama = { ...isi, idAkun: 'uji6', audio: true, cerita: [], total: 50000 }
+
+it('menyimpan kedua nama saat jeda dan mengaktifkan kembali tanpa pesanan baru', async () => {
+  const sesi = cookie(await kirim('masuk&akun=siap', '', {}))
+  const jeda = sesi + '; ' + cookie(await kirim('kelola', sesi, pengaturan))
+  expect((await (await kirim('sesi', jeda)).json()).sapaan).toEqual({ id: 'contoh', digunakan: false })
+  expect(await (await kirim('kelola', jeda)).json()).toMatchObject({ namaLengkap: 'Kenzra', namaPanggilan: 'Ken' })
+  expect((await kirim('pesan', jeda, orderNama)).status).toBe(409)
+  const aktif = sesi + '; ' + cookie(await kirim('kelola', jeda, { ...pengaturan, tindakan: 'aktifkan' }))
+  expect((await (await kirim('sesi', aktif)).json()).sapaan).toEqual({ id: 'contoh', digunakan: true })
+})
+
+it('memerlukan sesi, rekaman siap, pemilik, ID rekaman dan konfirmasi yang benar', async () => {
+  const sesi = cookie(await kirim('masuk&akun=siap', '', {}))
+  expect((await kirim('kelola', '', hapus)).status).toBe(401)
+  expect((await kirim('kelola', sesi + '; uji_audio_uji6=' + Date.now(), hapus)).status).toBe(409)
+  expect((await kirim('kelola', sesi, { ...hapus, idAkun: 'uji' })).status).toBe(409)
+  expect((await kirim('kelola', sesi, { ...hapus, idSapaan: 'lain' })).status).toBe(409)
+  expect((await kirim('kelola', sesi, { ...hapus, konfirmasi: false })).status).toBe(400)
+  expect((await kirim('kelola', sesi, { ...hapus, tindakan: 'lain' })).status).toBe(400)
+})
+
+it('menghapus hanya sapaan, menjaga cerita dan mensyaratkan pelunasan Rp50.000 untuk membuat lagi', async () => {
+  const sesi = cookie(await kirim('masuk&akun=siap', '', {}))
+  const idSapaan = String(Date.now() - 61000)
+  const selesai = sesi + '; uji_beli_uji6=audio-5; uji_audio_uji6=' + idSapaan
+  const hasil = await kirim('kelola', selesai, { ...hapus, idSapaan })
+  expect(hasil.status).toBe(204)
+  const tanpa = [sesi, ...hasil.headers.getSetCookie().map(c => c.split(';')[0])].join('; ')
+  const hak = await (await kirim('sesi', tanpa)).json()
+  expect(hak.koleksi).toEqual({ 3: 'aktif', 4: 'aktif', 5: 'aktif' })
+  expect(hak.audio).toBeUndefined()
+  expect(hak.sapaan).toBeUndefined()
+  expect((await kirim('kelola', tanpa)).status).toBe(409)
+  expect((await kirim('kelola', tanpa, { ...pengaturan, tindakan: 'aktifkan' })).status).toBe(409)
+  expect((await kirim('audio', tanpa, orderNama)).status).toBe(403)
+  const pesan = await kirim('pesan', tanpa, orderNama)
+  expect(pesan.status).toBe(201)
+  const { id } = await pesan.json()
+  const lunas = await kirim('kasir&id=' + id + '&lunas=1', tanpa + '; ' + cookie(pesan), orderNama)
+  expect(lunas.status).toBe(204)
+  expect(lunas.headers.getSetCookie()).toContainEqual(expect.stringMatching(/^uji_audio_uji6=;.*Max-Age=0/))
+  const baru = sesi + '; ' + cookie(lunas)
+  expect(await (await kirim('sesi', baru)).json()).toMatchObject({ audio: 'baru', koleksi: { 5: 'aktif' } })
+  expect((await kirim('kelola', baru, hapus)).status).toBe(409)
+})

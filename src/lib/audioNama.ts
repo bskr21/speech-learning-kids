@@ -23,3 +23,32 @@ export async function buatAudio(idAkun: string, lengkap: string, panggilan: stri
   if (res.status !== 202 || (await res.json()).idAkun !== idAkun) throw new Error('Gagal membuat audio')
   return 'diterima'
 }
+
+const pengaturan = simulasi ? '/api/uji?aksi=kelola' : '/api/audio-nama/pengaturan'
+export type Tindakan = 'jeda' | 'aktifkan' | 'hapus'
+
+// Kedua nama hanya diminta saat orang tua membuka pengaturan.
+export async function bacaSapaan(idAkun: string, idSapaan: string, signal: AbortSignal) {
+  if (!layananAudio) throw new Error('Layanan belum tersedia')
+  const res = await fetch(pengaturan, {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+  })
+  if (!res.ok) throw new Error('Sapaan belum tersedia')
+  const data = await res.json()
+  const lengkap = validasiNama(data.namaLengkap, 'lengkap').nama
+  const panggilan = validasiNama(data.namaPanggilan).nama
+  if (data.idAkun !== idAkun || data.idSapaan !== idSapaan || !lengkap || !panggilan) {
+    throw new Error('Periksa akun dan sapaan')
+  }
+  return { lengkap, panggilan }
+}
+
+export async function kelolaSapaan(idAkun: string, idSapaan: string, tindakan: Tindakan, kunci: string) {
+  if (!layananAudio) throw new Error('Layanan belum tersedia')
+  const res = await fetch(pengaturan, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000),
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': kunci, ...(simulasi && { 'X-Simulasi': '1' }) },
+    body: JSON.stringify({ idAkun, idSapaan, tindakan, konfirmasi: tindakan === 'hapus' }),
+  })
+  if (res.status !== 204) throw new Error('Perubahan belum dikonfirmasi')
+}

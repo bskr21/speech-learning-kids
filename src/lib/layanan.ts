@@ -37,7 +37,7 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
   })
   if (res.status === 401) return { koleksi: {} }
   if (!res.ok) throw new Error('Sesi tidak tersedia')
-  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio } = await res.json()
+  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio, sapaan } = await res.json()
   if (typeof idAkun !== 'string' || !/^[\w-]{1,128}$/.test(idAkun) ||
     typeof email !== 'string' || !email.includes('@') ||
     !Number.isSafeInteger(berlakuHingga) ||
@@ -46,7 +46,14 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
     throw new Error('Data sesi tidak lengkap')
   }
   if (berlakuHingga <= Date.now()) return { koleksi: {} }
-  return { idAkun, email, berlakuHingga, koleksi, hakNama, audio }
+  const sesi: HakKeluarga = { idAkun, email, berlakuHingga, koleksi, hakNama, audio }
+  if (audio === 'siap' && sapaan !== undefined) {
+    if (typeof sapaan?.id !== 'string' || !/^[\w-]{1,128}$/.test(sapaan.id) || typeof sapaan.digunakan !== 'boolean') {
+      throw new Error('Status sapaan tidak valid')
+    }
+    sesi.sapaan = { id: sapaan.id, digunakan: sapaan.digunakan }
+  }
+  return sesi
 }
 
 export async function keluar() {

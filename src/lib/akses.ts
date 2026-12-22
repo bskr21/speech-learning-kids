@@ -14,6 +14,7 @@ export interface HakKeluarga {
   berlakuHingga?: number
   hakNama?: Hak
   audio?: StatusAudio
+  sapaan?: { id: string, digunakan: boolean }
 }
 export type Akses =
   | ({ status: 'siap' } & HakKeluarga)

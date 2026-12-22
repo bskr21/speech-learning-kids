@@ -33,7 +33,7 @@ export default function NamaPanggilan({ akses }: { akses: Akses }) {
     <p id="info-nama">Gunakan 1–16 karakter. Hindari nama lengkap. Nama hanya tersimpan untuk akun ini di browser ini. Di HP baru, isi lagi namanya.</p>
     <div className="flex flex-wrap gap-4">
       <button className="tombol">{nama ? 'Simpan perubahan' : 'Simpan nama'}</button>
-      {nama && <button type="button" className="min-h-11 cursor-pointer font-bold underline" onClick={() => ubah(null)}>Hapus nama</button>}
+      {nama && <button type="button" className="min-h-11 cursor-pointer font-bold underline" onClick={() => ubah(null)}>Hapus nama di layar</button>}
     </div>
     <div><p id="salah-nama" role="alert">{salah}</p><p role="status">{pesan}</p></div>
   </form>
