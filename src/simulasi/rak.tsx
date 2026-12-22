@@ -1,51 +1,54 @@
-import { useState } from 'react'
-import type { HakKeluarga } from '../lib/akses'
+import { useRef, useState } from 'react'
+import { useAkses } from '../lib/AksesProvider'
 
-// Hanya di build --mode simulasi. Pilihan uji berlaku di tab ini saja.
-const kunci = 'simulasi:rak'
-const paket = [3, 4, 5, 6, 7]
+export function PilihAkun({ ganti }: { ganti: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const { cobaLagi } = useAkses()
+  const [pesan, setPesan] = useState('')
+  const [sibuk, setSibuk] = useState(false)
 
-export async function muatSimulasi(signal: AbortSignal): Promise<HakKeluarga> {
-  await new Promise(resolve => setTimeout(resolve, 350))
-  signal.throwIfAborted()
-  const pilihan = sessionStorage.getItem(kunci)
-  if (pilihan === 'gagal') {
-    sessionStorage.setItem(kunci, 'aktif')
-    throw new Error('Simulasi koneksi terputus')
-  }
-  if (pilihan === 'aktif' || pilihan === 'kedaluwarsa') {
-    return {
-      koleksi: Object.fromEntries(paket.map(n => [n, pilihan])),
-      idAkun: 'uji', hakNama: pilihan,
+  async function pilih(akun: string) {
+    setSibuk(true)
+    try {
+      const res = await fetch('/api/uji?aksi=masuk&akun=' + akun, {
+        method: 'POST', headers: { 'X-Simulasi': '1' }, signal: AbortSignal.timeout(12000),
+      })
+      if (res.status !== 204) throw new Error()
+      if (akun === 'aktif') {
+        try { localStorage.setItem('pk:nama:uji', 'Awan') } catch { /* Nama opsional. */ }
+      }
+      cobaLagi()
+    } catch { setPesan('Gagal memilih akun uji. Coba lagi.') }
+    finally {
+      dialog.current?.close()
+      setSibuk(false)
     }
   }
-  return { koleksi: {} }
-}
 
-export function SimulasiRak() {
-  const [awal] = useState(() => {
-    try { return sessionStorage.getItem(kunci) ?? 'tamu' } catch { return 'tamu' }
-  })
-  const [gagal, setGagal] = useState(false)
-  return (
-    <form className="mt-4 flex flex-wrap items-center gap-3" onSubmit={e => {
-      e.preventDefault()
-      try {
-        const akun = String(new FormData(e.currentTarget).get('akun'))
-        if (akun === 'aktif') localStorage.setItem('pk:nama:uji', 'Awan')
-        sessionStorage.setItem(kunci, akun)
-        window.location.assign('/')
-      } catch { setGagal(true) }
-    }}>
-      <label htmlFor="akun" className="font-bold">Simulasi akses</label>
-      <select defaultValue={awal} id="akun" name="akun" className="min-h-12 max-w-full rounded-xl border-2 bg-white px-2">
-        <option value="tamu">Tamu</option>
-        <option value="aktif">Paket aktif · nama contoh Awan</option>
-        <option value="kedaluwarsa">Paket kedaluwarsa</option>
-        <option value="gagal">Gagal sekali, lalu aktif</option>
-      </select>
-      <button className="tombol">Coba di rak</button>
-      {gagal && <p role="alert">Izinkan penyimpanan sesi untuk mencoba simulasi.</p>}
-    </form>
-  )
+  return <>
+    <button className={ganti ? 'tombol polos' : 'tombol'} onClick={() => {
+      setPesan('')
+      dialog.current?.showModal()
+    }}>{ganti ? 'Ganti akun' : 'Masuk dengan Google'}</button>
+    <dialog className="kartu m-auto max-h-[90dvh] w-[min(92vw,25rem)] p-5 text-tinta backdrop:bg-tinta/60"
+      aria-labelledby="akun-uji" ref={dialog} onCancel={e => {
+        if (sibuk) e.preventDefault()
+        else setPesan('Login dibatalkan.')
+      }}>
+      <h2 id="akun-uji">Pilih akun contoh</h2>
+      <p>Anda tidak perlu login ke Google.</p>
+      <fieldset className="mt-4 grid gap-4" disabled={sibuk}>
+        <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · Punya 5 cerita</button>
+        <button className="tombol polos" onClick={() => pilih('kosong')}>Akun 2 · Belum beli</button>
+        <button className="tombol polos" onClick={() => pilih('satuan')}>Akun 3 · Punya 1 cerita</button>
+        <button className="tombol polos" onClick={() => pilih('kedaluwarsa')}>Masa main habis</button>
+        <button className="tombol polos" onClick={() => pilih('gagal')}>Coba saat internet putus</button>
+        <button className="min-h-11 cursor-pointer underline" onClick={() => {
+          dialog.current?.close()
+          setPesan('Login dibatalkan.')
+        }}>Batal</button>
+      </fieldset>
+    </dialog>
+    {pesan && <p role="status">{pesan}</p>}
+  </>
 }

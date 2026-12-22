@@ -38,9 +38,9 @@ export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
   return (
     <section className="jalur kartu" aria-labelledby="jalur">
       <div className="pengantar">
-        <h2 className="judul-bab" id="jalur">Peta aksi</h2>
+        <h2 className="judul-bab" id="jalur">Peta misi</h2>
         <p>{cerita.tujuan}</p>
-        <strong>{jumlah}/{aksi.length} aksi</strong>
+        <strong>{jumlah}/{aksi.length} misi</strong>
       </div>
       <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{!berikut ? 'Main lagi' : jumlah ? 'Lanjut bermain' : 'Mulai bermain'} →</button>
       <div className="tingkat">
@@ -271,8 +271,8 @@ export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadi
               hujan ? (selesai ? 'Konser kebun' : cerita.wilayah[Math.floor(nomor / 3)]) :
               malam ? (selesai ? 'Salam selamat tidur' : cerita.wilayah[Math.floor(nomor / 3)]) :
               laut ? (selesai ? 'Hujan pelangi' : cerita.wilayah[Math.floor(nomor / 3)]) :
-              cerita === layangan ? (selesai ? 'Pesta layangan' : pengantar === 'tujuanLayang' ? '9 aksi menuju langit' : cerita.wilayah[Math.floor(nomor / 3)]) :
-              pengantar === 'kue' ? `${aksi.length} aksi menuju kue stroberi` :
+              cerita === layangan ? (selesai ? 'Pesta layangan' : pengantar === 'tujuanLayang' ? '9 misi menuju langit' : cerita.wilayah[Math.floor(nomor / 3)]) :
+              pengantar === 'kue' ? `${aksi.length} misi menuju kue stroberi` :
               selesai ? 'Pesta kue stroberi' : 'Menuju kue stroberi'}</p>
             <ol aria-label="Perjalanan">
               {aksi.map((a, i) => <li key={a.kata} aria-current={i === nomor ? 'step' : undefined}>
@@ -289,7 +289,7 @@ export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadi
             {pengantar ? 'Lanjut' : rel ? 'Parade' : hujan ? 'Konser' : malam ? 'Salam' : 'Pesta'} →
           </button>
         </div>
-      ) : <div className="papan-ketik" role="group" aria-label="Papan ketik">
+      ) : <div className="papan-ketik" role="group" aria-label="Keyboard">
         <p className="sr-only" aria-live="polite">{selesai ? gerak.hasil : `Huruf berikutnya ${tampil(target)}`}</p>
         {baris.map(teks =>
           <div key={teks}>

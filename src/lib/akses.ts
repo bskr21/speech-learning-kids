@@ -8,6 +8,8 @@ export type Koleksi = Readonly<Partial<Record<number, Hak>>>
 export interface HakKeluarga {
   koleksi: Koleksi
   idAkun?: string
+  email?: string
+  berlakuHingga?: number
   hakNama?: Hak
 }
 export type Akses =

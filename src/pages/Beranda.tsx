@@ -54,7 +54,7 @@ function Mainkan({ cerita, hak }: { cerita: Cerita, hak: Status }) {
         {terkunci ? 'Terkunci' : !berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
         <span className="sr-only"> {cerita.judul}{terkunci ? ', info untuk orang tua' : ''}</span>
       </span>
-      <span className="jumlah"><span aria-hidden="true">★</span> {jumlah}/{cerita.aksi.length} aksi</span>
+      <span className="jumlah"><span aria-hidden="true">★</span> {jumlah}/{cerita.aksi.length} misi</span>
     </Link>
   )
 }
@@ -83,10 +83,10 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
         ))}
       </div>
       <div role="status" className="kabar-rak">
-        {akses.status === 'memuat' ? 'Memeriksa koleksi keluarga…'
-          : akses.status === 'gagal' ? 'Koleksi keluarga gagal dimuat. Cerita gratis tetap bisa dimainkan.'
-          : habis && filter !== 'Main gratis' ? 'Akses beberapa cerita sudah berakhir. Bintangmu tetap tersimpan di sini.'
-          : !daftar.length ? 'Belum ada cerita milik keluarga. Yuk, main gratis!'
+        {akses.status === 'memuat' ? 'Sebentar, kami sedang mengecek ceritamu…'
+          : akses.status === 'gagal' ? 'Cerita yang dibeli belum muncul. Kamu tetap bisa main gratis.'
+          : habis && filter !== 'Main gratis' ? 'Masa main beberapa cerita sudah habis. Bintangmu tetap tersimpan di sini.'
+          : !daftar.length ? 'Belum ada cerita yang dibeli di sini. Yuk, main gratis!'
           : <span className="sr-only">{daftar.length} cerita ditampilkan.</span>}
       </div>
       {akses.status === 'gagal' && <button className="tombol mb-5" onClick={() => {
@@ -96,12 +96,12 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
       {!!daftar.length && <ul className="film">
         {daftar.map(item => <Sampul key={item.main.nomor} {...item} />)}
       </ul>}
-      {!!daftar.length && <p className="cara">Ketuk sampul untuk bermain dengan layar mendatar.</p>}
+      {!!daftar.length && <p className="cara">Pilih gambar cerita untuk bermain. Kalau pakai HP, putar ke samping, ya!</p>}
       <div className="bantuan-rak">
         <Link to="/orang-tua">Untuk orang tua</Link>
-        <Link to="/orang-tua?pulihkan">Sudah pernah beli? <strong>Pulihkan pembelian</strong></Link>
+        <Link to="/orang-tua?pulihkan">Sudah pernah beli? <strong>Lihat cerita yang dibeli</strong></Link>
       </div>
-      {import.meta.env.MODE === 'simulasi' && <p className="text-sm font-bold">Simulasi akses · Tanpa transaksi</p>}
+      {import.meta.env.MODE === 'simulasi' && <p className="text-sm font-bold">Versi uji · Tanpa pembayaran</p>}
     </section>
   )
 }
