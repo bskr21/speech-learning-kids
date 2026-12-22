@@ -36,14 +36,14 @@ export default function Masukan({ awal }: { awal?: number }) {
     <h2 ref={judul} tabIndex={-1} id="masukan">Beri masukan</h2>
     {!tersedia ? <p>Pengiriman masukan belum tersedia di versi ini.</p>
       : status === 'selesai' ? <div className="mt-3 space-y-4">
-        <p role="status">{simulasi ? 'Server uji menerima percobaan. Isi masukan tidak dikirim.' : 'Terima kasih! Masukan Anda sudah kami terima.'}</p>
+        <p role="status">{simulasi ? 'Uji kirim berhasil. Komentar dan email tetap di browser Anda.' : 'Terima kasih! Masukan Anda sudah kami terima.'}</p>
         <button className="tombol polos" onClick={() => {
           setStatus('awal')
           setNomor(awal)
           judul.current?.focus()
         }}>Tulis masukan lain</button>
       </div> : <>
-        <p id="ingat">Tanpa login. Jangan tulis nama, sekolah, atau data pribadi anak.</p>
+        <p id="ingat">Anda tidak perlu login. Jangan tulis nama, sekolah, atau data pribadi anak.</p>
         <form onSubmit={kirim} onChange={() => {
           permintaan.current = ''
           setStatus('awal')
@@ -56,13 +56,13 @@ export default function Masukan({ awal }: { awal?: number }) {
               </select>
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label>Cerita (opsional)
+              <label>Cerita (boleh kosong)
                 <select name="cerita" value={nomor || ''} onChange={e => setNomor(Number(e.target.value))}>
                   <option value="">Semua cerita</option>
                   {semuaCerita.map(c => <option key={c.nomor} value={c.nomor}>{c.judul}</option>)}
                 </select>
               </label>
-              <label>Misi (opsional)
+              <label>Misi (boleh kosong)
                 <select key={nomor} name="misi" disabled={!cerita}>
                   <option value="">{cerita ? 'Semua misi' : 'Pilih cerita dulu'}</option>
                   {cerita?.aksi.map((a, i) => <option key={a.kata} value={a.kata}>{i + 1}. {a.kata.toUpperCase()}</option>)}
@@ -73,11 +73,11 @@ export default function Masukan({ awal }: { awal?: number }) {
               <textarea name="komentar" aria-describedby="ingat" maxLength={1000} required rows={4}
                 onInput={e => e.currentTarget.setCustomValidity(e.currentTarget.value.trim() ? '' : 'Tulis komentar Anda.')} />
             </label>
-            <label>Email orang tua untuk balasan (opsional)
+            <label>Email orang tua untuk balasan (boleh kosong)
               <input type="email" name="email" autoComplete="off" maxLength={254} pattern=".+@.+\..+" title="Gunakan alamat lengkap seperti orangtua@example.com" />
             </label>
-            {simulasi && <p>Simulasi hanya mengirim tanda uji. Isi formulir tetap di peramban.</p>}
-            {status === 'gagal' && <p role="alert" className="font-bold text-red-900">Belum ada konfirmasi dari server. Periksa koneksi, lalu coba lagi.</p>}
+            {simulasi && <p>Di versi uji, komentar dan email tidak dikirim.</p>}
+            {status === 'gagal' && <p role="alert" className="font-bold text-red-900">Kami belum bisa memastikan masukan sudah diterima. Cek internet Anda, lalu coba lagi.</p>}
             <div className="flex flex-wrap items-center gap-4">
               <button className="tombol">{status === 'mengirim' ? 'Mengirim…' : status === 'gagal' ? 'Coba lagi' : 'Kirim masukan'}</button>
               <Link className="underline" to="/privasi">Privasi</Link>

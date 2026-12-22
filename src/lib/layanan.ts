@@ -10,7 +10,7 @@ export function tujuanMasuk(params: URLSearchParams) {
   if (params.has('pulihkan')) tujuan.set('pulihkan', '1')
   else if (cerita) tujuan.set('cerita', String(cerita.nomor))
   const bagian = params.get('bagian')
-  if (bagian && ['paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
+  if (bagian && ['pilih', 'paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')
 }
 

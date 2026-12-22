@@ -55,7 +55,7 @@ it('melanjutkan Paus Kecil dan mengulang Bintang Kecil hanya dengan hak masing-m
 
   const habis = galeri({ status: 'siap', koleksi: { 3: 'kedaluwarsa', 4: 'aktif' } })
   expect(habis).toContain('Berakhir')
-  expect(habis).toContain('1/9 aksi')
+  expect(habis).toContain('1/9 misi')
   expect(habis).not.toContain('href="/main/paus')
   expect(habis).toContain('href="/main/bintang#ketik"')
   expect(galeri()).not.toContain('href="/main/bintang')

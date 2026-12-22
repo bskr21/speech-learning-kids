@@ -43,3 +43,22 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
   .pilihan-keluarga { padding: 1rem 2rem; }
   .baris { min-height: 5rem; }
 }
+.pilih-judul {
+  display: flex; align-items: center; gap: .75rem; min-height: 3rem;
+  padding: .4rem .65rem; border-radius: .8rem; font-weight: 800; cursor: pointer;
+}
+.pilih-judul input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-tinta); }
+.pilih-judul:hover { background: #fff0c0; }
+.pilih-judul:has(:checked) { background: var(--color-surya); }
+.daftar-beli li + li { border-top: 1px solid #ded4bb; }
+.main-langsung {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .25rem .5rem; padding-block: .4rem;
+}
+.main-langsung > span {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
+  padding: .25rem 1rem; background: var(--color-surya); border: 2px solid var(--color-tinta);
+  border-radius: 2rem; font: 800 1.1rem/1.2 var(--font-judul);
+}
+.main-langsung > span span { font-size: .7em; }
+.main-langsung:hover strong { text-decoration: underline; }

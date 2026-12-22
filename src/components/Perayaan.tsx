@@ -120,7 +120,7 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" />
           </svg>
-          Ke rak
+          Beranda
         </button>
       </div>
     </section>

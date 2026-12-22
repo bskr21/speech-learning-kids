@@ -17,20 +17,20 @@ export function Privasi() {
     <Halaman judul="Kebijakan Privasi">
       <p>Petualangan Kata dibuat untuk anak-anak, jadi kami mengumpulkan data sesedikit mungkin.</p>
       <H>Yang kami simpan</H>
-      <p>Pengaturan huruf, nama panggilan opsional, dan progres (kata yang selesai, bintang) disimpan di peramban perangkat Anda lewat <code>localStorage</code>. Data ini tidak dikirim ke server kami dan bisa dihapus lewat pengaturan peramban.</p>
+      <p>Browser Anda menyimpan pilihan huruf, nama panggilan jika diisi, kata yang selesai, dan bintang. Kami tidak menerima data ini. Anda bisa menghapusnya lewat pengaturan browser, misalnya Chrome atau Safari.</p>
       {tersedia && <>
         <H>Akun orang tua dan masukan</H>
-        {simulasi ? <p>Ini simulasi. Peramban menyimpan pilihan akun uji dalam cookie sesi. Server uji hanya menerima penanda percobaan saat Anda mengirim masukan. Komentar dan email tidak dikirim.</p> :
-          <p>Setelah orang tua masuk dengan Google, cookie sesi digunakan untuk memeriksa akses. Email akun ditampilkan agar Anda bisa mengenali akun yang aktif. Keluar setelah menggunakan perangkat bersama.</p>}
+        {simulasi ? <p>Di versi uji, browser mengingat akun contoh yang dipilih selama 30 menit. Saat Anda mencoba mengirim masukan, kami hanya menerima tanda bahwa tombol kirim sudah ditekan. Komentar dan email tetap di browser Anda.</p> :
+          <p>Saat Anda masuk dengan Google, kami memakai cookie untuk mengenali akun dan mengecek cerita yang bisa dimainkan. Email Anda muncul di bagian akun. Jika HP atau komputer dipakai bersama, pilih Keluar setelah selesai.</p>}
         {!simulasi && <p>Anda dapat memberi masukan tanpa masuk. Kami menerima kategori, komentar serta cerita dan misi jika dipilih. Email balasan hanya dikirim jika Anda mengisinya.</p>}
         <p>Jangan sertakan nama atau data pribadi anak. Isian yang belum terkirim akan hilang saat Anda meninggalkan halaman.</p>
       </>}
       <H>Mikrofon dan suara</H>
       <p>Panduan ditampilkan sebagai teks. Nama panggilan hanya muncul di layar. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
       <H>Pelacakan</H>
-      <p>Kami tidak memakai analitik atau iklan pihak ketiga.</p>
+      <p>Kami tidak memakai layanan pihak lain untuk melacak aktivitas atau menampilkan iklan.</p>
       <H>Anak-anak</H>
-      <p>Kami menganjurkan anak bermain dengan pendampingan orang dewasa.</p>
+      <p>Sebaiknya orang tua atau wali menemani anak saat bermain.</p>
       <H>Perubahan</H>
       <p>Jika kebijakan ini berubah, halaman ini akan diperbarui.</p>
     </Halaman>
@@ -40,14 +40,14 @@ export function Privasi() {
 export function Ketentuan() {
   return (
     <Halaman judul="Ketentuan Penggunaan">
-      <H>Siapa yang boleh memakai</H>
+      <H>Siapa yang boleh bermain</H>
       <p>Game ini untuk anak-anak yang didampingi orang tua atau wali.</p>
-      <H>Game belajar, bukan terapi</H>
-      <p>Petualangan Kata adalah game belajar dan bukan pengganti terapi wicara atau saran tenaga kesehatan.</p>
+      <H>Tujuan permainan</H>
+      <p>Anak bisa berlatih membaca dan mengetik lewat permainan ini. Permainan ini tidak menggantikan terapi wicara atau saran tenaga kesehatan.</p>
       <H>Tanpa jaminan</H>
       <p>Game disediakan apa adanya.</p>
       <H>Perubahan</H>
-      <p>Ketentuan dapat diperbarui sewaktu-waktu.</p>
+      <p>Kami bisa mengubah ketentuan ini kapan saja.</p>
     </Halaman>
   )
 }

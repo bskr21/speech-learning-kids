@@ -22,7 +22,7 @@ export function Jeda({ namaAnak, judul, lanjut, ulang }: JedaProps) {
       <p>{judul}</p>
       <button className="tombol" onClick={lanjut}>▶ Lanjut bermain</button>
       <button className="tombol polos" onClick={ulang}>↻ Ulangi misi</button>
-      <Link className="tombol polos" to="/" replace>← Kembali ke rak</Link>
+      <Link className="tombol polos" to="/" replace>← Kembali ke beranda</Link>
     </dialog>
   )
 }

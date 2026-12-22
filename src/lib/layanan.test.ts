@@ -6,6 +6,7 @@ afterEach(() => vi.unstubAllGlobals())
 it.each([
   ['pulihkan&login=batal', '/orang-tua?pulihkan=1'],
   ['cerita=3&bagian=nama&token=123', '/orang-tua?cerita=3&bagian=nama'],
+  ['cerita=5&bagian=pilih', '/orang-tua?cerita=5&bagian=pilih'],
   ['bagian=pembelian', '/orang-tua?bagian=pembelian'],
   ['cerita=20&bagian=//example.org&kembali=//example.org', '/orang-tua'],
 ])('hanya meneruskan tujuan internal %s', (query, hasil) => {

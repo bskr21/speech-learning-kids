@@ -17,7 +17,7 @@ import '../components/jalur.css'
 export default function Main({ cerita }: { cerita: Cerita }) {
   const { akses } = useAkses()
   if (bisaMain(cerita, akses)) return <Permainan cerita={cerita} />
-  if (akses.status === 'memuat') return <p role="status">Memeriksa akses cerita…</p>
+  if (akses.status === 'memuat') return <p role="status">Sebentar, kami sedang mengecek ceritamu…</p>
   return <Navigate replace to={akses.status === 'gagal' ? '/' : infoCerita(cerita)} />
 }
 
@@ -56,7 +56,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
       <div className="baris-atas">
         {gerak
           ? <button className="tombol polos" onClick={() => navigasi(rute, { replace: true })}>← Peta</button>
-          : <Link className="tombol polos" to="/">← Pilih cerita</Link>}
+          : <Link className="tombol polos" to="/">← Daftar cerita</Link>}
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
           {gerak ? `${nama} · ${indeks + 1}/${aksi.length}` : judulCerita}
         </h1>
@@ -65,7 +65,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
           <button
             type="button"
             className="tombol polos kapital"
-            aria-label="Huruf kapital"
+            aria-label="Huruf besar"
             aria-pressed={p.kapital === 'KAPITAL'}
             onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
           >
@@ -116,8 +116,8 @@ function BatasLayar({ mendatar, children }: { mendatar: boolean; children: React
             <path d="M78 45v10M23 19Q44 -6 70 15M70 2V16H56" />
           </svg>
           <h1 className="judul-bab">Putar layar untuk bermain</h1>
-          <p>Gunakan posisi mendatar atau perlebar jendela. Permainan akan dilanjutkan dari sini.</p>
-          <Link className="tombol mt-4" to="/">Kembali ke rak</Link>
+          <p>Putar HP ke samping atau perbesar layar. Kamu bisa lanjut dari sini.</p>
+          <Link className="tombol mt-4" to="/">Kembali ke beranda</Link>
         </section>
       )}
       <div className="permainan" hidden={!mendatar}>

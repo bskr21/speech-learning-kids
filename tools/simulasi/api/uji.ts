@@ -23,7 +23,10 @@ export default function uji(req: IncomingMessage, res: ServerResponse) {
       atur('aktif')
       return jawab(503)
     }
-    if (!akun || !['aktif', 'kedaluwarsa', 'kosong'].includes(akun)) return jawab(401)
+    if (!akun || !['aktif', 'kedaluwarsa', 'satuan', 'kosong'].includes(akun)) return jawab(401)
+    if (akun === 'satuan') return jawab(200, {
+      idAkun: 'uji3', email: 'tiga@example.test', koleksi: { 3: 'aktif' }, berlakuHingga: Number(sesi[2]),
+    })
     const kosong = akun === 'kosong'
     return jawab(200, {
       idAkun: kosong ? 'uji2' : 'uji',
@@ -38,7 +41,7 @@ export default function uji(req: IncomingMessage, res: ServerResponse) {
   if (aksi === 'keluar') atur('')
   else if (aksi === 'masuk') {
     const akun = params.get('akun')
-    if (!akun || !['aktif', 'kedaluwarsa', 'kosong', 'gagal'].includes(akun)) return jawab(400)
+    if (!akun || !['aktif', 'kedaluwarsa', 'satuan', 'kosong', 'gagal'].includes(akun)) return jawab(400)
     atur(akun)
   } else return jawab(404)
   jawab(204)

@@ -14,17 +14,17 @@ export default function Pengaturan() {
       <h1 className="font-judul text-3xl font-extrabold">Pengaturan</h1>
 
       <section aria-labelledby="huruf" className="kartu mt-5 p-5">
-        <h2 id="huruf" className="font-judul text-2xl font-extrabold">Bentuk huruf</h2>
-        <p className="mt-1 text-lg">Pilih cara kata ditulis di layar.</p>
-        <div className="mt-3 flex gap-3" role="group" aria-labelledby="huruf">
+        <h2 id="huruf" className="font-judul text-2xl font-extrabold">Pilihan huruf</h2>
+        <p className="mt-1 text-lg">Mau pakai huruf kecil atau huruf besar?</p>
+        <div className="mt-3 flex flex-wrap gap-3" role="group" aria-labelledby="huruf">
           {opsi.map((o) => (
             <button key={o} type="button" className="tombol polos" aria-pressed={p.kapital === o} onClick={() => set({ kapital: o })}>
-              {o === 'kecil' ? 'huruf kecil' : 'HURUF KAPITAL'}
+              {o === 'kecil' ? 'huruf kecil' : 'HURUF BESAR'}
             </button>
           ))}
         </div>
-        <p className="mt-4 text-lg">Pratinjau:</p>
-        <p className="font-judul text-5xl font-extrabold" aria-live="polite">{tampil('jembatan')}</p>
+        <p className="mt-4 text-lg">Contoh di layar</p>
+        <p className="font-judul text-[clamp(2rem,9vw,3rem)] font-extrabold" aria-live="polite">{tampil('jembatan')}</p>
       </section>
 
       {rekaman && <section aria-labelledby="sw" className="kartu mt-5 p-5">

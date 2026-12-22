@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 
 const nav = [
   { to: '/', label: 'Beranda', end: true },
-  { to: '/main', label: 'Peta aksi' },
+  { to: '/main', label: 'Peta misi' },
   { to: '/orang-tua', label: 'Orang Tua' },
   { to: '/pengaturan', label: 'Pengaturan' },
 ]
@@ -26,7 +26,7 @@ export default function Layout() {
         event.preventDefault()
         utama.current?.focus()
       }} className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-surya focus:px-4 focus:py-2 focus:font-bold">
-        Lewati ke konten
+        Langsung ke isi halaman
       </a>
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 px-3 py-2 min-[640px]:justify-between">
         <Link to="/" className="flex min-h-11 items-center gap-1 font-judul text-2xl font-extrabold"><span aria-hidden="true"><Kiko className="w-10" senang /></span>Petualangan Kata</Link>
@@ -52,7 +52,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm">
-        <nav aria-label="Tautan hukum" className="flex gap-x-5 underline [&>a]:flex [&>a]:min-h-11 [&>a]:items-center">
+        <nav aria-label="Privasi dan ketentuan" className="flex gap-x-5 underline [&>a]:flex [&>a]:min-h-11 [&>a]:items-center">
           <Link to="/privasi">Privasi</Link>
           <Link to="/ketentuan">Ketentuan</Link>
         </nav>
