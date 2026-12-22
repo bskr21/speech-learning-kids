@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
-import { semuaCerita, type Cerita } from '../data/cerita'
+import { ceritaDariUrl } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
 import { Pembelian, PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
@@ -15,14 +15,14 @@ const menu = [
   ['masukan', 'Beri masukan', 'M3 4h18v13H10l-5 4v-4H3z M8 9h8M8 13h4'],
 ]
 
-function Rincian({ bagian, cerita }: { bagian: string, cerita?: Cerita }) {
+function Rincian({ bagian }: { bagian: string }) {
   const { akses } = useAkses()
   if (akses.status === 'memuat') return <p>Sebentar, kami sedang mengecek cerita Anda…</p>
   if (akses.status !== 'siap') return <p>Cerita belum bisa ditampilkan. Coba lagi dari bagian akun.</p>
   if (bagian === 'pembelian') return keluarga
     ? <p>Semua cerita bisa dimainkan tanpa membeli di versi keluarga.</p>
     : <Pembelian akses={akses} />
-  if (bagian === 'pilih') return <PilihCerita akses={akses} cerita={cerita} />
+  if (bagian === 'pilih') return <PilihCerita akses={akses} />
   const nama = namaLokal(akses)
   return <>
     <p>{nama ? <>Saat bermain, anak akan disapa <strong>“Hai, {nama}!”</strong></>
@@ -31,10 +31,10 @@ function Rincian({ bagian, cerita }: { bagian: string, cerita?: Cerita }) {
   </>
 }
 
-function Pilihan({ cerita }: { cerita?: Cerita }) {
+function Pilihan({ adaCerita }: { adaCerita: boolean }) {
   const [params, setParams] = useSearchParams()
   const bagian = params.get('bagian')
-  const aktif = bagian === 'paket' ? 'pilih' : bagian ?? (params.has('pulihkan') ? 'pembelian' : cerita ? 'pilih' : '')
+  const aktif = bagian === 'paket' ? 'pilih' : bagian ?? (params.has('pulihkan') ? 'pembelian' : adaCerita ? 'pilih' : '')
   return <section className="pilihan-keluarga" aria-label="Pilihan keluarga">
     {menu.map(([id, label, path]) => {
       const buka = aktif === id
@@ -52,7 +52,7 @@ function Pilihan({ cerita }: { cerita?: Cerita }) {
           setParams(baru, { replace: true, preventScrollReset: true })
         }}>{ikon}{label}<span aria-hidden="true">{buka ? '−' : '+'}</span></button>
         <div id={id} className="space-y-2 px-2 pb-4" hidden={!buka}>
-          {buka && <Rincian bagian={id} cerita={cerita} />}
+          {buka && <Rincian bagian={id} />}
         </div>
       </div>
     })}
@@ -71,7 +71,7 @@ const faq = [
 export default function OrangTua() {
   const { akses } = useAkses()
   const [params] = useSearchParams()
-  const cerita = semuaCerita.find(c => String(c.nomor) === params.get('cerita'))
+  const cerita = ceritaDariUrl(params)
   return <div className="orang-tua">
     <title>Untuk orang tua · Petualangan Kata</title>
     <div className="mb-4 flex flex-wrap items-center justify-between">
@@ -80,10 +80,10 @@ export default function OrangTua() {
     </div>
     <div className="kartu buku-keluarga">
       <Akun key={akses.status === 'siap' ? akses.idAkun : akses.status} />
-      <Pilihan cerita={cerita} />
+      <Pilihan adaCerita={cerita.length > 0} />
     </div>
     <div className="mt-7 grid items-start gap-6 md:grid-cols-[3fr_2fr]">
-      <Masukan awal={cerita?.nomor} />
+      <Masukan awal={cerita.length === 1 ? cerita[0].nomor : undefined} />
       <section aria-labelledby="bantuan" className="py-3">
         <h2 id="bantuan">Bantuan orang tua</h2>
         <p className="mb-4">Pilih cerita bersama, putar HP ke samping, lalu ajak anak mencari huruf satu per satu. Pilih misi dari peta untuk mengulang latihan.</p>

@@ -47,6 +47,7 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
   display: flex; align-items: center; gap: .75rem; min-height: 3rem;
   padding: .4rem .65rem; border-radius: .8rem; font-weight: 800; cursor: pointer;
 }
+.pilih-judul + .pilih-judul { margin-top: .25rem; }
 .pilih-judul input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-tinta); }
 .pilih-judul:hover { background: #fff0c0; }
 .pilih-judul:has(:checked) { background: var(--color-surya); }

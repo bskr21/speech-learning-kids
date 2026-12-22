@@ -4,11 +4,17 @@ import type { HakKeluarga } from './akses'
 export const simulasi = import.meta.env.MODE === 'simulasi'
 export const tersedia = simulasi || (import.meta.env.MODE !== 'keluarga' && import.meta.env.VITE_API_ORANG_TUA === 'aktif')
 
+export function ceritaDariUrl(params: URLSearchParams) {
+  const nomor = new Set(params.getAll('cerita'))
+  return semuaCerita.filter(c => nomor.has(String(c.nomor)))
+}
+
 export function tujuanMasuk(params: URLSearchParams) {
   const tujuan = new URLSearchParams()
-  const cerita = semuaCerita.find(c => String(c.nomor) === params.get('cerita'))
   if (params.has('pulihkan')) tujuan.set('pulihkan', '1')
-  else if (cerita) tujuan.set('cerita', String(cerita.nomor))
+  else {
+    for (const c of ceritaDariUrl(params)) tujuan.append('cerita', String(c.nomor))
+  }
   const bagian = params.get('bagian')
   if (bagian && ['pilih', 'paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')

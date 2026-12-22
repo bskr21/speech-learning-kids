@@ -12,9 +12,9 @@ Build biasa tetap untuk tamu sampai layanan WEB-BE tersedia. Jalankan `npm run d
 
 1. Buka **Untuk orang tua → Beri masukan** tanpa login. Kategori dan komentar wajib. Coba matikan jaringan sebelum mengirim, lalu sambungkan kembali dan pilih **Coba lagi**. Dalam simulasi server hanya menerima tanda uji. Komentar dan email tetap di browser.
 2. Pilih **Sudah pernah beli? → Masuk dengan Google → Akun 3** untuk mencoba pembelian satuan. Di **Cerita yang dibeli**, pilih **Main** pada Paus Kecil. Tombol akan berubah menjadi **Lanjut** setelah ada misi selesai. Akun 1 punya lima judul dan sapaan Awan. Sesi uji berlaku 30 menit.
-3. Pilih **Ganti akun → Akun 2**. Buka **Pilih cerita baru** dan pilih satu judul untuk membaca ringkasannya. Konfirmasi wali diulang jika judul atau akun berubah. Pembayaran belum tersedia. Coba **Coba saat sesi habis** dan **Masa main habis** untuk memeriksa batas akses.
+3. Pilih **Ganti akun → Akun 2**. Buka **Pilih cerita baru** dan centang beberapa judul. Cek jumlah dan ringkasan, lalu hapus satu centang. Konfirmasi wali diulang jika pilihan atau akun berubah. Pembayaran belum tersedia. Coba **Coba saat sesi habis** dan **Masa main habis** untuk memeriksa batas akses.
 
-Alur ini mengikuti masukan BLSS-336 tentang pembelian per judul. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Harga dan masa berlaku per judul masih perlu ditentukan sebelum penjualan.
+Setiap cerita dipilih satuan dan beberapa judul bisa dipilih bersama. Saat login, pertahankan setiap nomor cerita di tujuan kembali, misalnya `/orang-tua?cerita=3&cerita=4&bagian=pilih`. Cerita yang sudah bisa dimainkan tidak masuk hitungan pembelian. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Harga dan masa berlaku per judul masih perlu ditentukan sebelum penjualan.
 
 ### Kontrak usulan WEB-BE
 
