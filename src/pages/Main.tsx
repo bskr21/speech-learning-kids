@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import SuaraNama from '../components/SuaraNama'
+import { layananAudio } from '../lib/audioNama'
 import { rekaman } from '../lib/audio'
 import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
@@ -71,6 +73,9 @@ function Permainan({ cerita }: { cerita: Cerita }) {
           >
             {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
           </button>
+          {layananAudio && akses.status === 'siap' && akses.audio === 'siap' &&
+            akses.koleksi[cerita.nomor] === 'aktif' && (mendatar || !gerak) &&
+            <SuaraNama key={akses.idAkun + ':' + cerita.nomor + ':' + kata} />}
           {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
             onClick={() => {
               if (p.suara) nada.tutup()

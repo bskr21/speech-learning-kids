@@ -14,16 +14,17 @@ Build biasa tetap untuk tamu sampai layanan WEB-BE tersedia. Jalankan `npm run d
 2. Pilih **Sudah pernah beli? → Masuk dengan Google → Akun 3** untuk mencoba pembelian satuan. Di **Cerita yang dibeli**, pilih **Main** pada Paus Kecil. Tombol akan berubah menjadi **Lanjut** setelah ada misi selesai. Akun 1 punya lima judul dan sapaan Awan. Sesi uji berlaku 30 menit.
 3. Pilih **Ganti akun → Akun 2**. Buka **Pilih cerita baru** dan centang beberapa judul. Cek jumlah dan ringkasan, lalu hapus satu centang. Pilih **Lihat contoh dan harga** untuk masuk ke simulasi. Konfirmasi wali diulang jika pilihan atau akun berubah. Coba **Coba saat sesi habis** dan **Masa main habis** untuk memeriksa batas akses.
 
-Setiap cerita dipilih satuan dan beberapa judul bisa dipilih bersama. Saat login, pertahankan setiap nomor cerita di tujuan kembali, misalnya `/orang-tua?cerita=3&cerita=4&bagian=pilih`. Cerita yang sudah bisa dimainkan tidak masuk hitungan pembelian. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Harga dan masa berlaku per judul masih perlu ditentukan sebelum penjualan.
+Setiap cerita dipilih satuan dan beberapa judul bisa dipilih bersama. Saat login, pertahankan setiap nomor cerita di tujuan kembali, misalnya `/orang-tua?cerita=3&cerita=4&bagian=pilih`. Cerita yang sudah bisa dimainkan tidak masuk hitungan pembelian. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Masa berlaku per judul masih perlu dikonfirmasi sebelum penjualan.
 
 ### Pilihan cerita dan kasir uji (BLSS-337)
 
-Buka `/orang-tua/paket` atau **Pilih cerita baru → Lihat contoh dan harga**. Pratinjau terbuka tanpa login. Pemilihan satuan dan beberapa judul mengikuti masukan terakhir BLSS-336. Angka dan syarat di `src/lib/penawaran.ts` adalah contoh uji. Satu judul Rp10.000, lima Rp50.000 untuk 12 bulan. Jika pilihan melengkapi lima judul, contoh ini menyertakan hak nama selama 12 bulan. Hak yang sudah aktif tidak dibeli ulang. Harga satuan, aturan pemberian nama, masa berlaku dan refund perlu keputusan produk sebelum penjualan.
+Buka `/orang-tua/paket` atau **Pilih cerita baru → Lihat contoh dan harga**. Tamu bisa membandingkan sapaan biasa dan sapaan dengan nama. Harga di `src/lib/penawaran.ts` mengikuti revisi BLSS-337. Tiap judul Rp15.000. Audio nama Rp50.000 untuk sekali membuat sapaan dengan satu nama lengkap dan satu panggilan. Dua judul dan audio berjumlah Rp80.000. Lima judul tanpa audio Rp75.000. Masa akses cerita 12 bulan masih asumsi uji. Ketentuan refund asli belum final.
 
-- Coba Akun 2, pilih semua, pastikan email dan centang wali. Lanjut ke kasir uji. Ulangi dengan pilihan berbeda untuk membuka pesanan tertunda atau membatalkannya. Akun 3 sudah punya Paus Kecil sehingga judul itu tidak ditagih.
-- Akun 1 punya semua judul dan hak nama. Akun 4 hanya punya hak nama. Coba simpan, ubah, hapus dan masuk ulang. Contoh Awan pada Akun 1 hanya diisi saat pertama kali masuk. Di HP lain nama harus diisi lagi.
-- Contoh suara Muti (ElevenLabs, eleven_v4) ada di `src/assets/sapaan.mp3`. Naskah tetap dari dialog pembuka Paus Kecil, tanpa data pengguna. Pastikan izin penggunaan sebelum rilis komersial. Tidak ada panggilan ElevenLabs saat aplikasi digunakan.
-- Hanya mode simulasi yang memiliki kasir. POST `/api/uji?aksi=pesan` memeriksa sesi, wali, judul, durasi, hak nama dan total. Server mengeluarkan ID yang sama untuk pilihan identik per akun contoh. Cookie HttpOnly menyimpan pengenal pesanan tertunda per akun di browser ini selama 30 menit. GET `/api/uji?aksi=kasir&id=…` membaca ulang rincian, POST membatalkan. Simulasi tidak memiliki basis data, tidak menjamin konsistensi lintas perangkat atau tab bersamaan, dan tidak menambah hak maupun memproses uang. Status pembayaran menyusul di BLSS-338.
+1. Coba Akun 2, pilih dua judul dan audio, centang konfirmasi wali lalu pilih **Simulasikan pembayaran berhasil** di kasir. Audio juga bisa dibeli terpisah. Hak audio tidak membuka judul. Setelah audio dibeli, pengaturan bisa dibuka lagi dari **Atur nama → Kelola audio nama**.
+2. Isi dua nama fiktif, periksa ejaan dan centang konfirmasi. Simulasi selalu menggunakan contoh Awan Biru dan Awan (Muti, ElevenLabs eleven_v4). Kedua isian tetap di memori formulir. Server hanya menerima ID akun uji dan konfirmasi wali. Server simulasi menyimpan waktu mulai di cookie. Sesudah 60 detik status menjadi siap. Halaman memeriksa setiap 10 detik. Waktu 1–2 menit adalah perkiraan, belum diukur pada layanan asli.
+3. Gunakan tombol suara di permainan atau peta tiap judul yang dibeli. Sapaan sama untuk semua judul yang aktif, termasuk judul yang dibeli kemudian. Panduan misi tetap teks. Akun 1 memiliki hak audio dan lima cerita. Akun 3 punya Paus Kecil. Akun 4 hanya memiliki hak nama di layar. Nama lokal tetap terpisah dan dapat disunting tanpa mengubah audio.
+
+Hanya mode simulasi memiliki kasir. POST `/api/uji?aksi=pesan` memeriksa sesi, wali, judul, durasi, audio dan total. Server mengembalikan ID yang sama untuk pilihan identik per akun. GET `/api/uji?aksi=kasir&id=…` membaca rincian, POST membatalkan atau mensimulasikan pelunasan dengan `lunas=1`. Cookie HttpOnly berlaku 30 menit di satu browser. Simulasi tidak menggunakan basis data, tidak memproses uang atau memberi hak nyata, dan tidak menjamin konsistensi lintas perangkat atau tab bersamaan. Status pembayaran menyusul di BLSS-338.
 
 ### Kontrak usulan WEB-BE
 
@@ -42,13 +43,19 @@ Aktifkan adaptor dengan `VITE_API_ORANG_TUA=aktif` saat build setelah server ter
   "email": "orangtua@example.test",
   "berlakuHingga": 1893456000000,
   "koleksi": { "3": "aktif", "4": "kedaluwarsa" },
-  "hakNama": "aktif"
+  "hakNama": "aktif",
+  "audio": "baru"
 }
 ```
 
 Gunakan cookie sesi HttpOnly, Secure, SameSite, proteksi CSRF dan validasi server. Jangan kirim token Google ke aplikasi lewat URL. Batasi laju pengiriman masukan dan hindari pencatatan isi atau email di log. Tetapkan kebijakan penyimpanan dan saluran tindak lanjut sebelum membuka layanan. JSON masukan berisi `kategori` (Audio, Kesulitan kata, Masalah teknis, Ide cerita), `komentar` (1–1000 karakter) dan opsional `cerita` (nomor), `misi` (kata milik cerita tersebut), `email` (orang tua, maksimal 254 karakter). Jangan sertakan akun, nama anak atau progres dalam muatan.
 
-Hak nama terpisah dari judul. Hanya hak aktif dengan ID akun yang valid mengizinkan pembacaan `pk:nama:<idAkun>`. Nama lokal sepanjang 1–16 karakter muncul di peta, panel jeda dan sapaan. Jangan masukkan nama ke URL, audio, analitik atau API. Pengaturan nama tersedia di area orang tua dan halaman pilihan cerita. Riwayat lengkap menyusul di BLSS-339. Bintang masih lokal dan belum dipisahkan per akun.
+Untuk pembuatan suara, aktifkan `VITE_AUDIO_NAMA=aktif` bersama adaptor API hanya setelah layanan WEB-BE, izin pemrosesan, kebijakan retensi dan penghapusan tersedia. Jangan taruh kunci ElevenLabs di browser. Kontrak yang diusulkan memakai status `audio` pada sesi. Hilangkan properti ini untuk akun tanpa hak. Nilai yang didukung ialah `baru`, `diproses`, `siap` dan `gagal`.
+
+- POST `/api/audio-nama` setelah pembayaran dan konfirmasi wali, dengan `Idempotency-Key`, `idAkun`, `wali`, `namaLengkap` (1–80 karakter), dan `namaPanggilan` (1–16). Validasi sesi dan hak di server, cegah pekerjaan ganda per pembelian dan kembalikan 202 dengan `idAkun`. Balas 401, 403 atau 409 jika sesi atau hak tidak cocok. Proses di antrean server melalui ElevenLabs. Jangan mencatat nama ke log, URL atau analitik. Izinkan ulang setelah gagal tanpa menagih lagi.
+- GET `/api/audio-nama/klip` dengan sesi pemilik dan respons privat tanpa cache bersama. Simpan hasil di server dan ubah status menjadi siap hanya setelah audio tersedia. Periksa hak setiap akses dan hapus akses yang dicabut. Jangan pakai timer klien sebagai bukti kesiapan.
+
+Hak nama di layar terpisah dari judul dan audio. Hanya hak aktif dengan ID akun yang valid mengizinkan pembacaan `pk:nama:<idAkun>`. Nama lokal sepanjang 1–16 karakter muncul di peta, panel jeda dan sapaan. Jangan masukkan nama ke URL, audio, analitik atau API. Pengaturan nama tersedia di area orang tua dan halaman pilihan cerita. Riwayat lengkap menyusul di BLSS-339. Bintang masih lokal dan belum dipisahkan per akun.
 
 Untuk kasir penyedia sandbox, WEB-BE perlu menyediakan katalog berversi dan POST `/api/pesanan` dengan `Idempotency-Key`. Cocokkan akun penerima dengan sesi. Validasi konfirmasi wali, hitung ulang harga, durasi dan hak dari katalog, tolak perubahan dengan 409, sesi habis dengan 401. Simpan pesanan secara atomik sebelum membuka kasir, gunakan ulang pesanan tertunda saat permintaan diulang dan cegah pesanan tumpang tindih lintas perangkat. Kembalikan ID pesanan dan alamat kasir sandbox yang diizinkan. Integrasikan adaptor hanya setelah penyedia dan kontrak disepakati. Hak per judul dan hak nama baru berubah setelah server memverifikasi notifikasi dan nominal. Proses ulang notifikasi tidak boleh menggandakan hak.
 
@@ -80,9 +87,9 @@ Profil di `src/simulasi/keluarga.ts` hanya aktif pada mode `keluarga`. Jangan pu
 
 ## Audio ElevenLabs berikutnya
 
-Permainan untuk seluruh judul tetap tanpa audio, termasuk nada, efek dan musik. Satu klip contoh terpisah hanya diputar atas permintaan di halaman pilihan orang tua. Pengaturan lama dipertahankan tetapi tidak mengaktifkan suara. `src/lib/audio.ts` belum memasok rekaman ke pemutar. Waktu baca mengikuti panjang teks.
+Panduan misi masih berupa teks. Dua contoh suara Muti dari ElevenLabs ada di `src/assets/sapaan.mp3` dan `src/assets/awan.mp3`. Cek izin sebelum rilis komersial. Sapaan nama dimainkan atas permintaan. Pengaturan lama dipertahankan tetapi tidak mengaktifkan suara. `src/lib/audio.ts` belum memasok rekaman ke pemutar. Waktu baca mengikuti panjang teks.
 
-Untuk produksi audio nanti, gunakan [naskah netral](tools/audio/naskah.json) dan rekaman ElevenLabs berizin. Periksa khusus sapaan lama pada `sapa`, `kue`, `balok`, `kucing`, `kincir`, `bendera`, `akhir`, `kenItu` (sekarang `tadiItu`), `hebatLanjut`, `angin`, `lipat`, `langit` dan `akhirLayang`. Perbarui indeks milidetik di `src/data/suara.ts` untuk rekaman baru, lalu pasang kedua URL di `src/lib/audio.ts`. Uji pelafalan, pengulangan suara, kegagalan jaringan dan penurunan volume musik. Nama tetap hanya untuk teks di perangkat.
+Untuk produksi audio nanti, gunakan [naskah netral](tools/audio/naskah.json) dan rekaman ElevenLabs berizin. Periksa khusus sapaan lama pada `sapa`, `kue`, `balok`, `kucing`, `kincir`, `bendera`, `akhir`, `kenItu` (sekarang `tadiItu`), `hebatLanjut`, `angin`, `lipat`, `langit` dan `akhirLayang`. Perbarui indeks milidetik di `src/data/suara.ts` untuk rekaman baru, lalu pasang kedua URL di `src/lib/audio.ts`. Uji pelafalan, pengulangan suara, kegagalan jaringan dan penurunan volume musik. Nama untuk teks lokal tetap di perangkat.
 
 ## Pengembangan
 ```

@@ -20,6 +20,7 @@ export default function Kasir() {
 }
 
 function Pesanan({ akun, id }: { akun: string, id: string }) {
+  const { cobaLagi } = useAkses()
   const url = '/api/uji?aksi=kasir&id=' + encodeURIComponent(id)
   const [isi, setIsi] = useState<Ringkasan>()
   const [pesan, setPesan] = useState('')
@@ -38,14 +39,18 @@ function Pesanan({ akun, id }: { akun: string, id: string }) {
     return () => controller.abort()
   }, [akun, url])
 
-  async function batal() {
+  async function selesaikan(lunas: boolean) {
     setSibuk(true)
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'X-Simulasi': '1' }, signal: AbortSignal.timeout(12000) })
+      const res = await fetch(url + (lunas ? '&lunas=1' : ''), {
+        method: 'POST', headers: { 'X-Simulasi': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idAkun: akun }), signal: AbortSignal.timeout(12000),
+      })
       if (res.status !== 204) throw new Error()
-      buka('/orang-tua/paket', { replace: true })
+      if (lunas) cobaLagi()
+      buka(lunas && isi?.audio ? '/orang-tua/paket#audio' : '/orang-tua/paket', { replace: true })
     } catch {
-      setPesan('Pesanan belum dibatalkan. Coba lagi.')
+      setPesan('Cek koneksi dan muat ulang untuk melihat pesanan.')
       setSibuk(false)
     }
   }
@@ -56,9 +61,12 @@ function Pesanan({ akun, id }: { akun: string, id: string }) {
     {isi && <>
       <h2>Pesanan {id}</h2>
       <p>{semuaCerita.filter(c => isi.cerita.includes(c.nomor)).map(c => c.judul).join(', ')}</p>
-      {isi.termasukNama && <p>Termasuk nama panggilan di layar.</p>}
-      <p className="total">{isi.bulan} bulan <strong>{rupiah(isi.total)}</strong></p>
-      <button className="tombol polos" disabled={sibuk} onClick={batal}>Batalkan pesanan uji</button>
+      {isi.audio && <p>Audio untuk 1 nama lengkap dan 1 nama panggilan. Isi kedua nama setelah pembayaran uji.</p>}
+      <p className="total">{isi.cerita.length ? isi.bulan + ' bulan untuk cerita' : 'Total'} <strong>{rupiah(isi.total)}</strong></p>
+      <div className="flex flex-wrap gap-4">
+        <button className="tombol" disabled={sibuk} onClick={() => selesaikan(true)}>Simulasikan pembayaran berhasil</button>
+        <button className="tombol polos" disabled={sibuk} onClick={() => selesaikan(false)}>Batalkan pesanan uji</button>
+      </div>
     </>}
   </div>
 }

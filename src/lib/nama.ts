@@ -1,9 +1,10 @@
 import type { Akses } from './akses'
 
-export function validasiNama(teks: string) {
+export function validasiNama(teks: string, jenis: 'lengkap' | 'panggilan' = 'panggilan') {
   const nama = teks.normalize().trim()
-  if (!nama) return { salah: 'Isi nama panggilan dulu.' }
-  if ([...nama].length > 16) return { salah: 'Gunakan paling banyak 16 karakter.' }
+  const batas = jenis === 'lengkap' ? 80 : 16
+  if (!nama) return { salah: 'Isi nama ' + jenis + ' dulu.' }
+  if ([...nama].length > batas) return { salah: 'Gunakan paling banyak ' + batas + ' karakter.' }
   if (!/^\p{L}[\p{L}\p{M} '’-]*$/u.test(nama)) return { salah: 'Awali dengan huruf. Gunakan huruf, spasi, tanda petik atau tanda hubung.' }
   return { nama }
 }

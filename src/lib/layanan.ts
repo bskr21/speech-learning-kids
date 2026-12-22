@@ -1,5 +1,5 @@
 import { semuaCerita } from '../data/cerita'
-import type { HakKeluarga } from './akses'
+import { statusAudio, type HakKeluarga } from './akses'
 
 export const simulasi = import.meta.env.MODE === 'simulasi'
 export const tersedia = simulasi || (import.meta.env.MODE !== 'keluarga' && import.meta.env.VITE_API_ORANG_TUA === 'aktif')
@@ -13,6 +13,7 @@ export function tujuanMasuk(params: URLSearchParams, untukBeli = false) {
   const tujuan = new URLSearchParams()
   if (!untukBeli && params.has('pulihkan')) tujuan.set('pulihkan', '1')
   else for (const c of ceritaDariUrl(params)) tujuan.append('cerita', String(c.nomor))
+  if (untukBeli && params.get('audio') === '1') tujuan.set('audio', '1')
   if (untukBeli) return '/orang-tua/paket' + (tujuan.size ? '?' + tujuan : '')
   const bagian = params.get('bagian')
   if (bagian && ['pilih', 'paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
@@ -36,16 +37,16 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
   })
   if (res.status === 401) return { koleksi: {} }
   if (!res.ok) throw new Error('Sesi tidak tersedia')
-  const { idAkun, email, berlakuHingga, koleksi, hakNama } = await res.json()
+  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio } = await res.json()
   if (typeof idAkun !== 'string' || !/^[\w-]{1,128}$/.test(idAkun) ||
     typeof email !== 'string' || !email.includes('@') ||
     !Number.isSafeInteger(berlakuHingga) ||
     !koleksi || typeof koleksi !== 'object' || Array.isArray(koleksi) ||
-    !Object.values(koleksi).every(hak) || (hakNama !== undefined && !hak(hakNama))) {
+    (audio !== undefined && !statusAudio.includes(audio)) || !Object.values(koleksi).every(hak) || (hakNama !== undefined && !hak(hakNama))) {
     throw new Error('Data sesi tidak lengkap')
   }
   if (berlakuHingga <= Date.now()) return { koleksi: {} }
-  return { idAkun, email, berlakuHingga, koleksi, hakNama }
+  return { idAkun, email, berlakuHingga, koleksi, hakNama, audio }
 }
 
 export async function keluar() {

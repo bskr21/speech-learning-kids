@@ -33,3 +33,15 @@
   .cuplikan > svg { float: left; width: 6.5rem; margin: 0 .75rem .2rem 0; }
   .cuplikan > div:last-child { clear: both; padding-top: .8rem; }
 }
+.audio-nama { margin-block: 1.4rem; padding: 1rem; border-radius: 1rem; background: #e6f6ff; }
+.audio-nama .pilih-judul { flex-wrap: wrap; border: 2px solid var(--color-tinta); }
+.audio-nama .pilih-judul:not(:has(:checked)) { background: white; }
+.audio-nama .izin-audio { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
+.audio-nama .izin-audio input { min-height: 0; width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-tinta); }
+#audio { scroll-margin-top: 1rem; }
+.pilih-sapaan { display: flex; flex-wrap: wrap; margin-top: .6rem; gap: .5rem; }
+.pilih-sapaan button {
+  min-height: 2.75rem; padding: .25rem .85rem; cursor: pointer;
+  background: var(--color-kartu); font-weight: 800; border-radius: 2rem; border: 2px solid;
+}
+.pilih-sapaan button[aria-pressed=true] { background: var(--color-tinta); color: white; border-color: var(--color-tinta); }

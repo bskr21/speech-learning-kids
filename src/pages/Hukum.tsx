@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { layananAudio } from '../lib/audioNama'
 import { simulasi, tersedia } from '../lib/layanan'
 
 function Halaman({ judul, children }: { judul: string; children: ReactNode }) {
@@ -26,7 +27,10 @@ export function Privasi() {
         <p>Jangan sertakan nama atau data pribadi anak. Isian yang belum terkirim akan hilang saat Anda meninggalkan halaman.</p>
       </>}
       <H>Mikrofon dan suara</H>
-      <p>Panduan ditampilkan sebagai teks. Nama panggilan hanya muncul di layar. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
+      <p>Panduan ditampilkan sebagai teks. Nama untuk teks tersimpan terpisah dari audio. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
+      {layananAudio && <p>{simulasi
+        ? 'Simulasi memakai rekaman contoh dari ElevenLabs. Nama lengkap dan panggilan yang Anda ketik untuk audio tidak dikirim atau disimpan. Server uji mencatat pilihan pembelian dan waktu mulai simulasi di cookie selama 30 menit.'
+        : 'Saat wali menyetujui pembuatan audio, nama lengkap dan panggilan dikirim melalui server ke ElevenLabs untuk membuat sapaan di cerita yang dibeli.'}</p>}
       <H>Pelacakan</H>
       <p>Kami tidak memakai layanan pihak lain untuk melacak aktivitas atau menampilkan iklan.</p>
       <H>Anak-anak</H>

@@ -25,10 +25,13 @@ function Rincian({ bagian }: { bagian: string }) {
     : <Pembelian akses={akses} />
   if (bagian === 'pilih') return <PilihCerita akses={akses} />
   if (keluarga) return <p>Nama sudah diatur di versi keluarga.</p>
-  if (akses.hakNama === 'aktif' && akses.idAkun) return <NamaPanggilan key={akses.idAkun} akses={akses} />
+  const tujuan = tujuanMasuk(params, true)
   return <>
-    <p>Contoh sapaan di layar <strong>“Hai, Awan!”</strong> Nama tidak disebut dalam suara.</p>
-    <Link className="tombol" to={tujuanMasuk(params, true)}>Lihat contoh dan harga</Link>
+    <Link className="tombol" to={tujuan + '#audio'}>{akses.audio ? 'Kelola audio nama' : 'Lihat harga audio nama'}</Link>
+    {akses.hakNama === 'aktif' && akses.idAkun && <>
+      <p>Nama di layar bisa diubah tanpa mengubah rekaman suara.</p>
+      <NamaPanggilan key={akses.idAkun} akses={akses} />
+    </>}
   </>
 }
 

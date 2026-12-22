@@ -43,10 +43,10 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
       <h2 id="akun-uji">Pilih akun contoh</h2>
       <p>Anda tidak perlu login ke Google.</p>
       <fieldset className="mt-4 grid gap-4" disabled={sibuk}>
-        <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · Punya 5 cerita</button>
+        <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · 5 cerita dan audio</button>
         <button className="tombol polos" onClick={() => pilih('kosong')}>Akun 2 · Belum beli</button>
         <button className="tombol polos" onClick={() => pilih('satuan')}>Akun 3 · Punya 1 cerita</button>
-        <button className="tombol polos" onClick={() => pilih('nama')}>Akun 4 · Hanya fitur nama</button>
+        <button className="tombol polos" onClick={() => pilih('nama')}>Akun 4 · Nama di layar</button>
         <button className="tombol polos" onClick={() => pilih('kedaluwarsa')}>Masa main habis</button>
         <button className="tombol polos" onClick={() => pilih('gagal')}>Coba saat internet putus</button>
         <button className="min-h-11 cursor-pointer underline" onClick={() => {

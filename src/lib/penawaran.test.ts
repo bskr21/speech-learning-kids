@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { loginGoogle } from './layanan'
 import { namaLokal, ubahNama, validasiNama } from './nama'
+import { permintaanAudio } from './audioNama'
 import { rincian } from './penawaran'
 import { buatPesanan } from './pesanan'
 
@@ -16,11 +17,11 @@ it('mempertahankan pilihan untuk login tanpa meneruskan nama atau tujuan asing',
 
 it('menghitung lima cerita dengan hak nama terpisah', () => {
   expect(rincian({ koleksi: {} }, [7,6,5,4,3,3,2,1,0])).toEqual({
-    cerita: [3,4,5,6,7], termasukNama: true, bulan: 12, total: 50000,
+    cerita: [3,4,5,6,7], audio: false, bulan: 12, total: 75000,
   })
-  expect(rincian(akun, [3,4,5,6,7]).termasukNama).toBe(false)
+  expect(rincian(akun, [3,4,5,6,7]).audio).toBe(false)
   expect(rincian({ koleksi: { 3: 'aktif', 4: 'kedaluwarsa' } }, [3,4])).toMatchObject({
-    cerita: [4], total: 10000, termasukNama: false,
+    cerita: [4], total: 15000, audio: false,
   })
 })
 
@@ -52,4 +53,22 @@ it('menyimpan perubahan dan menghapus hanya untuk akun aktif yang berhak', () =>
 it('memberi tahu jika penyimpanan diblokir', () => {
   vi.stubGlobal('localStorage', { setItem() { throw new Error() } })
   expect(ubahNama(akun, 'Awan')).toContain('browser')
+})
+
+it('memisahkan harga audio, cerita dan nama di layar', () => {
+  expect(rincian(akun, [], true)).toMatchObject({ audio: true, cerita: [], total: 50000 })
+  expect(rincian(akun, [3,4], true).total).toBe(80000)
+  expect(rincian(akun, [3,4,5,6,7], true).total).toBe(125000)
+  expect(rincian({ ...akun, audio: 'diproses' }, [3], true)).toMatchObject({ audio: false, total: 15000 })
+  expect(rincian({ ...akun, audio: 'siap' }, [], true).total).toBe(0)
+})
+
+it('memerlukan dua nama dan menghapus keduanya dari permintaan simulasi', () => {
+  expect(permintaanAudio('a', ' Awan Biru ', ' Awan ', true)).toEqual({ idAkun: 'a', wali: true })
+  expect(permintaanAudio('a', ' Awan Biru ', ' Awan ', false)).toEqual({
+    idAkun: 'a', wali: true, namaLengkap: 'Awan Biru', namaPanggilan: 'Awan',
+  })
+  for (const [a,b] of [[' ', 'A'],['A',''],['x'.repeat(81),'A'],['A','x'.repeat(17)],['<a>', 'A']]) {
+    expect(() => permintaanAudio('a', a, b, true)).toThrow()
+  }
 })
