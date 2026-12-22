@@ -1,8 +1,28 @@
-// Fixture khusus server pratinjau. Jangan pasang endpoint ini di produksi.
-// Hanya menerima pilihan skenario dan tanda uji, tanpa isi formulir.
+// Endpoint khusus pratinjau. Akun dan pesanan contoh tidak memberikan hak nyata.
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { HakKeluarga } from '../../../src/lib/akses'
+import { penawaran, rincian } from '../../../src/lib/penawaran.ts'
 
-export default function uji(req: IncomingMessage, res: ServerResponse) {
+const contoh: Record<string, HakKeluarga> = {
+  aktif: { idAkun: 'uji', audio: 'baru', email: 'satu@example.test', koleksi: Object.fromEntries(penawaran.judul.map(n => [n, 'aktif'])), hakNama: 'aktif' },
+  kosong: { idAkun: 'uji2', email: 'dua@example.test', koleksi: {} },
+  satuan: { idAkun: 'uji3', email: 'tiga@example.test', koleksi: { 3: 'aktif' } },
+  nama: { idAkun: 'uji4', email: 'empat@example.test', koleksi: {}, hakNama: 'aktif' },
+  siap: { idAkun: 'uji6', email: 'lima@example.test', koleksi: { 3: 'aktif', 4: 'aktif' }, audio: 'siap' },
+  kedaluwarsa: { idAkun: 'uji5', email: 'satu@example.test', koleksi: Object.fromEntries(penawaran.judul.map(n => [n, 'kedaluwarsa'])), hakNama: 'kedaluwarsa' },
+}
+
+async function baca(req: IncomingMessage & { body?: unknown }) {
+  if (req.body && typeof req.body === 'object') return req.body
+  let teks = ''
+  for await (const bagian of req) {
+    teks += bagian
+    if (teks.length > 1024) throw new Error()
+  }
+  return JSON.parse(teks)
+}
+
+export default async function uji(req: IncomingMessage, res: ServerResponse) {
   const params = new URL(req.url!, 'http://localhost').searchParams
   const aksi = params.get('aksi')
   res.setHeader('Cache-Control', 'no-store')
@@ -11,38 +31,111 @@ export default function uji(req: IncomingMessage, res: ServerResponse) {
     res.statusCode = status
     res.end(JSON.stringify(data))
   }
+  function cookie(nama: string, nilai: string) {
+    const nilaiBaru = nama + '=' + nilai + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + (nilai ? 1800 : 0)
+    res.setHeader('Set-Cookie', [...res.getHeader('Set-Cookie') as string[] ?? [], nilaiBaru])
+  }
   function atur(akun: string) {
-    const nilai = akun ? akun + '.' + (Date.now() + 1800000) : ''
-    res.setHeader('Set-Cookie', 'uji_rak=' + nilai + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + (akun ? 1800 : 0))
+    cookie('uji_rak', akun ? akun + '.' + (Date.now() + 1800000) : '')
   }
-  if (req.method === 'GET' && aksi === 'sesi') {
-    const sesi = req.headers.cookie?.match(/(?:^|; *)uji_rak=(\w+)\.(\d+)/)
-    if (!sesi || Number(sesi[2]) <= Date.now()) return jawab(401)
-    const akun = sesi[1]
-    if (akun === 'gagal') {
-      atur('aktif')
-      return jawab(503)
+  if (req.method === 'POST') {
+    if (req.headers['x-simulasi'] !== '1') return jawab(400)
+    if (aksi === 'masukan') return jawab(200, { diterima: true })
+    if (aksi === 'keluar') {
+      atur('')
+      return jawab(204)
     }
-    if (!akun || !['aktif', 'kedaluwarsa', 'satuan', 'kosong'].includes(akun)) return jawab(401)
-    if (akun === 'satuan') return jawab(200, {
-      idAkun: 'uji3', email: 'tiga@example.test', koleksi: { 3: 'aktif' }, berlakuHingga: Number(sesi[2]),
-    })
-    const kosong = akun === 'kosong'
-    return jawab(200, {
-      idAkun: kosong ? 'uji2' : 'uji',
-      email: kosong ? 'dua@example.test' : 'satu@example.test',
-      koleksi: kosong ? {} : Object.fromEntries([3, 4, 5, 6, 7].map(n => [n, akun])),
-      hakNama: kosong ? undefined : akun,
-      berlakuHingga: Number(sesi[2]),
-    })
+    if (aksi === 'masuk') {
+      const akun = params.get('akun')
+      if (!akun || !(Object.hasOwn(contoh, akun) || akun === 'gagal')) return jawab(400)
+      atur(akun)
+      return jawab(204)
+    }
   }
-  if (req.method !== 'POST' || req.headers['x-simulasi'] !== '1') return jawab(400)
-  if (aksi === 'masukan') return jawab(200, { diterima: true })
-  if (aksi === 'keluar') atur('')
-  else if (aksi === 'masuk') {
-    const akun = params.get('akun')
-    if (!akun || !['aktif', 'kedaluwarsa', 'satuan', 'kosong', 'gagal'].includes(akun)) return jawab(400)
-    atur(akun)
-  } else return jawab(404)
-  jawab(204)
+  const sesi = req.headers.cookie?.match(/(?:^|; *)uji_rak=(\w+)\.(\d+)/)
+  if (!sesi || Number(sesi[2]) <= Date.now()) return jawab(401)
+  const akun = sesi[1]
+  if (akun === 'gagal') {
+    atur('aktif')
+    return jawab(503)
+  }
+  if (!Object.hasOwn(contoh, akun)) return jawab(401)
+  function ambil(kunci: string) {
+    return req.headers.cookie?.split(/; */).find(c => c.startsWith(kunci + '='))?.slice(kunci.length + 1)
+  }
+  const { idAkun } = contoh[akun]
+  const pembelian = 'uji_beli_' + idAkun
+  const proses = 'uji_audio_' + idAkun
+  const dibeli = (ambil(pembelian) ?? '').split('-')
+  const koleksi = { ...contoh[akun].koleksi }
+  for (const n of penawaran.judul) if (dibeli.includes(String(n))) koleksi[n] = 'aktif'
+  const hak: HakKeluarga = { ...contoh[akun], koleksi }
+  if (dibeli.includes('audio')) hak.audio = 'baru'
+  // Satu penanda per akun. Jeda mempertahankan ID rekaman dan hak milik.
+  const penanda = ambil(proses) ?? 'contoh'
+  const id = penanda.replace(/^jeda-/, '')
+  if (penanda === 'hapus') delete hak.audio
+  else if (hak.audio && Number(id) > 0) hak.audio = Date.now() - Number(id) >= 60000 ? 'siap' : 'diproses'
+  if (hak.audio === 'siap') hak.sapaan = { id, digunakan: penanda === id }
+  if (req.method === 'GET' && aksi === 'sesi') return jawab(200, { ...hak, berlakuHingga: Number(sesi[2]) })
+
+  if (aksi === 'kelola') {
+    if (!hak.sapaan) return jawab(409)
+    if (req.method === 'GET') return jawab(200, { idAkun, idSapaan: id, namaLengkap: 'Kenzra', namaPanggilan: 'Ken' })
+    if (req.method !== 'POST' || !req.headers['idempotency-key']) return jawab(400)
+    const data = await baca(req).catch(() => null)
+    if (data?.idAkun !== idAkun || data.idSapaan !== id) return jawab(409)
+    if (data.tindakan === 'hapus' && data.konfirmasi === true) {
+      cookie(proses, 'hapus')
+      cookie(pembelian, dibeli.filter(n => n && n !== 'audio').join('-'))
+    } else if (data.tindakan === 'jeda' || data.tindakan === 'aktifkan') {
+      cookie(proses, data.tindakan === 'jeda' ? 'jeda-' + id : id)
+    } else return jawab(400)
+    return jawab(204)
+  }
+
+  if (aksi === 'audio' && req.method === 'POST') {
+    const data = await baca(req).catch(() => null)
+    if (!hak.audio || data?.idAkun !== idAkun || data.wali !== true || !req.headers['idempotency-key']) return jawab(403)
+    // Hanya penanda waktu. Simulasi tidak membutuhkan nama anak.
+    if (hak.audio === 'baru') cookie(proses, String(Date.now()))
+    return jawab(202, { idAkun })
+  }
+
+  // Satu keranjang tertunda per akun uji. Sertakan pilihan audio dalam ID.
+  const kunci = 'uji_pesanan_' + idAkun
+  const tertunda = ambil(kunci)
+  function nomor(isi: ReturnType<typeof rincian>) {
+    return ['uji', idAkun, ...isi.cerita, ...(isi.audio ? ['audio'] : [])].join('-')
+  }
+  if (aksi === 'pesan' && req.method === 'POST') {
+    if (!req.headers['idempotency-key']) return jawab(400)
+    const data = await baca(req).catch(() => null)
+    if (data?.wali !== true || !Array.isArray(data.cerita)) return jawab(400)
+    const isi = rincian(hak, data.cerita, data.audio === true)
+    if (data.idAkun !== idAkun || (!isi.cerita.length && !isi.audio) || data.total !== isi.total ||
+        isi.bulan !== data.bulan || isi.audio !== data.audio ||
+        JSON.stringify(data.cerita) !== JSON.stringify(isi.cerita)) return jawab(409)
+    const id = nomor(isi)
+    if (tertunda && tertunda !== id) return jawab(412, { id: tertunda, idAkun })
+    cookie(kunci, id)
+    return jawab(tertunda ? 200 : 201, { id, idAkun })
+  }
+  if (aksi === 'kasir' && tertunda && params.get('id') === tertunda) {
+    const barang = tertunda.split('-').slice(2)
+    const isi = rincian(hak, barang.map(Number), barang.includes('audio'))
+    if ((!isi.cerita.length && !isi.audio) || nomor(isi) !== tertunda) return jawab(404)
+    if (req.method === 'GET') return jawab(200, { ...isi, idAkun })
+    if (req.method === 'POST') {
+      if (params.get('lunas') === '1') {
+        const data = await baca(req).catch(() => null)
+        if (data?.idAkun !== idAkun) return jawab(403)
+        cookie(pembelian, [...new Set([...dibeli.filter(Boolean), ...barang])].join('-'))
+        if (isi.audio) cookie(proses, '')
+      }
+      cookie(kunci, '')
+      return jawab(204)
+    }
+  }
+  jawab(404)
 }

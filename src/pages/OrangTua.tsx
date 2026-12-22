@@ -1,37 +1,50 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import AudioNama from '../components/AudioNama'
 import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
-import { ceritaDariUrl } from '../lib/layanan'
+import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
 import { Pembelian, PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
-import { namaLokal } from '../lib/nama'
+import NamaPanggilan from '../components/NamaPanggilan'
 import './orang-tua.css'
 
 const menu = [
   ['pilih', 'Pilih cerita baru', 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
-  ['nama', 'Atur nama', 'M3 21l5-1L21 7l-4-4L4 16z M14 6l4 4'],
+  ['nama', 'Atur Nama Sapaan', 'M3 21l5-1L21 7l-4-4L4 16z M14 6l4 4'],
   ['pembelian', 'Cerita yang dibeli', 'M5 2h14v20l-4-2-3 2-3-2-4 2z M9 8h6M9 13h4'],
   ['masukan', 'Beri masukan', 'M3 4h18v13H10l-5 4v-4H3z M8 9h8M8 13h4'],
 ]
 
+function NamaDiLayar() {
+  const { akses } = useAkses()
+  if (akses.status !== 'siap' || akses.hakNama !== 'aktif' || !akses.idAkun) return null
+  return <details className="pb-2">
+    <summary className="min-h-11 cursor-pointer py-3 font-extrabold">Ubah nama di layar saja</summary>
+    <p>Perubahan ini tidak mengubah rekaman suara.</p>
+    <NamaPanggilan key={akses.idAkun} akses={akses} />
+  </details>
+}
+
 function Rincian({ bagian }: { bagian: string }) {
   const { akses } = useAkses()
+  const [params] = useSearchParams()
   if (akses.status === 'memuat') return <p>Sebentar, kami sedang mengecek cerita Anda…</p>
   if (akses.status !== 'siap') return <p>Cerita belum bisa ditampilkan. Coba lagi dari bagian akun.</p>
   if (bagian === 'pembelian') return keluarga
     ? <p>Semua cerita bisa dimainkan tanpa membeli di versi keluarga.</p>
     : <Pembelian akses={akses} />
   if (bagian === 'pilih') return <PilihCerita akses={akses} />
-  const nama = namaLokal(akses)
+  if (keluarga) return <p>Nama sudah diatur di versi keluarga.</p>
+  if (!akses.audio) return <Navigate replace to={tujuanMasuk(params, true) + '#audio'} />
   return <>
-    <p>{nama ? <>Saat bermain, anak akan disapa <strong>“Hai, {nama}!”</strong></>
-      : 'Contoh sapaan di layar dengan nama Awan adalah “Hai, Awan!”'}</p>
-    <p>Nama hanya tersimpan di browser ini. Anda belum bisa mengganti nama di versi ini.</p>
+    <AudioNama />
+    <NamaDiLayar />
   </>
 }
 
 function Pilihan({ adaCerita }: { adaCerita: boolean }) {
+  const { akses } = useAkses()
   const [params, setParams] = useSearchParams()
   const bagian = params.get('bagian')
   const aktif = bagian === 'paket' ? 'pilih' : bagian ?? (params.has('pulihkan') ? 'pembelian' : adaCerita ? 'pilih' : '')
@@ -45,8 +58,16 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
         judul?.focus({ preventScroll: true })
         judul?.scrollIntoView({ block: 'start', behavior: 'instant' })
       }}>{ikon}{label}<span aria-hidden="true">↓</span></a>
+      if (id === 'nama' && !keluarga && akses.status === 'siap' && !akses.audio && !buka) {
+        return <div key={id}>
+          <Link className="baris" to={tujuanMasuk(params, true) + '#audio'}>
+            {ikon}{label}<span aria-hidden="true">→</span>
+          </Link>
+          <NamaDiLayar />
+        </div>
+      }
       return <div key={id}>
-        <button className="baris" aria-expanded={buka} aria-controls={id} onClick={() => {
+        <button id={id === 'nama' ? 'atur-nama' : undefined} className="baris" aria-expanded={buka} aria-controls={id} onClick={() => {
           const baru = new URLSearchParams(params)
           baru.set('bagian', buka ? '' : id)
           setParams(baru, { replace: true, preventScrollReset: true })

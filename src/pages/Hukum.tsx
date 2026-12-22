@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { layananAudio } from '../lib/audioNama'
 import { simulasi, tersedia } from '../lib/layanan'
 
 function Halaman({ judul, children }: { judul: string; children: ReactNode }) {
@@ -20,13 +21,16 @@ export function Privasi() {
       <p>Browser Anda menyimpan pilihan huruf, nama panggilan jika diisi, kata yang selesai, dan bintang. Kami tidak menerima data ini. Anda bisa menghapusnya lewat pengaturan browser, misalnya Chrome atau Safari.</p>
       {tersedia && <>
         <H>Akun orang tua dan masukan</H>
-        {simulasi ? <p>Di versi uji, browser mengingat akun contoh yang dipilih selama 30 menit. Saat Anda mencoba mengirim masukan, kami hanya menerima tanda bahwa tombol kirim sudah ditekan. Komentar dan email tetap di browser Anda.</p> :
+        {simulasi ? <p>Di versi uji, browser mengingat akun contoh yang dipilih selama 30 menit. Pilihan cerita dan jumlah pembayaran uji dikirim ke server simulasi. Browser menyimpan nomor pesanan uji selama 30 menit atau sampai Anda membatalkannya. Saat Anda mencoba mengirim masukan, kami hanya menerima tanda bahwa tombol kirim sudah ditekan. Komentar dan email tetap di browser Anda.</p> :
           <p>Saat Anda masuk dengan Google, kami memakai cookie untuk mengenali akun dan mengecek cerita yang bisa dimainkan. Email Anda muncul di bagian akun. Jika HP atau komputer dipakai bersama, pilih Keluar setelah selesai.</p>}
         {!simulasi && <p>Anda dapat memberi masukan tanpa masuk. Kami menerima kategori, komentar serta cerita dan misi jika dipilih. Email balasan hanya dikirim jika Anda mengisinya.</p>}
         <p>Jangan sertakan nama atau data pribadi anak. Isian yang belum terkirim akan hilang saat Anda meninggalkan halaman.</p>
       </>}
       <H>Mikrofon dan suara</H>
-      <p>Panduan ditampilkan sebagai teks. Nama panggilan hanya muncul di layar. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
+      <p>Panduan ditampilkan sebagai teks. Nama untuk teks tersimpan terpisah dari audio. Permainan tidak meminta izin mikrofon atau merekam suara anak.</p>
+      {layananAudio && <p>{simulasi
+        ? 'Simulasi memakai rekaman contoh. Nama lengkap dan panggilan yang Anda ketik untuk sapaan tidak dikirim atau disimpan. Server uji mencatat pilihan pembelian, waktu mulai dan status sapaan di cookie selama 30 menit.'
+        : 'Saat wali menyetujui pembuatan audio, nama lengkap dan panggilan dikirim melalui server ke ElevenLabs untuk membuat sapaan di cerita yang dibeli. Nama dan rekaman tetap tersimpan di akun saat sapaan dinonaktifkan. Anda bisa menghapus keduanya lewat Atur Nama Sapaan.'}</p>}
       <H>Pelacakan</H>
       <p>Kami tidak memakai layanan pihak lain untuk melacak aktivitas atau menampilkan iklan.</p>
       <H>Anak-anak</H>

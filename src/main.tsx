@@ -4,12 +4,14 @@ import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AksesProvider } from './lib/AksesProvider'
 import { keluarga } from './simulasi/keluarga'
-import { muatSesi, tersedia } from './lib/layanan'
+import { muatSesi, tersedia, simulasi } from './lib/layanan'
 import Layout from './components/Layout'
 import { PengaturanProvider } from './lib/settings'
 import Beranda from './pages/Beranda'
 import { semuaCerita } from './data/cerita'
 import Main from './pages/Main'
+import Paket from './pages/Paket'
+import Kasir from './simulasi/Kasir'
 import OrangTua from './pages/OrangTua'
 import Pengaturan from './pages/Pengaturan'
 import { Privasi, Ketentuan } from './pages/Hukum'
@@ -26,6 +28,8 @@ createRoot(document.getElementById('root')!).render(
               <Route index element={<Beranda />} />
               {semuaCerita.map(c => <Route key={c.rute} path={c.rute} element={<Main key={c.rute} cerita={c} />} />)}
               <Route path="orang-tua" element={<OrangTua />} />
+              <Route path="orang-tua/paket" element={<Paket />} />
+              {simulasi && <Route path="orang-tua/kasir-uji/:id" element={<Kasir />} />}
               <Route path="pengaturan" element={<Pengaturan />} />
               <Route path="privasi" element={<Privasi />} />
               <Route path="ketentuan" element={<Ketentuan />} />

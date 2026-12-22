@@ -5,12 +5,16 @@ const gratis = new Set([batuTidur.nomor, layangan.nomor])
 // Status per judul dari server. Hak nama dan progres bukan bukti kepemilikan.
 export type Hak = 'aktif' | 'kedaluwarsa'
 export type Koleksi = Readonly<Partial<Record<number, Hak>>>
+export const statusAudio = ['baru', 'diproses', 'siap', 'gagal'] as const
+export type StatusAudio = typeof statusAudio[number]
 export interface HakKeluarga {
   koleksi: Koleksi
   idAkun?: string
   email?: string
   berlakuHingga?: number
   hakNama?: Hak
+  audio?: StatusAudio
+  sapaan?: { id: string, digunakan: boolean }
 }
 export type Akses =
   | ({ status: 'siap' } & HakKeluarga)

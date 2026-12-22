@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import SuaraNama from '../components/SuaraNama'
+import { layananAudio } from '../lib/audioNama'
 import { rekaman } from '../lib/audio'
 import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
@@ -28,7 +30,9 @@ function Permainan({ cerita }: { cerita: Cerita }) {
   const { p, set } = usePengaturan()
   const [selesai, setSelesai] = useState(() => bacaProgres(cerita))
   const { jumlah } = progresCerita(selesai, cerita)
-  const namaAnak = keluarga ? keluarga.panggilan : namaLokal(akses)
+  const sapaan = akses.status === 'siap' ? akses.sapaan : undefined
+  const gunakanNama = sapaan?.digunakan ?? true
+  const namaAnak = keluarga ? keluarga.panggilan : gunakanNama ? namaLokal(akses) : undefined
   const [ulangan, ulang] = useState(0)
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
@@ -71,6 +75,9 @@ function Permainan({ cerita }: { cerita: Cerita }) {
           >
             {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
           </button>
+          {layananAudio && akses.status === 'siap' && akses.audio === 'siap' &&
+            akses.koleksi[cerita.nomor] === 'aktif' && (mendatar || !gerak) &&
+            <SuaraNama gunakanNama={gunakanNama} key={[akses.idAkun, sapaan?.id, gunakanNama, cerita.nomor, kata].join(':')} />}
           {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
             onClick={() => {
               if (p.suara) nada.tutup()

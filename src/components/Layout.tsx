@@ -1,4 +1,5 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { useAkses } from '../lib/AksesProvider'
 import { Kiko } from './Karakter'
 import { useEffect, useRef } from 'react'
 
@@ -10,15 +11,26 @@ const nav = [
 ]
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const { akses } = useAkses()
+  const tungguAkun = (hash === '#atur-nama' || hash === '#audio') && akses.status === 'memuat'
   const utama = useRef<HTMLElement>(null)
   const sebelumnya = useRef(pathname)
   useEffect(() => {
+    if (tungguAkun) return
+    if ((pathname === '/orang-tua' && ['#masukan', '#atur-nama'].includes(hash)) ||
+        (pathname === '/orang-tua/paket' && hash === '#audio')) {
+      sebelumnya.current = pathname
+      const judul = document.getElementById(hash.slice(1))
+      judul?.focus({ preventScroll: true })
+      judul?.scrollIntoView({ block: 'start' })
+      return
+    }
     if (sebelumnya.current === pathname) return
     sebelumnya.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
-  }, [pathname])
+  }, [pathname, hash, tungguAkun])
 
   return (
     <div className="flex min-h-dvh flex-col">

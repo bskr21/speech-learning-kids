@@ -11,10 +11,23 @@ Daftar cerita di `/` mempertahankan ketujuh sampul berurutan. **Main gratis** me
 Build biasa tetap untuk tamu sampai layanan WEB-BE tersedia. Jalankan `npm run dev -- --mode simulasi` atau `npm run build -- --mode simulasi` lalu `npm run preview -- --mode simulasi`. Sertakan mode simulasi saat menjalankan server agar akun contoh bisa dipakai. Jangan gunakan simulasi di produksi.
 
 1. Buka **Untuk orang tua → Beri masukan** tanpa login. Kategori dan komentar wajib. Coba matikan jaringan sebelum mengirim, lalu sambungkan kembali dan pilih **Coba lagi**. Dalam simulasi server hanya menerima tanda uji. Komentar dan email tetap di browser.
-2. Pilih **Sudah pernah beli? → Masuk dengan Google → Akun 3** untuk mencoba pembelian satuan. Di **Cerita yang dibeli**, pilih **Main** pada Paus Kecil. Tombol akan berubah menjadi **Lanjut** setelah ada misi selesai. Akun 1 punya lima judul dan sapaan Awan. Sesi uji berlaku 30 menit.
-3. Pilih **Ganti akun → Akun 2**. Buka **Pilih cerita baru** dan centang beberapa judul. Cek jumlah dan ringkasan, lalu hapus satu centang. Konfirmasi wali diulang jika pilihan atau akun berubah. Pembayaran belum tersedia. Coba **Coba saat sesi habis** dan **Masa main habis** untuk memeriksa batas akses.
+2. Pilih **Sudah pernah beli? → Masuk dengan Google → Akun 3** untuk mencoba pembelian satuan. Di **Cerita yang dibeli**, pilih **Main** pada Paus Kecil. Tombol akan berubah menjadi **Lanjut** setelah ada misi selesai. Akun 1 punya lima judul dan sapaan Ken. Sesi uji berlaku 30 menit.
+3. Pilih **Ganti akun → Akun 2**. Buka **Pilih cerita baru** dan centang beberapa judul. Cek jumlah dan ringkasan, lalu hapus satu centang. Pilih **Lihat contoh dan harga** untuk masuk ke simulasi. Konfirmasi wali diulang jika pilihan atau akun berubah. Coba **Coba saat sesi habis** dan **Masa main habis** untuk memeriksa batas akses.
 
-Setiap cerita dipilih satuan dan beberapa judul bisa dipilih bersama. Saat login, pertahankan setiap nomor cerita di tujuan kembali, misalnya `/orang-tua?cerita=3&cerita=4&bagian=pilih`. Cerita yang sudah bisa dimainkan tidak masuk hitungan pembelian. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Harga dan masa berlaku per judul masih perlu ditentukan sebelum penjualan.
+Setiap cerita dipilih satuan dan beberapa judul bisa dipilih bersama. Saat login, pertahankan setiap nomor cerita di tujuan kembali, misalnya `/orang-tua?cerita=3&cerita=4&bagian=pilih`. Cerita yang sudah bisa dimainkan tidak masuk hitungan pembelian. Simulasi menggunakan status per cerita dari sesi untuk menampilkan daftar pembelian. Untuk riwayat lengkap, termasuk bukti pembayaran, gunakan data transaksi server pada BLSS-339. Masa berlaku per judul masih perlu dikonfirmasi sebelum penjualan.
+
+### Pilihan cerita dan kasir uji (BLSS-337)
+
+Buka `/orang-tua/paket` atau **Pilih cerita baru → Lihat contoh dan harga**. Tamu bisa memutar **Tanpa nama** atau **Kenzra dan Ken** secara gratis. Kedua tombol hanya memutar contoh. Centang **Tambah kustom nama** di **Order Nama Kustom** untuk menambah pesanan. Harga di `src/lib/penawaran.ts` mengikuti revisi BLSS-337. Tiap judul Rp15.000. Kustom nama Rp50.000 untuk sekali membuat sapaan dengan satu nama lengkap dan satu panggilan. Dua judul dan audio berjumlah Rp80.000. Lima judul tanpa audio Rp75.000. Masa akses cerita 12 bulan masih asumsi uji. Saat ini belum ada kebijakan pengembalian dana.
+
+1. Coba Akun 2, pilih dua judul dan audio, centang konfirmasi wali lalu pilih **Simulasikan pembayaran berhasil** di kasir. Audio juga bisa dibeli terpisah. Hak audio tidak membuka judul. Setelah pembayaran uji berhasil, buka **Orang Tua → Atur Nama Sapaan**. Di sana pemilik mengisi nama dan melihat status. Akun yang belum memiliki kustom nama diarahkan ke bagian order tanpa otomatis mencentang pembelian.
+2. Isi dua nama fiktif, periksa ejaan dan centang konfirmasi. Simulasi menggunakan contoh Kenzra dan Ken. Kedua isian tetap di memori formulir. Server hanya menerima ID akun uji dan konfirmasi wali. Server simulasi menyimpan waktu mulai di cookie. Sesudah 60 detik status menjadi siap. Halaman memeriksa setiap 10 detik. Waktu 1–2 menit adalah perkiraan, belum diukur pada layanan asli.
+3. Gunakan tombol suara di permainan atau peta tiap judul yang dibeli. Sapaan sama untuk semua judul yang aktif, termasuk judul yang dibeli kemudian. Panduan misi tetap teks. Akun 1 memiliki hak audio dan lima cerita. Akun 3 punya Paus Kecil. Akun 4 hanya memiliki hak nama di layar. Nama lokal tetap terpisah dan dapat disunting tanpa mengubah audio.
+
+4. Untuk langsung mencoba hasilnya, masuk dengan **Akun 5 · Sapaan siap** dan buka **Atur Nama Sapaan**. Periksa nama lengkap, panggilan dan rekaman. Pilih **Jangan gunakan nama**, muat ulang dan putar suara di Paus Kecil. Sapaan bawaan terdengar tanpa nama dan teks permainan juga netral. **Gunakan nama lagi** memulihkan sapaan tanpa biaya atau pembuatan ulang. Pratinjau di pengaturan orang tua tetap bisa diputar saat nama dinonaktifkan.
+5. Pilih **Hapus nama kustom**. Batal dan Escape mempertahankan sapaan. Konfirmasi permanen menghapus hak sapaan dan mengembalikan orang tua ke pilihan paket dengan total Rp0. Membuat sapaan baru memerlukan pembelian Rp50.000 lagi. Cerita yang dibeli dan pengaturan khusus teks lokal tetap terpisah.
+
+Hanya mode simulasi memiliki kasir. POST `/api/uji?aksi=pesan` memeriksa sesi, wali, judul, durasi, audio dan total. Server mengembalikan ID yang sama untuk pilihan identik per akun. GET `/api/uji?aksi=kasir&id=…` membaca rincian, POST membatalkan atau mensimulasikan pelunasan dengan `lunas=1`. Cookie HttpOnly berlaku 30 menit di satu browser. Simulasi tidak menggunakan basis data, tidak memproses uang atau memberi hak nyata, dan tidak menjamin konsistensi lintas perangkat atau tab bersamaan. Status pembayaran menyusul di BLSS-338.
 
 ### Kontrak usulan WEB-BE
 
@@ -22,7 +35,7 @@ Aktifkan adaptor dengan `VITE_API_ORANG_TUA=aktif` saat build setelah server ter
 
 | Permintaan | Perilaku yang dibutuhkan |
 | --- | --- |
-| `GET /api/auth/google?kembali=…` | Server memulai Google OAuth, memverifikasi callback dan mengaitkan identitas stabil Google dengan ID akun internal. Dengan `ganti=1`, minta pemilihan akun. Pertahankan akun lama bila batal. Validasi tujuan internal di server, simpan bersama state, lalu kembali ke `/orang-tua` dengan parameter cerita, pulihkan atau bagian yang disetujui. Tambahkan `login=batal` atau `login=gagal` sesuai hasil. |
+| `GET /api/auth/google?kembali=…` | Server memulai Google OAuth, memverifikasi callback dan mengaitkan identitas stabil Google dengan ID akun internal. Dengan `ganti=1`, minta pemilihan akun. Pertahankan akun lama bila batal. Validasi tujuan internal di server, simpan bersama state, lalu kembali ke `/orang-tua` atau `/orang-tua/paket` dengan parameter cerita, pulihkan atau bagian yang disetujui. Tambahkan `login=batal` atau `login=gagal` sesuai hasil. |
 | `GET /api/sesi` | Tamu atau sesi berakhir mendapat 401. Untuk akun aktif kirim JSON seperti di bawah, tanpa cache. `berlakuHingga` dalam milidetik Unix. Kembalikan koleksi kosong untuk akun tanpa judul. |
 | `POST /api/keluar` | Hapus sesi dan cookie lalu balas 204. Sesi yang telah habis boleh membalas 401. |
 | `POST /api/masukan` | Terima juga tamu. Simpan sekali per `Idempotency-Key` dan konfirmasi dengan 2xx serta `{"diterima":true}`. Kegagalan atau respons lain mempertahankan formulir selama halaman terbuka. |
@@ -33,13 +46,26 @@ Aktifkan adaptor dengan `VITE_API_ORANG_TUA=aktif` saat build setelah server ter
   "email": "orangtua@example.test",
   "berlakuHingga": 1893456000000,
   "koleksi": { "3": "aktif", "4": "kedaluwarsa" },
-  "hakNama": "aktif"
+  "hakNama": "aktif",
+  "audio": "baru"
 }
 ```
 
 Gunakan cookie sesi HttpOnly, Secure, SameSite, proteksi CSRF dan validasi server. Jangan kirim token Google ke aplikasi lewat URL. Batasi laju pengiriman masukan dan hindari pencatatan isi atau email di log. Tetapkan kebijakan penyimpanan dan saluran tindak lanjut sebelum membuka layanan. JSON masukan berisi `kategori` (Audio, Kesulitan kata, Masalah teknis, Ide cerita), `komentar` (1–1000 karakter) dan opsional `cerita` (nomor), `misi` (kata milik cerita tersebut), `email` (orang tua, maksimal 254 karakter). Jangan sertakan akun, nama anak atau progres dalam muatan.
 
-Hak nama terpisah dari judul. Hanya hak aktif dengan ID akun yang valid mengizinkan pembacaan `pk:nama:<idAkun>`. Nama lokal sepanjang 1–16 karakter muncul di peta, panel jeda dan sapaan. Jangan masukkan nama ke URL, audio, analitik atau API. Penyuntingan nama, penawaran dan konfirmasi ulang sebelum membuat pesanan menyusul di BLSS-337. Riwayat lengkap menyusul di BLSS-339. Bintang masih lokal dan belum dipisahkan per akun.
+Untuk pembuatan suara, aktifkan `VITE_AUDIO_NAMA=aktif` bersama adaptor API hanya setelah layanan WEB-BE, izin pemrosesan, kebijakan retensi dan penghapusan tersedia. Jangan taruh kunci ElevenLabs di browser. Kontrak yang diusulkan memakai status `audio` pada sesi. Hilangkan properti ini untuk akun tanpa hak. Nilai yang didukung ialah `baru`, `diproses`, `siap` dan `gagal`.
+
+- POST `/api/audio-nama` setelah pembayaran dan konfirmasi wali, dengan `Idempotency-Key`, `idAkun`, `wali`, `namaLengkap` (1–80 karakter), dan `namaPanggilan` (1–16). Validasi sesi dan hak di server, cegah pekerjaan ganda per pembelian dan kembalikan 202 dengan `idAkun`. Balas 401, 403 atau 409 jika sesi atau hak tidak cocok. Proses di antrean server melalui ElevenLabs. Jangan mencatat nama ke log, URL atau analitik. Izinkan ulang setelah gagal tanpa menagih lagi.
+- GET `/api/audio-nama/klip` dengan sesi pemilik dan respons privat tanpa cache bersama. Simpan hasil di server dan ubah status menjadi siap hanya setelah audio tersedia. Periksa hak setiap akses dan hapus akses yang dicabut. Jangan pakai timer klien sebagai bukti kesiapan.
+
+- Saat audio siap, GET `/api/sesi` menyertakan `sapaan` dengan ID rekaman buram `id` dan boolean `digunakan`. Jangan sertakan nama anak. Jika penggunaan dijeda, pertahankan status siap dan kedua nama beserta rekamannya di basis data akun. Pilihan ini harus berlaku lintas perangkat. Gunakan ID baru untuk setiap pembuatan.
+- GET `/api/audio-nama/pengaturan` khusus pemilik mengembalikan `idAkun`, `idSapaan`, `namaLengkap` dan `namaPanggilan` saat pengaturan dibuka. Respons privat dengan `Cache-Control: no-store`. Jangan kirimkan data tersebut ke analitik.
+- POST ke rute pengaturan membawa `Idempotency-Key`, `idAkun`, `idSapaan`, `tindakan` dan boolean `konfirmasi`. Periksa sesi, pemilik, ID terkini dan status siap sebelum mutasi. Tindakan `jeda` dan `aktifkan` hanya mengubah `digunakan`. Untuk `hapus` wajibkan konfirmasi true, hapus nama dan rekaman, cabut hak audio tanpa mengubah hak cerita dan tanpa menagih. Kembalikan 204 setelah perubahan berhasil, 401/403/409 bila akses atau rekaman sudah berubah. Abaikan pengulangan permintaan yang sudah berhasil. Pembelian baru yang sah diperlukan sebelum pembuatan berikutnya.
+- Pratinjau menggunakan `/api/uji?aksi=kelola` dengan pasangan contoh tetap dan penanda status dalam cookie uji. Penyimpanan serta penghapusan permanen di database menunggu implementasi dan verifikasi WEB-BE.
+
+Hak nama di layar terpisah dari judul dan audio. Hanya hak aktif dengan ID akun yang valid mengizinkan pembacaan `pk:nama:<idAkun>`. Nama lokal sepanjang 1–16 karakter muncul di peta, panel jeda dan sapaan. Jangan masukkan nama ke URL, audio, analitik atau API. Pengaturan nama tersedia di area orang tua dan halaman pilihan cerita. Riwayat lengkap menyusul di BLSS-339. Bintang masih lokal dan belum dipisahkan per akun.
+
+Untuk kasir penyedia sandbox, WEB-BE perlu menyediakan katalog berversi dan POST `/api/pesanan` dengan `Idempotency-Key`. Cocokkan akun penerima dengan sesi. Validasi konfirmasi wali, hitung ulang harga, durasi dan hak dari katalog, tolak perubahan dengan 409, sesi habis dengan 401. Simpan pesanan secara atomik sebelum membuka kasir, gunakan ulang pesanan tertunda saat permintaan diulang dan cegah pesanan tumpang tindih lintas perangkat. Kembalikan ID pesanan dan alamat kasir sandbox yang diizinkan. Integrasikan adaptor hanya setelah penyedia dan kontrak disepakati. Hak per judul dan hak nama baru berubah setelah server memverifikasi notifikasi dan nominal. Proses ulang notifikasi tidak boleh menggandakan hak.
 
 Server perlu memeriksa sesi dan hak setiap kali konten premium diminta. Pemeriksaan klien hanya mengatur navigasi. Perbarui hak setelah pembayaran, refund, atau masa aktif berakhir.
 
@@ -69,9 +95,9 @@ Profil di `src/simulasi/keluarga.ts` hanya aktif pada mode `keluarga`. Jangan pu
 
 ## Audio ElevenLabs berikutnya
 
-Seluruh judul sedang dikembangkan tanpa audio, termasuk nada, efek dan musik. Pengaturan lama dipertahankan tetapi tidak mengaktifkan suara. `src/lib/audio.ts` belum memasok rekaman ke pemutar. Waktu baca mengikuti panjang teks.
+Panduan misi masih berupa teks. Contoh netral memakai suara Muti di `src/assets/sapaan.mp3`. Sapaan bawaan saat nama dinonaktifkan memakai 3,3 detik awal rekaman netral di `src/assets/sapaan-netral.mp3`. Contoh Kenzra dan Ken memakai kembali rekaman Dayyana dari ElevenLabs di `6690894c:src/data/dayyana.mp3`. Klip `src/assets/sapaan-kustom.mp3` menggabungkan pembuka (0–3,88 detik) dan pertanyaan “Mau ikut, Ken?” (54,575–55,68 detik). Cek izin sebelum rilis komersial. Sapaan nama dimainkan atas permintaan. Pengaturan lama dipertahankan tetapi tidak mengaktifkan suara. `src/lib/audio.ts` belum memasok rekaman ke pemutar. Waktu baca mengikuti panjang teks.
 
-Untuk produksi audio nanti, gunakan [naskah netral](tools/audio/naskah.json) dan rekaman ElevenLabs berizin. Periksa khusus sapaan lama pada `sapa`, `kue`, `balok`, `kucing`, `kincir`, `bendera`, `akhir`, `kenItu` (sekarang `tadiItu`), `hebatLanjut`, `angin`, `lipat`, `langit` dan `akhirLayang`. Perbarui indeks milidetik di `src/data/suara.ts` untuk rekaman baru, lalu pasang kedua URL di `src/lib/audio.ts`. Uji pelafalan, pengulangan suara, kegagalan jaringan dan penurunan volume musik. Nama tetap hanya untuk teks di perangkat.
+Untuk produksi audio nanti, gunakan [naskah netral](tools/audio/naskah.json) dan rekaman ElevenLabs berizin. Periksa khusus sapaan lama pada `sapa`, `kue`, `balok`, `kucing`, `kincir`, `bendera`, `akhir`, `kenItu` (sekarang `tadiItu`), `hebatLanjut`, `angin`, `lipat`, `langit` dan `akhirLayang`. Perbarui indeks milidetik di `src/data/suara.ts` untuk rekaman baru, lalu pasang kedua URL di `src/lib/audio.ts`. Uji pelafalan, pengulangan suara, kegagalan jaringan dan penurunan volume musik. Nama untuk teks lokal tetap di perangkat.
 
 ## Pengembangan
 ```

@@ -18,7 +18,12 @@ export function AksesProvider({ children, muat }: { children: ReactNode, muat?: 
   useEffect(() => {
     if (!muat) return
     let controller: AbortController
-    function periksa() {
+    let timer: number | undefined
+    function tungguAudio() {
+      timer = window.setTimeout(() => periksa(true), 10000)
+    }
+    function periksa(cekAudio = false) {
+      window.clearTimeout(timer)
       controller?.abort()
       controller = new AbortController()
       const { signal } = controller
@@ -28,20 +33,28 @@ export function AksesProvider({ children, muat }: { children: ReactNode, muat?: 
           if (hak.idAkun || pernahMasuk.current) setKedaluwarsa(!hak.idAkun)
           pernahMasuk.current = !!hak.idAkun
           setAkses({ status: 'siap', ...hak })
+          if (hak.audio === 'diproses') tungguAudio()
         },
-        () => { if (!signal.aborted) setAkses({ status: 'gagal' }) },
+        () => {
+          if (signal.aborted) return
+          // Gangguan saat mengecek audio tidak memutus permainan yang masih berhak.
+          if (cekAudio) tungguAudio()
+          else setAkses({ status: 'gagal' })
+        },
       )
     }
+    const fokus = () => periksa()
     function kembali(event: PageTransitionEvent) {
       if (event.persisted) periksa()
     }
     periksa()
     window.addEventListener('pageshow', kembali)
-    window.addEventListener('focus', periksa)
+    window.addEventListener('focus', fokus)
     return () => {
+      window.clearTimeout(timer)
       controller.abort()
       window.removeEventListener('pageshow', kembali)
-      window.removeEventListener('focus', periksa)
+      window.removeEventListener('focus', fokus)
     }
   }, [muat, percobaan])
 

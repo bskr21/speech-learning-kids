@@ -24,7 +24,7 @@ it('menampilkan pembelian per judul dan hanya membuka cerita yang masih aktif', 
   expect(html).not.toContain('href="/main/bintang')
   expect(html).not.toContain('Layangan Merah')
   expect(html).not.toContain('Surat untuk Naga')
-  expect(html).not.toMatch(/\b(rak|paket|peramban)\b/i)
+  expect(html.replace(/<[^>]+>/g, '')).not.toMatch(/\b(rak|paket|peramban)\b/i)
 })
 
 it('langsung melanjutkan misi atau mengulang cerita yang selesai', () => {
@@ -50,7 +50,7 @@ it('menampilkan checkbox untuk tiap cerita yang belum aktif tanpa otomatis memil
   expect(html).not.toContain('Saya orang tua')
   expect(html).not.toContain(paus.judul)
   expect(html).not.toContain('Berburu Kue')
-  expect(html).not.toMatch(/\b(rak|paket|peramban)\b/i)
+  expect(html.replace(/<[^>]+>/g, '')).not.toMatch(/\b(rak|paket|peramban)\b/i)
 })
 
 it('menghitung dan merangkum setiap pilihan sekali saja', () => {
@@ -59,7 +59,7 @@ it('menghitung dan merangkum setiap pilihan sekali saja', () => {
   expect(html).toContain('2 cerita dipilih')
   expect(html).toContain(bintang.tujuan)
   expect(html).toContain(kereta.tujuan)
-  expect(html).toContain('Saya orang tua')
+  expect(html).toContain('/orang-tua/paket?cerita=4&amp;cerita=5')
 })
 
 it('hanya menghitung cerita yang perlu dibeli setelah masuk', () => {
@@ -80,6 +80,6 @@ it('mendukung tautan satu judul untuk tamu tanpa konfirmasi atau pembayaran', ()
   expect(html.match(/type="checkbox"/g)).toHaveLength(5)
   expect(html).toContain(paus.tujuan)
   expect(html).not.toContain('Saya orang tua')
-  expect(html).not.toContain('href=')
+  expect(html).toContain('/orang-tua/paket?cerita=3')
   expect(html).toContain('Masuk dengan akun Google')
 })

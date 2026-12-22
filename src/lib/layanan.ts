@@ -1,5 +1,5 @@
 import { semuaCerita } from '../data/cerita'
-import type { HakKeluarga } from './akses'
+import { statusAudio, type HakKeluarga } from './akses'
 
 export const simulasi = import.meta.env.MODE === 'simulasi'
 export const tersedia = simulasi || (import.meta.env.MODE !== 'keluarga' && import.meta.env.VITE_API_ORANG_TUA === 'aktif')
@@ -9,19 +9,19 @@ export function ceritaDariUrl(params: URLSearchParams) {
   return semuaCerita.filter(c => nomor.has(String(c.nomor)))
 }
 
-export function tujuanMasuk(params: URLSearchParams) {
+export function tujuanMasuk(params: URLSearchParams, untukBeli = false) {
   const tujuan = new URLSearchParams()
-  if (params.has('pulihkan')) tujuan.set('pulihkan', '1')
-  else {
-    for (const c of ceritaDariUrl(params)) tujuan.append('cerita', String(c.nomor))
-  }
+  if (!untukBeli && params.has('pulihkan')) tujuan.set('pulihkan', '1')
+  else for (const c of ceritaDariUrl(params)) tujuan.append('cerita', String(c.nomor))
+  if (untukBeli && params.get('audio') === '1') tujuan.set('audio', '1')
+  if (untukBeli) return '/orang-tua/paket' + (tujuan.size ? '?' + tujuan : '')
   const bagian = params.get('bagian')
   if (bagian && ['pilih', 'paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')
 }
 
-export function loginGoogle(params: URLSearchParams, ganti: boolean) {
-  const tujuan = new URLSearchParams({ kembali: tujuanMasuk(params) })
+export function loginGoogle(params: URLSearchParams, ganti: boolean, untukBeli = false) {
+  const tujuan = new URLSearchParams({ kembali: tujuanMasuk(params, untukBeli) })
   if (ganti) tujuan.set('ganti', '1')
   return '/api/auth/google?' + tujuan
 }
@@ -37,16 +37,23 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
   })
   if (res.status === 401) return { koleksi: {} }
   if (!res.ok) throw new Error('Sesi tidak tersedia')
-  const { idAkun, email, berlakuHingga, koleksi, hakNama } = await res.json()
+  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio, sapaan } = await res.json()
   if (typeof idAkun !== 'string' || !/^[\w-]{1,128}$/.test(idAkun) ||
     typeof email !== 'string' || !email.includes('@') ||
     !Number.isSafeInteger(berlakuHingga) ||
     !koleksi || typeof koleksi !== 'object' || Array.isArray(koleksi) ||
-    !Object.values(koleksi).every(hak) || (hakNama !== undefined && !hak(hakNama))) {
+    (audio !== undefined && !statusAudio.includes(audio)) || !Object.values(koleksi).every(hak) || (hakNama !== undefined && !hak(hakNama))) {
     throw new Error('Data sesi tidak lengkap')
   }
   if (berlakuHingga <= Date.now()) return { koleksi: {} }
-  return { idAkun, email, berlakuHingga, koleksi, hakNama }
+  const sesi: HakKeluarga = { idAkun, email, berlakuHingga, koleksi, hakNama, audio }
+  if (audio === 'siap' && sapaan !== undefined) {
+    if (typeof sapaan?.id !== 'string' || !/^[\w-]{1,128}$/.test(sapaan.id) || typeof sapaan.digunakan !== 'boolean') {
+      throw new Error('Status sapaan tidak valid')
+    }
+    sesi.sapaan = { id: sapaan.id, digunakan: sapaan.digunakan }
+  }
+  return sesi
 }
 
 export async function keluar() {
