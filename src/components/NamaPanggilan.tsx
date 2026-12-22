@@ -26,7 +26,7 @@ export default function NamaPanggilan({ akses }: { akses: Akses }) {
 
   return <form className="form-masukan" onSubmit={event => { event.preventDefault(); ubah(teks) }}>
     <p className="wrap-anywhere">Sapaan di layar <strong>{nama ? '“Hai, ' + nama + '!”' : '“Hai!”'}</strong></p>
-    <label>Nama panggilan
+    <label>Nama panggilan di layar
       <input ref={input} autoComplete="off" spellCheck={false} value={teks} aria-describedby="info-nama salah-nama"
         aria-invalid={!!salah} onChange={event => { setTeks(event.target.value); setSalah(''); setPesan('') }} />
     </label>

@@ -63,3 +63,7 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
 }
 .main-langsung > span span { font-size: .7em; }
 .main-langsung:hover strong { text-decoration: underline; }
+.sapaan .izin-audio { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
+.sapaan .izin-audio input { min-height: 0; width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-tinta); }
+#atur-nama { scroll-margin-top: 1rem; }
+.pilihan-keluarga { min-width: 0; }

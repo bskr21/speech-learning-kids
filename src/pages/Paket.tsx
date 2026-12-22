@@ -1,27 +1,21 @@
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { aksiPaus } from '../data/paus'
 import { cerita } from '../components/DaftarSampul'
 import { Paus } from '../components/Sampul'
 import { Mainkan } from '../components/CeritaOrangTua'
-import AudioNama from '../components/AudioNama'
+import ContohSapaan from '../components/ContohSapaan'
 import Akun from '../components/Akun'
 import Konfirmasi from '../components/Konfirmasi'
-import NamaPanggilan from '../components/NamaPanggilan'
 import { useAkses } from '../lib/AksesProvider'
 import { ceritaDariUrl, simulasi } from '../lib/layanan'
 import { penawaran, rincian, rupiah } from '../lib/penawaran'
 import { keluarga } from '../simulasi/keluarga'
-import contohNama from '../assets/awan.mp3'
-import suara from '../assets/sapaan.mp3'
 import './orang-tua.css'
 import './paket.css'
 
 const daftar = cerita.filter(c => penawaran.judul.includes(c.main.nomor))
 
 function Cuplikan() {
-  const [gagal, setGagal] = useState(false)
-  const [nama, setNama] = useState(false)
   const dialog = aksiPaus[0].pembuka
   return <section aria-labelledby="cuplikan" className="cuplikan">
     <svg viewBox="0 0 260 210" aria-hidden="true"><Paus /></svg>
@@ -30,22 +24,7 @@ function Cuplikan() {
       <p>“{dialog[1].teks}”</p>
       <p>“{dialog[3].teks}”</p>
     </div>
-    <div>
-      <h2>Contoh sapaan</h2>
-      <p>Di layar, anak bisa disapa “Hai, Awan!”</p>
-      {!keluarga && <>
-        <div role="group" aria-label="Jenis sapaan" className="pilih-sapaan">
-          {['Biasa', 'Dengan nama'].map((label, i) => <button key={label} aria-pressed={nama === !!i}
-            onClick={() => { setNama(!!i); setGagal(false) }}>{label}</button>)}
-        </div>
-        <audio controls preload="metadata" aria-label="Contoh suara Kiko" src={nama ? contohNama : suara} onError={() => setGagal(true)} />
-        {gagal && <p role="alert">Suara belum bisa diputar. Baca teksnya di bawah.</p>}
-        <details><summary className="cursor-pointer py-2 font-bold underline">Teks contoh suara</summary>
-          <p>{nama ? 'Hai, Awan Biru! Aku Kiko, dan ini temanku Bubu. Ayo, Awan, kita mulai petualangan kita!'
-            : dialog[0].teks + ' ' + dialog[3].teks}</p>
-        </details>
-      </>}
-    </div>
+    {!keluarga && <ContohSapaan />}
   </section>
 }
 
@@ -65,21 +44,19 @@ export default function Paket() {
     setParams(baru, { replace: true, preventScrollReset: true })
   }
 
-  return <div className="orang-tua beli" onPlayCapture={e => {
-    for (const klip of e.currentTarget.querySelectorAll('audio')) if (klip !== e.target) klip.pause()
-  }}>
+  return <div className="orang-tua beli">
     <title>Pilih cerita baru · Petualangan Kata</title>
     <div className="flex flex-wrap items-center justify-between gap-x-4">
       <h1>Pilih cerita baru</h1>
       <Link className="py-3 font-bold underline" to={'/orang-tua?bagian=pilih' + isi.cerita.map(id => '&cerita=' + id).join('')}>← Untuk orang tua</Link>
     </div>
-    <p><strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {isi.bulan} bulan. Audio nama bisa ditambahkan seharga <strong>{rupiah(penawaran.hargaAudio)}</strong>.</p>
+    <p><strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {isi.bulan} bulan. Kustom nama bisa ditambahkan seharga <strong>{rupiah(penawaran.hargaAudio)}</strong>.</p>
     <p>Simulasi tanpa tagihan.</p>
     <Cuplikan />
     <div className="buku-beli">
       <section className="kartu isi-beli" aria-labelledby="daftar">
         <h2 id="daftar">Cerita pilihan keluarga</h2>
-        <p>Panduan cerita tetap berupa teks. Audio nama menambahkan sapaan suara.</p>
+        <p>Kustom nama sapaan akan membuat cerita jadi lebih personal untuk si Kecil.</p>
         {akun && sisa.length > 0 && <>
           <p className="mt-2">Centang satu atau beberapa judul.</p>
           <button className="min-h-11 cursor-pointer font-extrabold underline"
@@ -100,13 +77,21 @@ export default function Paket() {
             <strong>{rupiah(penawaran.hargaSatuan)}</strong>
           </label>
         })}
-        {!keluarga && <AudioNama dipilih={isi.audio} pilih={audio => pilih(isi.cerita, audio)} />}
-        {akun?.hakNama === 'aktif' && akun.idAkun && !keluarga &&
-          <div className="mt-4 border-t border-tinta/30 pt-4">
-            <h2>Nama di layar</h2>
-            <p>Perubahan di sini hanya berlaku untuk teks.</p>
-            <NamaPanggilan key={akun.idAkun} akses={akun} />
-          </div>}
+        {!keluarga && <section className="audio-nama" aria-labelledby="audio">
+          <h2 id="audio" tabIndex={-1}>Order Nama Kustom</h2>
+          {akun?.audio ? <>
+            <p>Kustom nama sudah aktif untuk akun ini.</p>
+            <Link className="tombol mt-3" to="/orang-tua?bagian=nama#atur-nama">Atur Nama Sapaan</Link>
+          </> : <>
+            <p>Cukup order 1x dan bisa langsung digunakan di seluruh cerita yang dibeli.</p>
+            <label className="pilih-judul my-2">
+              <input type="checkbox" checked={isi.audio} disabled={!akun}
+                onChange={e => pilih(isi.cerita, e.target.checked)} />
+              <span>Tambah kustom nama</span><strong className="ml-auto">{rupiah(penawaran.hargaAudio)}</strong>
+            </label>
+            <p>Siapkan nama lengkap dan nama panggilan si Kecil untuk didaftarkan setelah pembayaran.</p>
+          </>}
+        </section>}
       </section>
       <section className="kartu min-w-0 overflow-clip" aria-labelledby="ringkasan">
         <div className="isi-beli space-y-3">
@@ -114,12 +99,11 @@ export default function Paket() {
           <div role="status">
             {jumlah > 0 && <p>{daftar.filter(c => isi.cerita.includes(c.main.nomor)).map(c => c.main.judul).join(', ')}</p>}
             {jumlah > 0 && <p>{jumlah} cerita · {rupiah(jumlah * penawaran.hargaSatuan)}</p>}
-            {isi.audio && <p>Audio nama · {rupiah(penawaran.hargaAudio)}</p>}
+            {isi.audio && <p>Kustom nama · {rupiah(penawaran.hargaAudio)}</p>}
             <p className="total">{isi.total ? 'Total' : 'Belum ada pilihan'} <strong>{rupiah(isi.total)}</strong></p>
-            {isi.audio && <p>Termasuk 1 nama lengkap dan 1 nama panggilan. Audio tidak membuka cerita.</p>}
+            {isi.audio && <p>Termasuk 1 nama lengkap dan 1 nama panggilan. Cerita dibeli terpisah.</p>}
           </div>
           <p>Akses cerita berlaku {isi.bulan} bulan sejak pembayaran berhasil, tanpa perpanjangan otomatis. Gunakan akun Google yang sama saat pindah HP.</p>
-          <p><strong>Pengembalian dana</strong> · Pesanan uji bisa dibatalkan di kasir. Tidak ada uang untuk dikembalikan. Aturan pembelian asli belum ditetapkan.</p>
           <div className="flex flex-wrap gap-x-5 font-bold underline [&>a]:py-3">
             <Link to="/ketentuan">Ketentuan</Link><Link to="/privasi">Privasi</Link>
             <Link to="/orang-tua#masukan">Bantuan</Link>

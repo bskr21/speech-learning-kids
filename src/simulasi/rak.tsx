@@ -17,7 +17,7 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
       if (akun === 'aktif') {
         try {
           if (!localStorage.getItem('pk:uji:sapaan')) {
-            if (localStorage.getItem('pk:nama:uji') === null) localStorage.setItem('pk:nama:uji', 'Awan')
+            if (localStorage.getItem('pk:nama:uji') === null) localStorage.setItem('pk:nama:uji', 'Ken')
             localStorage.setItem('pk:uji:sapaan', '1')
           }
         } catch { /* Nama opsional. */ }
@@ -43,7 +43,7 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
       <h2 id="akun-uji">Pilih akun contoh</h2>
       <p>Anda tidak perlu login ke Google.</p>
       <fieldset className="mt-4 grid gap-4" disabled={sibuk}>
-        <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · 5 cerita dan audio</button>
+        <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · 5 cerita dan kustom nama</button>
         <button className="tombol polos" onClick={() => pilih('kosong')}>Akun 2 · Belum beli</button>
         <button className="tombol polos" onClick={() => pilih('satuan')}>Akun 3 · Punya 1 cerita</button>
         <button className="tombol polos" onClick={() => pilih('nama')}>Akun 4 · Nama di layar</button>

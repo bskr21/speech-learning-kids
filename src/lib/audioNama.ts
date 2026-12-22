@@ -1,6 +1,6 @@
 import { simulasi, tersedia } from './layanan'
 import { validasiNama } from './nama'
-import contoh from '../assets/awan.mp3'
+import contoh from '../assets/sapaan-kustom.mp3'
 
 export const layananAudio = simulasi || (tersedia && import.meta.env.VITE_AUDIO_NAMA === 'aktif')
 export const klipNama = simulasi ? contoh : '/api/audio-nama/klip'
