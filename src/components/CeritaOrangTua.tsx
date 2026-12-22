@@ -1,13 +1,12 @@
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { semuaCerita, type Cerita } from '../data/cerita'
 import { aksesCerita, bisaMain, type HakKeluarga } from '../lib/akses'
-import { ceritaDariUrl } from '../lib/layanan'
+import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
 import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
 
 type Akun = HakKeluarga & { status: 'siap' }
 
-function Mainkan({ cerita }: { cerita: Cerita }) {
+export function Mainkan({ cerita }: { cerita: Cerita }) {
   const progres = progresCerita(bacaProgres(cerita), cerita)
   const label = !progres.berikut ? 'Main lagi' : progres.jumlah ? 'Lanjut' : 'Main'
   return <Link className="main-langsung" to={ruteLanjut(cerita, progres)}>
@@ -33,17 +32,6 @@ export function Pembelian({ akses }: { akses: Akun }) {
     </li>)}</ul>
     <p>Bintang dan nama panggilan hanya tersimpan di browser yang dipakai saat bermain.</p>
   </>
-}
-
-function Konfirmasi() {
-  const [dewasa, setDewasa] = useState(false)
-  return <div>
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
-      <input type="checkbox" className="size-5 shrink-0 accent-tinta" checked={dewasa} onChange={e => setDewasa(e.target.checked)} />
-      Saya orang tua atau wali.
-    </label>
-    {dewasa && <p role="status">Konfirmasi diterima. Belum ada biaya.</p>}
-  </div>
 }
 
 export function PilihCerita({ akses }: { akses: Akun }) {
@@ -83,9 +71,7 @@ export function PilihCerita({ akses }: { akses: Akun }) {
           {aksesCerita(c, akses) === 'kedaluwarsa' && <p>Masa main cerita ini sudah habis.</p>}
         </li>)}
       </ul>}
-      <p>Pembayaran belum tersedia di versi ini.</p>
-      {terpilih.length > 0 && akses.email &&
-        <Konfirmasi key={akses.idAkun + ':' + terpilih.map(c => c.nomor).join(',')} />}
+      <Link className="tombol" to={tujuanMasuk(params, true)}>Lihat contoh dan harga</Link>
     </>}
   </>
 }

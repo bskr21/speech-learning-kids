@@ -1,11 +1,11 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
-import { ceritaDariUrl } from '../lib/layanan'
+import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
 import { Pembelian, PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
-import { namaLokal } from '../lib/nama'
+import NamaPanggilan from '../components/NamaPanggilan'
 import './orang-tua.css'
 
 const menu = [
@@ -17,17 +17,18 @@ const menu = [
 
 function Rincian({ bagian }: { bagian: string }) {
   const { akses } = useAkses()
+  const [params] = useSearchParams()
   if (akses.status === 'memuat') return <p>Sebentar, kami sedang mengecek cerita Anda…</p>
   if (akses.status !== 'siap') return <p>Cerita belum bisa ditampilkan. Coba lagi dari bagian akun.</p>
   if (bagian === 'pembelian') return keluarga
     ? <p>Semua cerita bisa dimainkan tanpa membeli di versi keluarga.</p>
     : <Pembelian akses={akses} />
   if (bagian === 'pilih') return <PilihCerita akses={akses} />
-  const nama = namaLokal(akses)
+  if (keluarga) return <p>Nama sudah diatur di versi keluarga.</p>
+  if (akses.hakNama === 'aktif' && akses.idAkun) return <NamaPanggilan key={akses.idAkun} akses={akses} />
   return <>
-    <p>{nama ? <>Saat bermain, anak akan disapa <strong>“Hai, {nama}!”</strong></>
-      : 'Contoh sapaan di layar dengan nama Awan adalah “Hai, Awan!”'}</p>
-    <p>Nama hanya tersimpan di browser ini. Anda belum bisa mengganti nama di versi ini.</p>
+    <p>Contoh sapaan di layar <strong>“Hai, Awan!”</strong> Nama tidak disebut dalam suara.</p>
+    <Link className="tombol" to={tujuanMasuk(params, true)}>Lihat contoh dan harga</Link>
   </>
 }
 

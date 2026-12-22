@@ -6,7 +6,7 @@ import { keluar, loginGoogle, simulasi, tersedia } from '../lib/layanan'
 import { PilihAkun } from '../simulasi/rak'
 import { keluarga } from '../simulasi/keluarga'
 
-export default function Akun() {
+export default function Akun({ untukBeli = false }: { untukBeli?: boolean }) {
   const [params, setParams] = useSearchParams()
   const { akses, cobaLagi, kedaluwarsa } = useAkses()
   const [status, setStatus] = useState<'awal' | 'keluar' | 'gagal'>('awal')
@@ -27,7 +27,7 @@ export default function Akun() {
   }
 
   return <section aria-labelledby="akun" className="akun">
-    <div className="bukit-akun" aria-hidden="true"><Kiko senang /><Bubu /></div>
+    {!untukBeli && <div className="bukit-akun" aria-hidden="true"><Kiko senang /><Bubu /></div>}
     <h2 id="akun">{email ? 'Akun aktif' : 'Akun orang tua'}</h2>
     {keluarga ? <p>Versi keluarga. Semua cerita bisa dimainkan tanpa internet.</p>
       : !tersedia ? <p>Login belum tersedia. Dua cerita gratis bisa dimainkan tanpa akun.</p>
@@ -43,7 +43,7 @@ export default function Akun() {
         {status === 'keluar' ? <p role="status">Sedang keluar…</p> :
           <div className="flex flex-wrap items-center justify-center gap-4">
             {simulasi ? <PilihAkun ganti={!!email} /> :
-              <a className={email ? 'tombol polos' : 'tombol'} href={loginGoogle(params, !!email)}>
+              <a className={email ? 'tombol polos' : 'tombol'} href={loginGoogle(params, !!email, untukBeli)}>
                 {email ? 'Ganti akun' : 'Masuk dengan Google'}
               </a>}
             {email && <button className="min-h-11 cursor-pointer font-bold underline" onClick={() => keluarAkun(false)}>Keluar</button>}

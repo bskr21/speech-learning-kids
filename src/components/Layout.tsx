@@ -10,15 +10,22 @@ const nav = [
 ]
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const utama = useRef<HTMLElement>(null)
   const sebelumnya = useRef(pathname)
   useEffect(() => {
+    if (pathname === '/orang-tua' && hash === '#masukan') {
+      sebelumnya.current = pathname
+      const judul = document.getElementById('masukan')
+      judul?.focus({ preventScroll: true })
+      judul?.scrollIntoView({ block: 'start' })
+      return
+    }
     if (sebelumnya.current === pathname) return
     sebelumnya.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
-  }, [pathname])
+  }, [pathname, hash])
 
   return (
     <div className="flex min-h-dvh flex-col">

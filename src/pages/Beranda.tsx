@@ -1,26 +1,13 @@
+import { cerita } from '../components/DaftarSampul'
+import { punyaNaskahSuara, type Cerita } from '../data/cerita'
 import { keluarga } from '../simulasi/keluarga'
 import { rekaman } from '../lib/audio'
-import { SampulNaga } from '../components/Naga'
-import { SampulKereta } from '../components/Kereta'
-import { SampulKonser } from '../components/Konser'
 import { useRef, useState } from 'react'
 import { aksesCerita, infoCerita, type Akses } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
 import { Link } from 'react-router-dom'
-import { BerburuKue, Bintang, Layang, Paus } from '../components/Sampul'
-import { batuTidur, layangan, paus, bintang, kereta, konser, surat, punyaNaskahSuara, type Cerita } from '../data/cerita'
 import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
 import './beranda.css'
-
-const cerita = [
-  { main: batuTidur, langit: '#56c9fa', dasar: '#115a52', Gambar: BerburuKue },
-  { main: layangan, langit: '#ff9873', dasar: '#802f53', Gambar: Layang },
-  { main: paus, langit: '#57dcd9', dasar: '#164981', Gambar: Paus },
-  { main: bintang, langit: '#292361', dasar: '#36245e', Gambar: Bintang },
-  { main: kereta, langit: '#ffbd78', dasar: '#912e42', Gambar: SampulKereta },
-  { main: konser, langit: '#65d4ed', dasar: '#09535b', Gambar: SampulKonser },
-  { main: surat, langit: '#d996ff', dasar: '#573075', Gambar: SampulNaga },
-]
 
 function Panduan({ cerita }: { cerita: Cerita }) {
   const suara = rekaman && cerita.aksi.every(punyaNaskahSuara)
@@ -114,7 +101,7 @@ function Sampul({ main, langit, dasar, Gambar, hak }: typeof cerita[number] & { 
         <defs>
           <linearGradient id={`langit${i}`} x2="0" y2="1">
             <stop stopColor={langit} />
-            <stop offset="1" stopColor={main === bintang ? '#c681da' : '#fff6c8'} />
+            <stop offset="1" stopColor={main.nomor === 4 ? '#c681da' : '#fff6c8'} />
           </linearGradient>
           <linearGradient id={`kabut${i}`} x2="0" y2="1">
             <stop stopColor={dasar} stopOpacity="0" />

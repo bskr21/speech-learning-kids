@@ -15,7 +15,12 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
       })
       if (res.status !== 204) throw new Error()
       if (akun === 'aktif') {
-        try { localStorage.setItem('pk:nama:uji', 'Awan') } catch { /* Nama opsional. */ }
+        try {
+          if (!localStorage.getItem('pk:uji:sapaan')) {
+            if (localStorage.getItem('pk:nama:uji') === null) localStorage.setItem('pk:nama:uji', 'Awan')
+            localStorage.setItem('pk:uji:sapaan', '1')
+          }
+        } catch { /* Nama opsional. */ }
       }
       cobaLagi()
     } catch { setPesan('Gagal memilih akun uji. Coba lagi.') }
@@ -41,6 +46,7 @@ export function PilihAkun({ ganti }: { ganti: boolean }) {
         <button className="tombol" onClick={() => pilih('aktif')}>Akun 1 · Punya 5 cerita</button>
         <button className="tombol polos" onClick={() => pilih('kosong')}>Akun 2 · Belum beli</button>
         <button className="tombol polos" onClick={() => pilih('satuan')}>Akun 3 · Punya 1 cerita</button>
+        <button className="tombol polos" onClick={() => pilih('nama')}>Akun 4 · Hanya fitur nama</button>
         <button className="tombol polos" onClick={() => pilih('kedaluwarsa')}>Masa main habis</button>
         <button className="tombol polos" onClick={() => pilih('gagal')}>Coba saat internet putus</button>
         <button className="min-h-11 cursor-pointer underline" onClick={() => {
