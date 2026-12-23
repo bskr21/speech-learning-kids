@@ -1,3 +1,4 @@
+import { rutePesanan } from '../lib/statusPesanan'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import AudioNama from '../components/AudioNama'
 import Akun from '../components/Akun'
@@ -49,6 +50,11 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
   const bagian = params.get('bagian')
   const aktif = bagian === 'paket' ? 'pilih' : bagian ?? (params.has('pulihkan') ? 'pembelian' : adaCerita ? 'pilih' : '')
   return <section className="pilihan-keluarga" aria-label="Pilihan keluarga">
+    {akses.status === 'siap' && akses.pesananTerakhir &&
+      <Link className="baris" to={rutePesanan + akses.pesananTerakhir}>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg>
+        Status pesanan terakhir<span aria-hidden="true">→</span>
+      </Link>}
     {menu.map(([id, label, path]) => {
       const buka = aktif === id
       const ikon = <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>

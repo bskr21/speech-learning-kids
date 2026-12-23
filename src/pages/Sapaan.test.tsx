@@ -11,7 +11,7 @@ vi.mock('../lib/audioNama', () => ({ layananAudio: true, klipNama: '/contoh.mp3'
 
 function akun(hak: Partial<HakKeluarga>) {
   vi.mocked(useAkses).mockReturnValue({
-    akses: { status: 'siap', koleksi: {}, ...hak }, cobaLagi: vi.fn(), kedaluwarsa: false,
+    akses: { status: 'siap', koleksi: {}, ...hak }, cobaLagi: vi.fn(), segarkan: vi.fn(), kedaluwarsa: false,
   })
 }
 beforeEach(() => akun({}))

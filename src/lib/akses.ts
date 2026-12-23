@@ -11,6 +11,7 @@ export interface HakKeluarga {
   koleksi: Koleksi
   idAkun?: string
   email?: string
+  pesananTerakhir?: string
   berlakuHingga?: number
   hakNama?: Hak
   audio?: StatusAudio

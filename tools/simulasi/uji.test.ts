@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import uji from './api/uji'
 
 const server = createServer(uji)
@@ -53,7 +53,7 @@ it('mengembalikan pesanan yang sama, menahan pilihan baru, dan menjaga batas aku
   expect(await (await kirim(kasir, aktif)).json()).toMatchObject({ total: 15000, cerita: [3] })
   const lain = cookie(await kirim('masuk&akun=nama', '', {}))
   expect((await kirim(kasir, lain + '; ' + tanda)).status).toBe(404)
-  expect((await kirim(kasir, aktif, {})).status).toBe(204)
+  expect((await kirim(kasir + '&hasil=gagal', aktif, isi)).status).toBe(204)
   expect((await (await kirim('sesi', sesi)).json()).koleksi).toEqual({})
 })
 
@@ -65,7 +65,7 @@ it('hanya mengaktifkan audio sesudah simulasi lunas dan menjaga satu proses per 
   const pesan = await kirim('pesan', sesi, barang)
   expect(pesan.status).toBe(201)
   const { id } = await pesan.json()
-  const bayar = await kirim('kasir&id=' + id + '&lunas=1', sesi + '; ' + cookie(pesan), mulai)
+  const bayar = await kirim('kasir&id=' + id + '&hasil=berhasil', sesi + '; ' + cookie(pesan), mulai)
   expect(bayar.status).toBe(204)
   const aktif = sesi + '; ' + bayar.headers.getSetCookie()[0].split(';')[0]
   expect(await (await kirim('sesi', aktif)).json()).toMatchObject({ audio: 'baru', koleksi: {} })
@@ -122,10 +122,70 @@ it('menghapus hanya sapaan, menjaga cerita dan mensyaratkan pelunasan Rp50.000 u
   const pesan = await kirim('pesan', tanpa, orderNama)
   expect(pesan.status).toBe(201)
   const { id } = await pesan.json()
-  const lunas = await kirim('kasir&id=' + id + '&lunas=1', tanpa + '; ' + cookie(pesan), orderNama)
+  const lunas = await kirim('kasir&id=' + id + '&hasil=berhasil', tanpa + '; ' + cookie(pesan), orderNama)
   expect(lunas.status).toBe(204)
   expect(lunas.headers.getSetCookie()).toContainEqual(expect.stringMatching(/^uji_audio_uji6=;.*Max-Age=0/))
   const baru = sesi + '; ' + cookie(lunas)
   expect(await (await kirim('sesi', baru)).json()).toMatchObject({ audio: 'baru', koleksi: { 5: 'aktif' } })
   expect((await kirim('kelola', baru, hapus)).status).toBe(409)
+})
+
+async function buat() {
+  const sesi = cookie(await kirim('masuk&akun=kosong', '', {}))
+  const order = await kirim('pesan', sesi, isi)
+  const { id } = await order.json()
+  const tanda = cookie(order)
+  return { id, sesi, tanda, awal: sesi + '; ' + tanda, cek: 'status&id=' + id, kasir: 'kasir&id=' + id + '&hasil=' }
+}
+
+function terapkan(sesi: string, res: Response) {
+  return [sesi, ...res.headers.getSetCookie().map(c => c.split(';')[0])].join('; ')
+}
+
+it('menolak URL palsu, sesi habis, notifikasi akun lain dan akses silang', async () => {
+  const { awal, tanda, cek, kasir } = await buat()
+  const lain = cookie(await kirim('masuk&akun=satuan', '', {})) + '; ' + tanda
+  expect((await kirim(cek, tanda)).status).toBe(401)
+  for (const res of [await kirim(cek, lain), await kirim(cek + 'x', awal)]) {
+    expect(res.status).toBe(404)
+    expect(await res.text()).toBe('')
+  }
+  expect((await kirim(kasir + 'berhasil', awal, { idAkun: 'uji3' })).status).toBe(403)
+  const palsu = await kirim(cek + '&status=berhasil&lunas=1', awal)
+  expect(await palsu.json()).toMatchObject({ status: 'menunggu', bisaLanjut: true })
+  expect(palsu.headers.get('cache-control')).toBe('no-store')
+  expect(palsu.headers.getSetCookie()).toEqual([])
+  expect((await (await kirim('sesi', awal)).json()).koleksi).toEqual({})
+})
+
+it.each(['berhasil', 'gagal', 'kedaluwarsa', 'dikembalikan'])('menutup kasir sekali dan menjaga status %s saat dibuka ulang', async hasil => {
+  const { awal, sesi, id, cek, kasir } = await buat()
+  const res = await kirim(kasir + hasil, awal, isi)
+  expect(res.status).toBe(204)
+  const ulang = terapkan(sesi, res)
+  const duplikat = await kirim(kasir + 'berhasil', ulang, isi)
+  expect(duplikat.status).toBe(409)
+  expect(duplikat.headers.getSetCookie()).toEqual([])
+  expect(await (await kirim(cek, ulang)).json()).toMatchObject({ id, status: hasil, bisaLanjut: false, cerita: [3] })
+  expect(await (await kirim('sesi', ulang)).json()).toMatchObject({
+    pesananTerakhir: id, koleksi: hasil === 'berhasil' ? { 3: 'aktif' } : {},
+  })
+  const baru = await kirim('pesan', ulang, isi)
+  if (hasil === 'berhasil') expect(baru.status).toBe(409)
+  else expect((await baru.json()).id).not.toBe(id)
+})
+
+it('menunggu notifikasi dengan kasir terkunci dan membuka hak sekali walau tab sudah ditutup', async () => {
+  const { awal, sesi, cek, kasir } = await buat()
+  const tunggu = terapkan(sesi, await kirim(kasir + 'menunggu', awal, isi))
+  expect(await (await kirim(cek, tunggu)).json()).toMatchObject({ status: 'menunggu', bisaLanjut: false })
+  expect((await kirim('pesan', tunggu, isi)).status).toBe(412)
+  expect((await kirim(kasir + 'berhasil', tunggu, isi)).status).toBe(409)
+  expect((await (await kirim('sesi', tunggu)).json()).koleksi).toEqual({})
+  const waktu = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 16000)
+  try {
+    expect((await (await kirim('sesi', tunggu)).json()).koleksi).toEqual({ 3: 'aktif' })
+    expect((await (await kirim(cek, tunggu)).json()).status).toBe('berhasil')
+    expect((await kirim('pesan', tunggu, isi)).status).toBe(409)
+  } finally { waktu.mockRestore() }
 })
