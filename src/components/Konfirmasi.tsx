@@ -10,7 +10,7 @@ export default function Konfirmasi({ isi, idAkun, email }: { isi: Ringkasan, idA
   const [tertunda, setTertunda] = useState('')
   const kunci = useRef('')
   const aktif = useRef<AbortController | null>(null)
-  const { cobaLagi } = useAkses()
+  const { cobaLagi, segarkan } = useAkses()
   const buka = useNavigate()
   useEffect(() => () => aktif.current?.abort(), [])
 
@@ -25,8 +25,11 @@ export default function Konfirmasi({ isi, idAkun, email }: { isi: Ringkasan, idA
       const hasil = await buatPesanan(idAkun, isi, kunci.current, controller.signal)
       if (controller.signal.aborted) return
       if (!hasil) cobaLagi()
-      else if (hasil.tertunda) setTertunda(hasil.tujuan)
-      else buka(hasil.tujuan)
+      else {
+        segarkan()
+        if (hasil.tertunda) setTertunda(hasil.tujuan)
+        else buka(hasil.tujuan)
+      }
     } catch {
       if (!controller.signal.aborted) setGagal(true)
     } finally {
@@ -36,7 +39,7 @@ export default function Konfirmasi({ isi, idAkun, email }: { isi: Ringkasan, idA
   }
 
   if (tertunda) return <div role="status">
-    <p>Masih ada pesanan lain. Buka dan batalkan dulu jika ingin mengganti pilihan.</p>
+    <p>Masih ada pesanan yang menunggu. Cek statusnya sebelum membuat pesanan baru.</p>
     <Link className="tombol mt-3" to={tertunda}>Buka pesanan sebelumnya</Link>
   </div>
   return <>

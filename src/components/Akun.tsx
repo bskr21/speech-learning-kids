@@ -6,7 +6,7 @@ import { keluar, loginGoogle, simulasi, tersedia } from '../lib/layanan'
 import { PilihAkun } from '../simulasi/rak'
 import { keluarga } from '../simulasi/keluarga'
 
-export default function Akun({ untukBeli = false }: { untukBeli?: boolean }) {
+export default function Akun({ untukBeli = false, pesanan }: { untukBeli?: boolean, pesanan?: string }) {
   const [params, setParams] = useSearchParams()
   const { akses, cobaLagi, kedaluwarsa } = useAkses()
   const [status, setStatus] = useState<'awal' | 'keluar' | 'gagal'>('awal')
@@ -43,7 +43,7 @@ export default function Akun({ untukBeli = false }: { untukBeli?: boolean }) {
         {status === 'keluar' ? <p role="status">Sedang keluar…</p> :
           <div className="flex flex-wrap items-center justify-center gap-4">
             {simulasi ? <PilihAkun ganti={!!email} /> :
-              <a className={email ? 'tombol polos' : 'tombol'} href={loginGoogle(params, !!email, untukBeli)}>
+              <a className={email ? 'tombol polos' : 'tombol'} href={loginGoogle(params, !!email, untukBeli, pesanan)}>
                 {email ? 'Ganti akun' : 'Masuk dengan Google'}
               </a>}
             {email && <button className="min-h-11 cursor-pointer font-bold underline" onClick={() => keluarAkun(false)}>Keluar</button>}

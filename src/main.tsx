@@ -11,6 +11,7 @@ import Beranda from './pages/Beranda'
 import { semuaCerita } from './data/cerita'
 import Main from './pages/Main'
 import Paket from './pages/Paket'
+import StatusPesanan from './pages/StatusPesanan'
 import Kasir from './simulasi/Kasir'
 import OrangTua from './pages/OrangTua'
 import Pengaturan from './pages/Pengaturan'
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
               {semuaCerita.map(c => <Route key={c.rute} path={c.rute} element={<Main key={c.rute} cerita={c} />} />)}
               <Route path="orang-tua" element={<OrangTua />} />
               <Route path="orang-tua/paket" element={<Paket />} />
+              {!keluarga && <Route path="orang-tua/pesanan/:id" element={<StatusPesanan />} />}
               {simulasi && <Route path="orang-tua/kasir-uji/:id" element={<Kasir />} />}
               <Route path="pengaturan" element={<Pengaturan />} />
               <Route path="privasi" element={<Privasi />} />

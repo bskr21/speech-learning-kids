@@ -2,6 +2,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { HakKeluarga } from '../../../src/lib/akses'
 import { penawaran, rincian } from '../../../src/lib/penawaran.ts'
+import { bacaPesanan, barang, baru, simpan } from '../pesanan.ts'
+import { statusValid } from '../../../src/lib/statusPesanan.ts'
 
 const contoh: Record<string, HakKeluarga> = {
   aktif: { idAkun: 'uji', audio: 'baru', email: 'satu@example.test', koleksi: Object.fromEntries(penawaran.judul.map(n => [n, 'aktif'])), hakNama: 'aktif' },
@@ -66,18 +68,26 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
   const { idAkun } = contoh[akun]
   const pembelian = 'uji_beli_' + idAkun
   const proses = 'uji_audio_' + idAkun
-  const dibeli = (ambil(pembelian) ?? '').split('-')
+  const kunci = 'uji_pesanan_' + idAkun
+  const pesanan = bacaPesanan(ambil(kunci))
+  const dibeli = (ambil(pembelian) ?? '').split('-').filter(Boolean)
+  // Simulasikan notifikasi terlambat tanpa timer klien atau perubahan pada GET.
+  const aktif = dibeli.flatMap(item => {
+    const [nama, waktu] = item.split('~')
+    return !waktu || Date.now() >= Number(waktu) ? [nama] : []
+  })
   const koleksi = { ...contoh[akun].koleksi }
-  for (const n of penawaran.judul) if (dibeli.includes(String(n))) koleksi[n] = 'aktif'
+  for (const n of penawaran.judul) if (aktif.includes(String(n))) koleksi[n] = 'aktif'
   const hak: HakKeluarga = { ...contoh[akun], koleksi }
-  if (dibeli.includes('audio')) hak.audio = 'baru'
+  if (aktif.includes('audio')) hak.audio = 'baru'
   // Satu penanda per akun. Jeda mempertahankan ID rekaman dan hak milik.
   const penanda = ambil(proses) ?? 'contoh'
   const id = penanda.replace(/^jeda-/, '')
-  if (penanda === 'hapus') delete hak.audio
+  const tungguAudio = pesanan?.audio && pesanan.status === 'menunggu' && pesanan.lunasPada
+  if (penanda === 'hapus' || tungguAudio) delete hak.audio
   else if (hak.audio && Number(id) > 0) hak.audio = Date.now() - Number(id) >= 60000 ? 'siap' : 'diproses'
   if (hak.audio === 'siap') hak.sapaan = { id, digunakan: penanda === id }
-  if (req.method === 'GET' && aksi === 'sesi') return jawab(200, { ...hak, berlakuHingga: Number(sesi[2]) })
+  if (req.method === 'GET' && aksi === 'sesi') return jawab(200, { ...hak, pesananTerakhir: pesanan?.id, berlakuHingga: Number(sesi[2]) })
 
   if (aksi === 'kelola') {
     if (!hak.sapaan) return jawab(409)
@@ -87,7 +97,7 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
     if (data?.idAkun !== idAkun || data.idSapaan !== id) return jawab(409)
     if (data.tindakan === 'hapus' && data.konfirmasi === true) {
       cookie(proses, 'hapus')
-      cookie(pembelian, dibeli.filter(n => n && n !== 'audio').join('-'))
+      cookie(pembelian, dibeli.filter(n => n.split('~')[0] !== 'audio').join('-'))
     } else if (data.tindakan === 'jeda' || data.tindakan === 'aktifkan') {
       cookie(proses, data.tindakan === 'jeda' ? 'jeda-' + id : id)
     } else return jawab(400)
@@ -102,12 +112,6 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
     return jawab(202, { idAkun })
   }
 
-  // Satu keranjang tertunda per akun uji. Sertakan pilihan audio dalam ID.
-  const kunci = 'uji_pesanan_' + idAkun
-  const tertunda = ambil(kunci)
-  function nomor(isi: ReturnType<typeof rincian>) {
-    return ['uji', idAkun, ...isi.cerita, ...(isi.audio ? ['audio'] : [])].join('-')
-  }
   if (aksi === 'pesan' && req.method === 'POST') {
     if (!req.headers['idempotency-key']) return jawab(400)
     const data = await baca(req).catch(() => null)
@@ -116,26 +120,38 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
     if (data.idAkun !== idAkun || (!isi.cerita.length && !isi.audio) || data.total !== isi.total ||
         isi.bulan !== data.bulan || isi.audio !== data.audio ||
         JSON.stringify(data.cerita) !== JSON.stringify(isi.cerita)) return jawab(409)
-    const id = nomor(isi)
-    if (tertunda && tertunda !== id) return jawab(412, { id: tertunda, idAkun })
-    cookie(kunci, id)
-    return jawab(tertunda ? 200 : 201, { id, idAkun })
-  }
-  if (aksi === 'kasir' && tertunda && params.get('id') === tertunda) {
-    const barang = tertunda.split('-').slice(2)
-    const isi = rincian(hak, barang.map(Number), barang.includes('audio'))
-    if ((!isi.cerita.length && !isi.audio) || nomor(isi) !== tertunda) return jawab(404)
-    if (req.method === 'GET') return jawab(200, { ...isi, idAkun })
-    if (req.method === 'POST') {
-      if (params.get('lunas') === '1') {
-        const data = await baca(req).catch(() => null)
-        if (data?.idAkun !== idAkun) return jawab(403)
-        cookie(pembelian, [...new Set([...dibeli.filter(Boolean), ...barang])].join('-'))
-        if (isi.audio) cookie(proses, '')
-      }
-      cookie(kunci, '')
-      return jawab(204)
+    if (pesanan?.status === 'menunggu') {
+      const sama = barang(pesanan).join() === barang(isi).join()
+      return jawab(sama && !pesanan.lunasPada ? 200 : 412, { id: pesanan.id, idAkun })
     }
+    const order = baru(isi)
+    cookie(kunci, simpan(order))
+    return jawab(201, { id: order.id, idAkun })
   }
-  jawab(404)
+  if (!pesanan || params.get('id') !== pesanan.id) return jawab(404)
+  if (aksi === 'status' && req.method === 'GET') {
+    const { id, status, cerita, audio, bulan, total } = pesanan
+    return jawab(200, { id, idAkun, status, cerita, audio, bulan, total,
+      bisaLanjut: status === 'menunggu' && !pesanan.lunasPada })
+  }
+  if (aksi !== 'kasir') return jawab(404)
+  if (pesanan.status !== 'menunggu' || pesanan.lunasPada) return jawab(409)
+  if (req.method === 'GET') return jawab(200, { ...pesanan, idAkun })
+  if (req.method !== 'POST') return jawab(405)
+  const data = await baca(req).catch(() => null)
+  if (data?.idAkun !== idAkun) return jawab(403)
+  const hasil = params.get('hasil')
+  if (!statusValid(hasil)) return jawab(400)
+  const item = barang(pesanan)
+  const sekarang = rincian(hak, pesanan.cerita, pesanan.audio)
+  if (barang(sekarang).join() !== item.join()) return jawab(409)
+  if (hasil === 'menunggu') pesanan.lunasPada = Date.now() + 15000
+  if (hasil === 'berhasil' || hasil === 'menunggu') {
+    const tambahan = item.map(n => pesanan.lunasPada ? n + '~' + pesanan.lunasPada : n)
+    cookie(pembelian, [...new Set([...dibeli, ...tambahan])].join('-'))
+    if (pesanan.audio) cookie(proses, '')
+  }
+  pesanan.status = hasil
+  cookie(kunci, simpan(pesanan))
+  jawab(204)
 }

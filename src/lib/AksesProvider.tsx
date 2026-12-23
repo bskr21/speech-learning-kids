@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { tamu, type Akses, type HakKeluarga } from './akses'
 
 interface Sesi {
   akses: Akses
   cobaLagi: (keluar?: boolean) => void
+  segarkan: () => void
   kedaluwarsa: boolean
 }
 
@@ -14,6 +15,8 @@ export function AksesProvider({ children, muat }: { children: ReactNode, muat?: 
   const pernahMasuk = useRef(false)
   const [kedaluwarsa, setKedaluwarsa] = useState(false)
   const [percobaan, setPercobaan] = useState(0)
+
+  const segarkan = useCallback(() => setPercobaan(n => n + 1), [])
 
   useEffect(() => {
     if (!muat) return
@@ -80,10 +83,10 @@ export function AksesProvider({ children, muat }: { children: ReactNode, muat?: 
       setKedaluwarsa(false)
     }
     setAkses({ status: 'memuat' })
-    setPercobaan(n => n + 1)
+    segarkan()
   }
 
-  return <Konteks.Provider value={{ akses, cobaLagi, kedaluwarsa }}>{children}</Konteks.Provider>
+  return <Konteks.Provider value={{ akses, cobaLagi, segarkan, kedaluwarsa }}>{children}</Konteks.Provider>
 }
 
 export function useAkses() {

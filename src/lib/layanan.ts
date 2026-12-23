@@ -1,3 +1,4 @@
+import { idValid, rutePesanan } from './statusPesanan'
 import { semuaCerita } from '../data/cerita'
 import { statusAudio, type HakKeluarga } from './akses'
 
@@ -20,8 +21,8 @@ export function tujuanMasuk(params: URLSearchParams, untukBeli = false) {
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')
 }
 
-export function loginGoogle(params: URLSearchParams, ganti: boolean, untukBeli = false) {
-  const tujuan = new URLSearchParams({ kembali: tujuanMasuk(params, untukBeli) })
+export function loginGoogle(params: URLSearchParams, ganti: boolean, untukBeli = false, pesanan?: string) {
+  const tujuan = new URLSearchParams({ kembali: idValid(pesanan) ? rutePesanan + pesanan : tujuanMasuk(params, untukBeli) })
   if (ganti) tujuan.set('ganti', '1')
   return '/api/auth/google?' + tujuan
 }
@@ -37,7 +38,7 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
   })
   if (res.status === 401) return { koleksi: {} }
   if (!res.ok) throw new Error('Sesi tidak tersedia')
-  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio, sapaan } = await res.json()
+  const { idAkun, email, berlakuHingga, koleksi, hakNama, audio, sapaan, pesananTerakhir } = await res.json()
   if (typeof idAkun !== 'string' || !/^[\w-]{1,128}$/.test(idAkun) ||
     typeof email !== 'string' || !email.includes('@') ||
     !Number.isSafeInteger(berlakuHingga) ||
@@ -47,6 +48,7 @@ export async function muatSesi(signal: AbortSignal): Promise<HakKeluarga> {
   }
   if (berlakuHingga <= Date.now()) return { koleksi: {} }
   const sesi: HakKeluarga = { idAkun, email, berlakuHingga, koleksi, hakNama, audio }
+  if (idValid(pesananTerakhir)) sesi.pesananTerakhir = pesananTerakhir
   if (audio === 'siap' && sapaan !== undefined) {
     if (typeof sapaan?.id !== 'string' || !/^[\w-]{1,128}$/.test(sapaan.id) || typeof sapaan.digunakan !== 'boolean') {
       throw new Error('Status sapaan tidak valid')
