@@ -211,3 +211,18 @@ it('membatasi riwayat pada akun pemilik dan menyimpan bukti setelah pesanan beri
   const lain = cookie(await kirim('masuk&akun=nama', '', {}))
   expect(await (await kirim('pembelian', lain + '; ' + refund)).json()).toEqual({ idAkun: 'uji4', transaksi: [] })
 })
+
+it('mengecek pemilik dan status sebelum memutar ulang tanpa mengubah sapaan', async () => {
+  const sesi = cookie(await kirim('masuk&akun=siap', '', {}))
+  const data = { idAkun: 'uji6', idSapaan: 'contoh' }
+  expect((await kirim('greeting', '', data)).status).toBe(401)
+  expect((await kirim('greeting', sesi, { ...data, idAkun: 'uji2' })).status).toBe(409)
+  expect((await kirim('greeting', sesi, { ...data, idSapaan: 'lama' })).status).toBe(409)
+  for (let i = 0; i < 2; i++) {
+    const res = await kirim('greeting', sesi, data)
+    expect(await res.json()).toEqual({ ...data, status: 'ready' })
+    expect(res.headers.has('set-cookie')).toBe(false)
+  }
+  const jeda = await kirim('kelola', sesi, { ...data, tindakan: 'jeda' })
+  expect(await (await kirim('greeting', sesi + '; ' + cookie(jeda), data)).json()).toEqual({ generic: true })
+})

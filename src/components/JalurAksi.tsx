@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
 import { dialog as dialogBatu } from '../data/aksi'
@@ -20,6 +20,7 @@ import { Perayaan } from './Perayaan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
 import { progresCerita } from '../lib/progres'
+import type { FaseSuara } from '../lib/pemutarSapaan'
 import type { Nada } from '../lib/nada'
 import { Adegan, durasiLintasan } from './Adegan'
 
@@ -63,6 +64,7 @@ export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
 }
 
 interface TantanganProps {
+  faseSuara: FaseSuara
   namaAnak?: string
   namaSapa?: string
   ulang: () => void
@@ -76,7 +78,7 @@ interface TantanganProps {
 
 const baris = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 
-export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
+export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak, nada, hadiah, bunyi, lanjut }: TantanganProps) {
   const { p, tampil } = usePengaturan()
   const mendatar = useLanskap()
   const [jumlah, setJumlah] = useState(0)
@@ -173,8 +175,22 @@ export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadi
     }
   }, [])
 
+  const menyapa = faseSuara === 'sapaan'
+  const tadiMenyapa = useRef(false)
   useEffect(() => {
-    if (!aktif || !pengantar) return
+    const usai = tadiMenyapa.current && !menyapa
+    tadiMenyapa.current = menyapa
+    if (!aktif || !pengantar || menyapa) return
+    // Klip Paus Kecil meringkas pembuka langsung ke ajakan Kiko di dialog keempat.
+    if (usai && faseSuara === 'narasi' && laut && nomor === 0 && urutan < 3) {
+      setUrutan(3)
+    } else if (usai && nomor === 0 && urutan === 0 && teksPembuka === dialog.sapa) {
+      maju()
+    }
+  }, [aktif, menyapa, faseSuara, laut, nomor, urutan, teksPembuka, pengantar])
+
+  useEffect(() => {
+    if (!aktif || !pengantar || menyapa) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
     const durasiSuara = p.suara && typeof pengantar === 'string' ? klip[pengantar][1] + 350 : 0
     const waktuBaca = Math.max(2500, pembuka.length * 82, durasiSuara)
@@ -186,7 +202,7 @@ export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadi
     }
     let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, nada, pengantar, pembuka, lintasan, putarUlang, p.suara])
+  }, [aktif, menyapa, nada, pengantar, pembuka, lintasan, putarUlang, p.suara])
 
   const pandu = useEffectEvent(() => {
     if (selesai) return
@@ -196,10 +212,10 @@ export function Tantangan({ namaAnak, namaSapa, ulang, cerita, gerak, nada, hadi
   })
 
   useEffect(() => {
-    if (!aktif || !p.suara || merayakan) return
+    if (!aktif || !p.suara || merayakan || menyapa) return
     pandu()
     return () => nada.pemandu.diam()
-  }, [aktif, p.suara, nada, pengantar, merayakan, putarUlang])
+  }, [aktif, menyapa, p.suara, nada, pengantar, merayakan, putarUlang])
 
   useEffect(() => {
     if (!aktif || !p.suara) return

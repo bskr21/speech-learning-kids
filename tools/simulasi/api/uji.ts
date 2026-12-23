@@ -98,6 +98,13 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
   if (hak.audio === 'siap') hak.sapaan = { id, digunakan: penanda === id }
   if (req.method === 'GET' && aksi === 'sesi') return jawab(200, { ...hak, pesananTerakhir: pesanan?.id, berlakuHingga: Number(sesi[2]) })
 
+  if (aksi === 'greeting' && req.method === 'POST') {
+    if (!hak.sapaan?.digunakan) return jawab(200, { generic: true })
+    const data = await baca(req).catch(() => null)
+    if (data?.idAkun !== idAkun || data.idSapaan !== id) return jawab(409)
+    return jawab(200, { status: 'ready', idAkun, idSapaan: id })
+  }
+
   if (aksi === 'kelola') {
     if (!hak.sapaan) return jawab(409)
     if (req.method === 'GET') return jawab(200, { idAkun, idSapaan: id, namaLengkap: 'Kenzra', namaPanggilan: 'Ken' })
