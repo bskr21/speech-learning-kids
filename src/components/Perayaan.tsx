@@ -1,3 +1,4 @@
+import { Kembali } from './Navigasi'
 import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -117,12 +118,7 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
           </svg>
           Main lagi
         </button>
-        <button className="tombol polos" disabled={!aktif} onClick={() => navigasi('/', { replace: true })}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9" />
-          </svg>
-          Beranda
-        </button>
+        <Kembali replace />
       </div>
     </section>
   )

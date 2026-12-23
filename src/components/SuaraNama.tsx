@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Cerita } from '../data/cerita'
 import { layananAudio } from '../lib/audioNama'
 import { useAkses } from '../lib/AksesProvider'
@@ -7,10 +7,11 @@ import { pemilikSapaan, putarSapaan, type FaseSuara } from '../lib/pemutarSapaan
 interface Props {
   cerita: Cerita
   pembuka: boolean
-  ubahFase: (fase: FaseSuara) => void
+  giliran?: RefObject<(() => void) | null>
+  ubahFase?: (fase: FaseSuara) => void
 }
 
-export default function SuaraNama({ cerita, pembuka, ubahFase }: Props) {
+export default function SuaraNama({ cerita, pembuka, ubahFase, giliran }: Props) {
   const { akses } = useAkses()
   const pemilik = layananAudio ? pemilikSapaan(cerita, akses) : undefined
   const putaran = useRef<{ controller: AbortController, id?: string } | null>(null)
@@ -21,7 +22,7 @@ export default function SuaraNama({ cerita, pembuka, ubahFase }: Props) {
     putaran.current?.controller.abort()
     putaran.current = null
     setMain(false)
-    ubahFase('diam')
+    ubahFase?.('diam')
   }
 
   // Permainan yang sudah memakai salam umum tetap berjalan saat status menjadi siap.
@@ -47,13 +48,16 @@ export default function SuaraNama({ cerita, pembuka, ubahFase }: Props) {
 
   async function putar() {
     if (putaran.current) return diam()
+    // Semua tombol sapaan di peta berbagi satu giliran putar.
+    giliran?.current?.()
+    if (giliran) giliran.current = diam
     const controller = new AbortController()
     putaran.current = { controller, id: pemilik?.idSapaan }
     setMain(true)
-    ubahFase('sapaan')
+    ubahFase?.('sapaan')
     setGagal(false)
     try {
-      await putarSapaan(pemilik, cerita, pembuka, controller.signal, ubahFase)
+      await putarSapaan(pemilik, cerita, pembuka, controller.signal, fase => ubahFase?.(fase))
     } catch {
       if (!controller.signal.aborted) setGagal(true)
     } finally {
@@ -62,7 +66,7 @@ export default function SuaraNama({ cerita, pembuka, ubahFase }: Props) {
   }
 
   return <>
-    <button type="button" className="tombol polos" aria-label={main ? 'Hentikan sapaan' : pemilik ? 'Putar sapaan nama' : 'Putar sapaan tanpa nama'}
+    <button aria-describedby={giliran ? `peta-${cerita.nomor}` : undefined} type="button" className="tombol polos" aria-label={main ? 'Hentikan sapaan' : pemilik ? 'Putar sapaan nama' : 'Putar sapaan tanpa nama'}
       onClick={putar}>
       <span aria-hidden="true">{main ? '⏹' : '🔊'}</span>
     </button>

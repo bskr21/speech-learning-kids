@@ -8,6 +8,7 @@ it.each([
   ['cerita=3&bagian=nama&token=123', '/orang-tua?cerita=3&bagian=nama'],
   ['cerita=5&bagian=pilih', '/orang-tua?cerita=5&bagian=pilih'],
   ['cerita=4&cerita=3&cerita=4&cerita=999&bagian=pilih', '/orang-tua?cerita=3&cerita=4&bagian=pilih'],
+  ['cerita=4&audio=1&bagian=pilih', '/orang-tua?cerita=4&audio=1&bagian=pilih'],
   ['bagian=pembelian', '/orang-tua?bagian=pembelian'],
   ['cerita=20&bagian=//example.org&kembali=//example.org', '/orang-tua'],
 ])('hanya meneruskan tujuan internal %s', (query, hasil) => {

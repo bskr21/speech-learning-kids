@@ -1,13 +1,12 @@
 .permainan { padding-block: .5rem 1rem; }
 .permainan button { touch-action: manipulation; cursor: pointer; }
 .permainan button:disabled { cursor: default; }
-.baris-atas, .alat, .pengantar {
+.baris-atas, .alat {
   display: flex;
   align-items: center;
   gap: .65rem;
 }
-.baris-atas, .pengantar { justify-content: space-between; flex-wrap: wrap; }
-.baris-atas { margin-bottom: 1rem; }
+.baris-atas { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
 .baris-atas h1 { font-size: clamp(1.5rem, 4vw, 2.35rem); line-height: 1.1; }
 .baris-atas h1:focus { outline: none; }
 .alat { margin-left: auto; }
@@ -15,11 +14,8 @@
 .permainan .tombol[aria-pressed=true] { background: var(--color-daun); }
 .skor { font-size: 1.15rem; font-weight: 800; }
 .skor > span:first-child { color: #9e5700; font-size: 1.45rem; }
-.pengantar { margin-bottom: 1rem; font-weight: 700; font-size: 1.1rem; }
-.pengantar strong { background: #ffdf85; padding: .35rem .9rem; border-radius: 2rem; }
 .judul-bab { font: 800 1.85rem/1.15 var(--font-judul); }
 @media (max-width: 42rem) {
   .baris-atas h1 { width: 100%; order: 1; text-align: center; }
   .alat { gap: .4rem; }
-  .jalur .pengantar p { flex-basis: 100%; order: 1; }
 }

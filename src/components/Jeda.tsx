@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Kembali, KembaliKePeta } from './Navigasi'
 
 interface JedaProps {
   namaAnak?: string
@@ -20,9 +20,10 @@ export function Jeda({ namaAnak, judul, lanjut, ulang }: JedaProps) {
     <dialog className="istirahat kartu" ref={dialog} aria-labelledby="jeda" onCancel={lanjut}>
       <h2 id="jeda">Istirahat dulu{namaAnak && <>, <bdi>{namaAnak}</bdi></>}!</h2>
       <p>{judul}</p>
-      <button className="tombol" onClick={lanjut}>▶ Lanjut bermain</button>
-      <button className="tombol polos" onClick={ulang}>↻ Ulangi misi</button>
-      <Link className="tombol polos" to="/" replace>← Kembali ke beranda</Link>
+      <button className="tombol" onClick={lanjut}><span aria-hidden="true">▶</span> Lanjut</button>
+      <button className="tombol polos" onClick={ulang}><span aria-hidden="true">↻</span> Ulangi misi</button>
+      <KembaliKePeta />
+      <Kembali replace />
     </dialog>
   )
 }

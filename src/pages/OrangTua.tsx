@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
+import { Kembali, fokusBagian, label } from '../components/Navigasi'
 import { rutePesanan } from '../lib/statusPesanan'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AudioNama from '../components/AudioNama'
 import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
-import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
+import { ceritaDariUrl, kembaliKePilihan, tujuanMasuk } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
 import { PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
@@ -11,11 +13,13 @@ import NamaPanggilan from '../components/NamaPanggilan'
 import './orang-tua.css'
 
 const menu = [
-  ['pilih', 'Pilih cerita baru', 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
-  ['nama', 'Atur Nama Sapaan', 'M3 21l5-1L21 7l-4-4L4 16z M14 6l4 4'],
-  ['pembelian', 'Pembelian saya', 'M5 2h14v20l-4-2-3 2-3-2-4 2z M9 8h6M9 13h4'],
-  ['masukan', 'Beri masukan', 'M3 4h18v13H10l-5 4v-4H3z M8 9h8M8 13h4'],
-]
+  ['milik', 'M4 4h16v16H4z M8 8l7 4-7 4z'],
+  ['pembelian', 'M5 2h14v20l-4-2-3 2-3-2-4 2z M9 8h6M9 13h4'],
+  ['pilih', 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
+  ['status', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2'],
+  ['nama', 'M3 21l5-1L21 7l-4-4L4 16z M14 6l4 4'],
+  ['masukan', 'M3 4h18v13H10l-5 4v-4H3z M8 9h8M8 13h4'],
+] as const
 
 function NamaDiLayar() {
   const { akses } = useAkses()
@@ -45,40 +49,50 @@ function Rincian({ bagian }: { bagian: string }) {
 function Pilihan({ adaCerita }: { adaCerita: boolean }) {
   const { akses } = useAkses()
   const [params, setParams] = useSearchParams()
+  const { key } = useLocation()
+  const navigasi = useNavigate()
+  // Tombol Kembali browser membuka entri lama, sebelum centang di halaman harga berubah.
+  useEffect(() => {
+    try {
+      const draf = JSON.parse(sessionStorage.getItem('pk:pilihan') ?? 'null')
+      if (draf?.asal !== key) return
+      sessionStorage.removeItem('pk:pilihan')
+      navigasi(kembaliKePilihan(new URLSearchParams(draf.query)), { replace: true })
+    } catch { /* URL tetap menyimpan pilihan awal. */ }
+  }, [key, navigasi])
   const bagian = params.get('bagian')
   const aktif = bagian === 'paket' ? 'pilih' : bagian ?? (params.has('pulihkan') ? 'pembelian' : adaCerita ? 'pilih' : '')
   return <section className="pilihan-keluarga" aria-label="Pilihan keluarga">
-    {akses.status === 'siap' && akses.pesananTerakhir &&
-      <Link className="baris" to={rutePesanan + akses.pesananTerakhir}>
-        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg>
-        Status pesanan terakhir<span aria-hidden="true">→</span>
-      </Link>}
-    {menu.map(([id, label, path]) => {
+    {menu.map(([id, path]) => {
+      const teks = label[id]
       const buka = aktif === id
       const ikon = <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
-      if (id === 'pembelian' && !keluarga) return <Link className="baris" key={id} to="/orang-tua/pembelian">
-        {ikon}{label}<span aria-hidden="true">→</span>
+      const tujuan = id === 'milik' ? '/?filter=milik'
+        : id === 'pembelian' && !keluarga ? '/orang-tua/pembelian'
+        : id === 'status' && akses.status === 'siap' && akses.pesananTerakhir ? rutePesanan + akses.pesananTerakhir
+        : undefined
+      if (tujuan) return <Link className="baris" key={id} to={tujuan}>
+        {ikon}{teks}<span aria-hidden="true">→</span>
       </Link>
+      if (id === 'status') return null
       if (id === 'masukan') return <a className="baris" href="#masukan" key={id} onClick={event => {
         event.preventDefault()
-        const judul = document.getElementById(id)
-        judul?.focus({ preventScroll: true })
-        judul?.scrollIntoView({ block: 'start', behavior: 'instant' })
-      }}>{ikon}{label}<span aria-hidden="true">↓</span></a>
+        fokusBagian(id)
+      }}>{ikon}{teks}<span aria-hidden="true">↓</span></a>
       if (id === 'nama' && !keluarga && akses.status === 'siap' && !akses.audio && !buka) {
         return <div key={id}>
-          <Link className="baris" to={tujuanMasuk(params, true) + '#audio'}>
-            {ikon}{label}<span aria-hidden="true">→</span>
+          <Link className="baris" state={{ asal: key }} to={tujuanMasuk(params, true) + '#audio'}>
+            {ikon}{teks}<span aria-hidden="true">→</span>
           </Link>
           <NamaDiLayar />
         </div>
       }
       return <div key={id}>
-        <button id={id === 'nama' ? 'atur-nama' : undefined} className="baris" aria-expanded={buka} aria-controls={id} onClick={() => {
+        <button id={id === 'nama' ? 'atur-nama' : id === 'pilih' ? 'pilih-cerita' : undefined} className="baris" aria-expanded={buka} aria-controls={id} onClick={() => {
           const baru = new URLSearchParams(params)
           baru.set('bagian', buka ? '' : id)
           setParams(baru, { replace: true, preventScrollReset: true })
-        }}>{ikon}{label}<span aria-hidden="true">{buka ? '−' : '+'}</span></button>
+        }}>{ikon}{teks}<span aria-hidden="true">{buka ? '−' : '+'}</span></button>
         <div id={id} className="space-y-2 px-2 pb-4" hidden={!buka}>
           {buka && <Rincian bagian={id} />}
         </div>
@@ -88,6 +102,7 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
 }
 
 const faq = [
+  ['Di mana cerita saya?', 'Daftar cerita menampilkan semua judul. Cerita saya hanya berisi judul aktif milik akun Anda. Buka Pembelian saya untuk melihat riwayat dan bukti pembayaran.'],
   ['Pembelian belum muncul?', 'Coba Ganti akun, lalu pilih akun Google yang dipakai saat membeli. Buka lagi Pembelian saya.'],
   ['Untuk usia berapa?', 'Untuk anak usia 3–8 tahun. Anak berlatih dengan kata-kata pendek yang sering dipakai sehari-hari.'],
   ['Apakah ini terapi wicara?', 'Bukan. Ini game belajar yang menyenangkan. Jika Anda khawatir dengan perkembangan bicara anak, hubungi terapis wicara atau dokter anak.'],
@@ -106,9 +121,9 @@ export default function OrangTua() {
   const cerita = ceritaDariUrl(params)
   return <div className="orang-tua">
     <title>Untuk orang tua · Petualangan Kata</title>
-    <div className="mb-4 flex flex-wrap items-center justify-between">
-      <h1>Untuk orang tua</h1>
-      <Link to="/" className="inline-flex min-h-11 items-center font-bold underline">← Kembali ke beranda</Link>
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1>{label.orangTua}</h1>
+      <Kembali />
     </div>
     <div className="kartu buku-keluarga">
       <Akun key={akses.status === 'siap' ? akses.idAkun : akses.status} />
@@ -118,12 +133,12 @@ export default function OrangTua() {
       <Masukan awal={cerita.length === 1 ? cerita[0].nomor : undefined} />
       <section aria-labelledby="bantuan" className="py-3">
         <h2 id="bantuan">Bantuan orang tua</h2>
-        <p className="mb-4">Pilih cerita bersama, putar HP ke samping, lalu ajak anak mencari huruf satu per satu. Pilih misi dari peta untuk mengulang latihan.</p>
+        <p className="mb-4">Pilih cerita bersama, putar HP ke samping, lalu ajak anak mencari huruf satu per satu. Pilih misi dari Peta misi untuk mengulang latihan.</p>
         {faq.map(([q, a]) => <details key={q} className="border-t border-tinta/30 py-1">
           <summary className="min-h-11 cursor-pointer py-3 font-extrabold">{q}</summary>
           <p className="pb-3">{a}</p>
         </details>)}
-        <p className="mt-4">Masih perlu bantuan? Pilih <strong>Masalah teknis</strong> di formulir masukan.</p>
+        <p className="mt-4"><button className="min-h-11 cursor-pointer font-extrabold underline" onClick={() => fokusBagian('masukan')}>Minta bantuan</button> · Pilih <strong>Masalah teknis</strong>.</p>
       </section>
     </div>
   </div>

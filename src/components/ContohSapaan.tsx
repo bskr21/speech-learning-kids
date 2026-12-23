@@ -39,7 +39,8 @@ export default function ContohSapaan() {
       {contoh.map(({ label, suara }) => <button key={label} type="button"
         aria-label={(aktif === suara ? 'Hentikan contoh ' : 'Putar contoh ') + label}
         aria-pressed={aktif === suara} onClick={() => putar(suara)}>
-        <span aria-hidden="true">{aktif === suara ? '■' : '▶'}</span>{label}
+        <span aria-hidden="true">{aktif === suara ? '■' : '▶'}</span>
+        {aktif === suara ? 'Hentikan contoh' : 'Putar contoh'} {label}
       </button>)}
     </div>
     <audio ref={pemutar} onEnded={() => setAktif(undefined)} />

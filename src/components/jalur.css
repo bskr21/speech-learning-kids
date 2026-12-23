@@ -9,42 +9,10 @@
 .putar-layar svg { margin: 0 auto 1rem; }
 .putar-layar p { margin-top: .6rem; }
 .permainan[hidden] * { animation-play-state: paused; }
-.jalur { margin-bottom: 1.35rem; padding: 1rem; }
-.jalur .pengantar { margin-bottom: .5rem; }
-.jalur .pengantar p { flex: 1; font-size: 1rem; }
-.tingkat { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
-.tingkat > div { background: #d3efaf; border-radius: 1rem; padding: .5rem; }
-.tingkat > div:nth-child(2) { background: #ffd1a0; }
-.tingkat > div:nth-child(3) { background: #dfd3ff; }
-.tingkat h3 { font-weight: 800; margin: 0 0 .25rem .35rem; }
-.daftar-aksi { display: flex; flex-wrap: wrap; gap: .35rem; }
-.daftar-aksi button {
-  font: 800 1.15rem/1 var(--font-judul);
-  flex: 1;
-  padding: .25rem .4rem;
-  min-height: 2.75rem;
-  border: 2px solid var(--color-tinta);
-  border-radius: .8rem;
-  box-shadow: 0 2px var(--color-tinta);
-  background: var(--color-kartu);
-}
-@media (hover: hover) and (pointer: fine) {
-  .daftar-aksi button:hover { background: var(--color-surya); }
-}
-.daftar-aksi button:last-child { flex-basis: 100%; }
 @media (orientation: landscape) {
   body:has(.tantangan) :is(header,footer) { display: none; }
   body:has(.tantangan) #utama { padding-bottom: 0; }
 }
-@media (max-width: 50rem) {
-  .tingkat { gap: .3rem; }
-  .daftar-aksi button { font-size: 1rem; }
-}
-@media (max-width: 36rem) {
-  .tingkat { grid-template-columns: 1fr; }
-  .daftar-aksi button:last-child { flex-basis: auto; }
-}
-
 /* Jalur Aksi memakai seluruh layar mendatar. */
 .permainan:has(.tantangan) {
   position: fixed;
@@ -101,6 +69,10 @@
 .istirahat::backdrop { background: #2119419e; }
 .istirahat h2 { font-size: clamp(1.2rem, 5dvh, 1.7rem); overflow-wrap: anywhere; }
 .istirahat .tombol { margin-block: min(1.4dvh, .6rem); width: 100%; min-height: 44px; padding-block: .2rem; }
+@media (max-height: 400px) {
+  .istirahat { padding-block: .45rem; }
+  .istirahat .tombol { margin-block: .25rem; }
+}
 .gagal-suara {
   position: absolute;
   bottom: 32%;

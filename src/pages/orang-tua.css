@@ -17,7 +17,7 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
 .bukit-akun svg { width: clamp(5rem,10vw,7rem); }
 .bukit-akun svg + svg { width: clamp(4rem,8vw,5.5rem); margin-left: -1rem; }
 .pilihan-keluarga { padding: .6rem 1rem; align-self: center; }
-.pilihan-keluarga > div { border-bottom: 1px dashed #b4a88e; }
+.pilihan-keluarga > :not(:last-child) { border-bottom: 1px dashed #b4a88e; }
 .baris {
   display: flex; width: 100%; align-items: center; gap: .8rem; min-height: 4.4rem; text-align: left;
   font: 800 clamp(1.15rem,3vw,1.4rem)/1.2 var(--font-judul); cursor: pointer;
@@ -28,9 +28,11 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
   width: 2.55rem; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round;
   border-radius: 50%; padding: .55rem; background: #98dcff;
 }
-.pilihan-keluarga > :nth-child(2) svg { background: #ffc1af; }
-.pilihan-keluarga > :nth-child(3) svg { background: #c5ec96; }
-.pilihan-keluarga > :nth-child(4) svg { background: #e2cff7; }
+.pilihan-keluarga > :nth-child(2) > svg { background: #ffc1af; }
+.pilihan-keluarga > :nth-child(3) .baris svg { background: #c5ec96; }
+.pilihan-keluarga > :nth-child(4) > svg { background: #e2cff7; }
+.pilihan-keluarga > :has(#atur-nama) .baris svg { background: #ffdb82; }
+.pilihan-keluarga > :last-child svg { background: #abdcca; }
 #masukan { scroll-margin-top: 2rem; }
 .form-masukan { display: grid; margin-top: 1rem; gap: 1rem; }
 .form-masukan label { font-weight: 800; min-width: 0; }
@@ -58,14 +60,14 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
 }
 .main-langsung > span {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
-  padding: .25rem 1rem; background: var(--color-surya); border: 2px solid var(--color-tinta);
+  padding: .25rem 1rem; background: var(--color-surya); box-shadow: 0 3px var(--color-tinta); border: 2px solid var(--color-tinta);
   border-radius: 2rem; font: 800 1.1rem/1.2 var(--font-judul);
 }
 .main-langsung > span span { font-size: .7em; }
 .main-langsung:hover strong { text-decoration: underline; }
 .sapaan .izin-audio { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
 .sapaan .izin-audio input { min-height: 0; width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-tinta); }
-#atur-nama { scroll-margin-top: 1rem; }
+#pilih-cerita, #atur-nama { scroll-margin-top: 1rem; }
 .pilihan-keluarga { min-width: 0; }
 .hasil-sapaan {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem;

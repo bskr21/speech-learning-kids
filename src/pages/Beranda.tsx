@@ -3,11 +3,12 @@ import { punyaNaskahSuara, type Cerita } from '../data/cerita'
 import { tersedia } from '../lib/layanan'
 import { keluarga } from '../simulasi/keluarga'
 import { rekaman } from '../lib/audio'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { aksesCerita, infoCerita, type Akses } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
-import { Link, useLocation } from 'react-router-dom'
-import { progresLokal, ruteLanjut } from '../lib/progres'
+import { label } from '../components/Navigasi'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { labelMain, progresLokal, ruteLanjut } from '../lib/progres'
 import './beranda.css'
 
 function Panduan({ cerita }: { cerita: Cerita }) {
@@ -27,7 +28,6 @@ type Status = ReturnType<typeof aksesCerita>
 
 function Mainkan({ cerita, hak, akun }: { cerita: Cerita, hak: Status, akun?: string }) {
   const { jumlah, berikut } = progresLokal(cerita, akun)
-  const lanjut = jumlah > 0 && berikut
   const terkunci = hak === 'terkunci' || hak === 'kedaluwarsa'
   const tujuan = terkunci ? infoCerita(cerita) : ruteLanjut(cerita, { jumlah, berikut })
   return (
@@ -39,7 +39,7 @@ function Mainkan({ cerita, hak, akun }: { cerita: Cerita, hak: Status, akun?: st
             <rect x="4" y="10" width="16" height="12" rx="3" /><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4" />
           </svg>
         ) : <span aria-hidden="true">▶</span>}
-        {terkunci ? 'Terkunci' : !berikut ? 'Main lagi' : lanjut ? 'Lanjut' : 'Main'}
+        {terkunci ? 'Terkunci' : labelMain({ jumlah, berikut })}
         <span className="sr-only"> {cerita.judul}{terkunci ? ', info untuk orang tua' : ''}</span>
       </span>
       <span className="jumlah"><span aria-hidden="true">★</span> {jumlah}/{cerita.aksi.length} misi</span>
@@ -51,31 +51,34 @@ export default function Beranda() {
   return <Rak {...useAkses()} />
 }
 
-const pilihan = ['Semua', 'Main gratis', 'Cerita saya'] as const
+const pilihan = [['semua', 'Semua'], ['gratis', 'Main gratis'], ['milik', label.milik]] as const
 
 export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void }) {
   const { state } = useLocation()
-  const [filter, setFilter] = useState<typeof pilihan[number]>(state?.milik ? 'Cerita saya' : 'Semua')
+  const [params, setParams] = useSearchParams()
+  const nilai = params.get('filter') ?? (state?.milik ? 'milik' : 'semua')
+  const filter = pilihan.find(([id]) => id === nilai)?.[0] ?? 'semua'
   const pilihanAktif = useRef<HTMLButtonElement>(null)
   const semua = cerita.map(item => ({ ...item, hak: aksesCerita(item.main, akses) } as const))
   const daftar = semua.filter(({ hak }) =>
-    filter === 'Semua' || (filter === 'Main gratis' ? hak === 'gratis' : hak === 'dimiliki'))
+    filter === 'semua' || (filter === 'gratis' ? hak === 'gratis' : hak === 'dimiliki'))
   const habis = semua.some(({ hak }) => hak === 'kedaluwarsa')
   return (
     <section className="bioskop">
-      <title>Pilih cerita · Petualangan Kata</title>
-      <h1>{keluarga ? `Pilih cerita, ${keluarga.panggilan}!` : 'Pilih cerita'}</h1>
+      <title>Daftar cerita · Petualangan Kata</title>
+      <h1>{keluarga ? `Pilih cerita, ${keluarga.panggilan}!` : label.daftar}</h1>
       <div role="group" aria-label="Tampilkan cerita" className="pilihan-rak">
-        {pilihan.map(nama => (
-          <button key={nama} ref={filter === nama ? pilihanAktif : null}
-            aria-pressed={filter === nama} onClick={() => setFilter(nama)}>{nama}</button>
+        {pilihan.map(([id, nama]) => (
+          <button key={nama} ref={filter === id ? pilihanAktif : null}
+            aria-pressed={filter === id} onClick={() => setParams(id === 'semua' ? {} : { filter: id }, { replace: true })}>{nama}</button>
         ))}
       </div>
       <div role="status" className="kabar-rak">
         {akses.status === 'memuat' ? 'Sebentar, kami sedang mengecek ceritamu…'
           : akses.status === 'gagal' ? 'Cerita yang dibeli belum muncul. Kamu tetap bisa main gratis.'
-          : habis && filter !== 'Main gratis' ? 'Masa main beberapa cerita sudah habis. Bintangmu tetap tersimpan di sini.'
-          : !daftar.length ? 'Belum ada cerita yang dibeli di sini. Yuk, main gratis!'
+          : habis && filter !== 'gratis' ? 'Masa main beberapa cerita sudah habis. Bintangmu tetap tersimpan di sini.'
+          : !daftar.length ? akses.status === 'siap' && akses.idAkun ? 'Belum ada cerita aktif di akun ini. Yuk, main gratis!'
+            : 'Masuk dengan akun Google yang dipakai saat membeli untuk melihat Cerita saya.'
           : <span className="sr-only">{daftar.length} cerita ditampilkan.</span>}
       </div>
       {akses.status === 'gagal' && <button className="tombol mb-5" onClick={() => {
@@ -87,8 +90,8 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
       </ul>}
       {!!daftar.length && <p className="cara">Pilih gambar cerita untuk bermain. Kalau pakai HP, putar ke samping, ya!</p>}
       <div className="bantuan-rak">
-        <Link to="/orang-tua">Untuk orang tua</Link>
-        {!keluarga && <Link to="/orang-tua/pembelian">Sudah pernah beli? <strong>{!tersedia || (akses.status === 'siap' && akses.idAkun) ? 'Pembelian saya' : 'Masuk dengan Google'}</strong></Link>}
+        <Link to="/orang-tua">{label.orangTua}</Link>
+        {!keluarga && <Link to="/orang-tua/pembelian">Sudah pernah beli? <strong>{!tersedia || (akses.status === 'siap' && akses.idAkun) ? label.pembelian : 'Masuk dengan Google'}</strong></Link>}
       </div>
       {import.meta.env.MODE === 'simulasi' && <p className="text-sm font-bold">Versi uji · Tanpa pembayaran</p>}
     </section>

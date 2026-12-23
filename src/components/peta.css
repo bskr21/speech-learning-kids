@@ -1,0 +1,99 @@
+body:has(.peta-misi) { background: linear-gradient(#b9eaff, #eefbf3 60vh, #fff1c8 110vh); }
+.peta-misi { padding-block: .75rem; }
+.kepala-peta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .5rem .8rem;
+  margin-block: 0 1.3rem;
+}
+.ikon-peta { width: 3.6rem; }
+.kepala-peta h1 {
+  font: 800 clamp(2.25rem, 5vw, 3.15rem)/1 var(--font-judul);
+  text-shadow: 0 .06em white;
+}
+.kepala-peta p { font-weight: 700; font-size: 1.08rem; line-height: 1.4; grid-column: 1/-1; }
+.kepala-peta .alat { grid-column: 1/-1; grid-row: 3; margin: .25rem 0 0; flex-wrap: wrap; }
+.kepala-peta .tombol, .suara-peta .tombol { min-width: 2.85rem; min-height: 2.8rem; padding: .3rem .6rem; }
+.kepala-peta a.tombol { font-size: 1rem; }
+.cerita-peta {
+  display: grid;
+  grid-template-columns: clamp(5.4rem, 27vw, 11.5rem) minmax(0, 1fr);
+  gap: 1rem clamp(.65rem, 2.3vw, 1.5rem);
+  margin-bottom: 1.4rem;
+  padding: clamp(.7rem, 2vw, 1.35rem);
+  scroll-margin-top: .75rem;
+}
+.judul-peta { grid-column: 1/-1; display: flex; gap: .5rem; justify-content: space-between; align-items: flex-start; }
+.judul-peta h2 { font: 800 clamp(1.55rem, 3.4vw, 2rem)/1.1 var(--font-judul); }
+.judul-peta h2:focus, .kepala-peta h1:focus { outline: none; }
+.judul-peta p { font-size: 1rem; font-weight: 700; line-height: 1.35; margin-top: .2rem; }
+.suara-peta { display: grid; justify-items: end; gap: .5rem; text-align: right; }
+.suara-peta [role=status] { max-width: 7rem; }
+.sampul-peta { display: grid; align-self: start; position: sticky; top: .75rem; gap: .8rem; }
+.sampul-peta > div { border: 2px solid var(--color-tinta); border-radius: 1rem; overflow: hidden; }
+.sampul-peta p {
+  color: white;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(.8rem, 2.7vw, 1.05rem);
+  padding-block: .25rem;
+}
+.sampul-peta p span { color: var(--color-surya); }
+.sampul-peta .tombol { min-height: 2.8rem; padding: .3rem; font-size: clamp(1rem, 3vw, 1.2rem); gap: .3rem; line-height: 1.1; text-align: center; }
+.sampul-peta .tombol > span:first-child { font-size: .75em; }
+.segmen-peta { display: grid; gap: .9rem; align-content: start; }
+.segmen-peta li { --warna: #d3efaf; min-width: 0; }
+.segmen-peta li:nth-child(2) { --warna: #ffd5a8; }
+.segmen-peta li:nth-child(3) { --warna: #e3d7ff; }
+.segmen-peta h3 {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font: 800 clamp(1rem, 2.2vw, 1.15rem)/1.1 var(--font-judul);
+  margin-bottom: .45rem;
+}
+.segmen-peta h3 span {
+  display: grid; place-items: center; width: 1.65rem; height: 1.65rem;
+  flex: none; border: 2px solid; border-radius: 50%; background: var(--warna);
+}
+.kata-peta { display: flex; flex-wrap: wrap; gap: .45rem; }
+.kata-peta a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: .3rem .45rem;
+  background: var(--warna);
+  border-radius: .85rem;
+  border: 2px solid;
+  box-shadow: 0 2px var(--color-tinta);
+  font: 800 clamp(.95rem, 2vw, 1.1rem)/1.1 var(--font-judul);
+  touch-action: manipulation;
+}
+.kata-peta a:active { transform: translateY(2px); box-shadow: none; }
+.tanda-tuntas {
+  color: white; background: #226838; width: 1.25em; height: 1.25em;
+  display: grid; place-items: center; border-radius: 50%; font: 800 .9em/1 var(--font-sans);
+}
+@media (hover: hover) {
+  .kata-peta a:hover { background: var(--color-surya); }
+}
+@media (min-width: 38rem) {
+  .kepala-peta { grid-template-columns: auto 1fr auto; }
+  .kepala-peta .alat { grid-row: 1; grid-column: 3; justify-content: end; }
+  .kepala-peta a.tombol { font-size: 1.1rem; padding-inline: 1rem; }
+}
+@media (min-width: 46rem) {
+  .kepala-peta { gap: .3rem 1rem; }
+  .ikon-peta { width: 6rem; grid-row: 1/3; }
+  .kepala-peta p { grid-column: 2/-1; }
+  .cerita-peta { grid-template-rows: auto 1fr; grid-template-columns: 20% minmax(0, 1fr); }
+  .sampul-peta { grid-row: 1/3; position: static; }
+  .judul-peta { grid-column: 2; align-items: center; }
+  .segmen-peta { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+  .segmen-peta li { display: grid; grid-template-rows: 1fr auto; }
+  .kata-peta { display: grid; gap: .5rem; }
+}
