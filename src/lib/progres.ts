@@ -42,6 +42,10 @@ export function progresLokal(cerita: Cerita, akun?: string) {
   return progresCerita(bacaProgres(cerita, akun), cerita)
 }
 
+export function labelMain({ jumlah, berikut }: ReturnType<typeof progresCerita>) {
+  return !berikut ? 'Main lagi' : jumlah ? 'Lanjut' : 'Main'
+}
+
 export function ruteLanjut(cerita: Cerita, progres = progresLokal(cerita)) {
   return cerita.rute + '#' + (progres.jumlah && progres.berikut ? progres.berikut.kata : 'ketik')
 }

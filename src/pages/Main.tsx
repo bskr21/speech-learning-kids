@@ -6,6 +6,7 @@ import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
 import { bisaMain, infoCerita } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
+import { Kembali, label } from '../components/Navigasi'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PetaAksi, Tantangan } from '../components/JalurAksi'
 import { semuaCerita, paus, kereta, konser, type Cerita } from '../data/cerita'
@@ -61,8 +62,8 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
       <title>{judulCerita}</title>
       <div className="baris-atas">
         {gerak
-          ? <button className="tombol polos" onClick={() => navigasi(rute, { replace: true })}>← Peta</button>
-          : <Link className="tombol polos" to="/">← Daftar cerita</Link>}
+          ? <button className="tombol polos" onClick={() => navigasi(rute, { replace: true })}><span aria-hidden="true">←</span> {label.peta}</button>
+          : <Kembali replace />}
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
           {gerak ? `${nama} · ${indeks + 1}/${aksi.length}` : judulCerita}
         </h1>
@@ -102,13 +103,13 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
           bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />
       ) : (
         <>
-          <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label="Peta cerita">
-            {semuaCerita.filter(c => bisaMain(c, akses)).map(c => <Link key={c.rute} to={c.rute}
+          <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label={label.peta}>
+            {semuaCerita.filter(c => bisaMain(c, akses)).map(c => <Link key={c.rute} to={c.rute} replace
               aria-current={cerita === c ? 'page' : undefined}
               className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
           </nav>
           {namaAnak && <p className="mb-3 text-xl font-bold">Ayo main, {namaAnak}!</p>}
-          <PetaAksi cerita={cerita} tuntas={selesai} pilih={a => navigasi(rute + '#' + a.kata)} />
+          <PetaAksi cerita={cerita} tuntas={selesai} pilih={a => navigasi(rute + '#' + a.kata, { replace: true })} />
         </>
       )}
     </BatasLayar>
@@ -126,7 +127,7 @@ function BatasLayar({ mendatar, children }: { mendatar: boolean; children: React
           </svg>
           <h1 className="judul-bab">Putar layar untuk bermain</h1>
           <p>Putar HP ke samping atau perbesar layar. Kamu bisa lanjut dari sini.</p>
-          <Link className="tombol mt-4" to="/">Kembali ke beranda</Link>
+          <div className="mt-4"><Kembali replace /></div>
         </section>
       )}
       <div className="permainan" hidden={!mendatar}>

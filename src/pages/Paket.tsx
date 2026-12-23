@@ -1,3 +1,4 @@
+import { Bantuan, label } from '../components/Navigasi'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { aksiPaus } from '../data/paus'
 import { cerita } from '../components/DaftarSampul'
@@ -7,7 +8,7 @@ import ContohSapaan from '../components/ContohSapaan'
 import Akun from '../components/Akun'
 import Konfirmasi from '../components/Konfirmasi'
 import { useAkses } from '../lib/AksesProvider'
-import { ceritaDariUrl, simulasi } from '../lib/layanan'
+import { ceritaDariUrl, kembaliKePilihan, simulasi } from '../lib/layanan'
 import { penawaran, rincian, rupiah } from '../lib/penawaran'
 import { keluarga } from '../simulasi/keluarga'
 import './orang-tua.css'
@@ -42,14 +43,19 @@ export default function Paket() {
     const baru = new URLSearchParams()
     for (const id of nomor) baru.append('cerita', String(id))
     if (audio) baru.set('audio', '1')
-    setParams(baru, { replace: true, preventScrollReset: true })
+    if (state?.asal) {
+      try {
+        sessionStorage.setItem('pk:pilihan', JSON.stringify({ asal: state.asal, query: baru.toString() }))
+      } catch { /* Masih bisa kembali melalui tautan Untuk orang tua. */ }
+    }
+    setParams(baru, { replace: true, preventScrollReset: true, state })
   }
 
   return <div className="orang-tua beli">
     <title>Pilih cerita baru · Petualangan Kata</title>
-    <div className="flex flex-wrap items-center justify-between gap-x-4">
-      <h1>Pilih cerita baru</h1>
-      <Link className="py-3 font-bold underline" to={'/orang-tua?bagian=pilih' + isi.cerita.map(id => '&cerita=' + id).join('')}>← Untuk orang tua</Link>
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <h1>{label.pilih}</h1>
+      <Link className="tombol polos" replace to={kembaliKePilihan(params)}><span aria-hidden="true">←</span> {label.orangTua}</Link>
     </div>
     <p><strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {isi.bulan} bulan. Kustom nama bisa ditambahkan seharga <strong>{rupiah(penawaran.hargaAudio)}</strong>.</p>
     <p>Simulasi tanpa tagihan.</p>
@@ -83,7 +89,7 @@ export default function Paket() {
           {akun?.idAkun && state?.dihapus === akun.idAkun && !akun.audio && <p role="status" className="font-extrabold">Nama kustom dan rekaman sudah dihapus. Cerita Anda tetap tersedia.</p>}
           {akun?.audio ? <>
             <p>{akun.sapaan?.digunakan === false ? 'Nama tersimpan. Gunakan lagi kapan saja secara gratis.' : 'Akun ini sudah memiliki kustom nama.'}</p>
-            <Link className="tombol mt-3" to="/orang-tua?bagian=nama#atur-nama">Atur Nama Sapaan</Link>
+            <Link className="tombol mt-3" to="/orang-tua?bagian=nama#atur-nama">{label.nama}</Link>
           </> : <>
             <p>Cukup order 1x dan bisa langsung digunakan di seluruh cerita yang dibeli.</p>
             <label className="pilih-judul my-2">
@@ -108,7 +114,7 @@ export default function Paket() {
           <p>Akses cerita berlaku {isi.bulan} bulan sejak pembayaran berhasil, tanpa perpanjangan otomatis. Gunakan akun Google yang sama saat pindah HP.</p>
           <div className="flex flex-wrap gap-x-5 font-bold underline [&>a]:py-3">
             <Link to="/ketentuan">Ketentuan</Link><Link to="/privasi">Privasi</Link>
-            <Link to="/orang-tua#masukan">Bantuan</Link>
+            <Bantuan />
           </div>
           {!simulasi && <p>Kasir belum tersedia di versi ini.</p>}
         </div>

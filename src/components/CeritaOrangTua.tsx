@@ -1,16 +1,17 @@
 import { cerita as sampul } from './DaftarSampul'
 import { tanggal, type Transaksi } from '../lib/pembelian'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { semuaCerita, type Cerita } from '../data/cerita'
 import { aksesCerita, bisaMain, type HakKeluarga } from '../lib/akses'
 import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
-import { progresLokal, ruteLanjut } from '../lib/progres'
+import { penawaran, rupiah } from '../lib/penawaran'
+import { labelMain, progresLokal, ruteLanjut } from '../lib/progres'
 
 type Akun = HakKeluarga & { status: 'siap' }
 
 export function Mainkan({ cerita, akun, hingga }: { cerita: Cerita, akun?: string, hingga?: number }) {
   const progres = progresLokal(cerita, akun)
-  const label = !progres.berikut ? 'Main lagi' : progres.jumlah ? 'Lanjut' : 'Main'
+  const label = labelMain(progres)
   const cover = sampul.find(c => c.main === cerita)
   return <Link className="main-langsung" to={ruteLanjut(cerita, progres)}>
     <div className="flex flex-1 items-center gap-3">
@@ -20,7 +21,7 @@ export function Mainkan({ cerita, akun, hingga }: { cerita: Cerita, akun?: strin
         {hingga && <p className="text-sm">Aktif sampai {tanggal(hingga)}</p>}
       </div>
     </div>
-    <span>{label} <span aria-hidden="true">▶</span></span>
+    <span><span aria-hidden="true">▶</span> {label}</span>
   </Link>
 }
 
@@ -45,6 +46,7 @@ export function Pembelian({ akses, transaksi = [] }: { akses: Akun, transaksi?: 
 
 export function PilihCerita({ akses }: { akses: Akun }) {
   const [params, setParams] = useSearchParams()
+  const { key } = useLocation()
   const diminta = ceritaDariUrl(params)
   const pilihan = semuaCerita.filter(c => !bisaMain(c, akses))
   const terpilih = pilihan.filter(c => diminta.includes(c))
@@ -65,14 +67,14 @@ export function PilihCerita({ akses }: { akses: Akun }) {
     {terbuka.map(c => <Mainkan key={c.nomor} cerita={c} akun={akses.idAkun} />)}
     {!pilihan.length ? <p>Semua cerita sudah bisa dimainkan.</p> : <>
       <fieldset>
-        <legend className="mb-2">Centang satu atau beberapa cerita yang ingin Anda beli.</legend>
+        <legend className="mb-2">Centang satu atau beberapa judul. <strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {penawaran.bulan} bulan.</legend>
         {pilihan.map(c => <label key={c.nomor} className="pilih-judul">
           <input type="checkbox" name="judul" value={c.nomor} checked={terpilih.includes(c)}
             onChange={e => pilih(c, e.currentTarget.checked)} />
           {c.judul}
         </label>)}
       </fieldset>
-      <p className="font-extrabold" role="status">{terpilih.length ? terpilih.length + ' cerita dipilih' : 'Belum ada cerita yang dipilih'}</p>
+      <p className="font-extrabold" role="status">{terpilih.length ? terpilih.length + ' cerita dipilih · ' + rupiah(terpilih.length * penawaran.hargaSatuan) : 'Belum ada cerita yang dipilih'}</p>
       {terpilih.length > 0 && <ul className="divide-y divide-tinta/20 rounded-xl bg-krem px-3">
         {terpilih.map(c => <li key={c.nomor} className="py-3">
           <strong>{c.judul} · {c.aksi.length} misi</strong>
@@ -80,7 +82,7 @@ export function PilihCerita({ akses }: { akses: Akun }) {
           {aksesCerita(c, akses) === 'kedaluwarsa' && <p>Masa main cerita ini sudah habis.</p>}
         </li>)}
       </ul>}
-      <Link className="tombol" to={tujuanMasuk(params, true)}>Lihat contoh dan harga</Link>
+      <Link className="tombol" state={{ asal: key }} to={tujuanMasuk(params, true)}>Lihat contoh dan harga</Link>
     </>}
   </>
 }

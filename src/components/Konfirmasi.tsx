@@ -1,3 +1,4 @@
+import { label } from './Navigasi'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAkses } from '../lib/AksesProvider'
@@ -40,7 +41,7 @@ export default function Konfirmasi({ isi, idAkun, email }: { isi: Ringkasan, idA
 
   if (tertunda) return <div role="status">
     <p>Masih ada pesanan yang menunggu. Cek statusnya sebelum membuat pesanan baru.</p>
-    <Link className="tombol mt-3" to={tertunda}>Buka pesanan sebelumnya</Link>
+    <Link className="tombol mt-3" to={tertunda}>{label.status}</Link>
   </div>
   return <>
     <label className="flex min-h-11 cursor-pointer items-start gap-3 font-bold">

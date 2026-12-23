@@ -101,6 +101,10 @@
 .istirahat::backdrop { background: #2119419e; }
 .istirahat h2 { font-size: clamp(1.2rem, 5dvh, 1.7rem); overflow-wrap: anywhere; }
 .istirahat .tombol { margin-block: min(1.4dvh, .6rem); width: 100%; min-height: 44px; padding-block: .2rem; }
+@media (max-height: 400px) {
+  .istirahat { padding-block: .45rem; }
+  .istirahat .tombol { margin-block: .25rem; }
+}
 .gagal-suara {
   position: absolute;
   bottom: 32%;

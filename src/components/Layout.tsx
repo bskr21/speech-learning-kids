@@ -1,36 +1,54 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import { useAkses } from '../lib/AksesProvider'
+import { semuaCerita } from '../data/cerita'
+import { kembaliKePilihan } from '../lib/layanan'
+import { bisaMain } from '../lib/akses'
+import { fokusBagian, label } from './Navigasi'
 import { Kiko } from './Karakter'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const nav = [
-  { to: '/', label: 'Beranda', end: true },
-  { to: '/main', label: 'Peta misi' },
-  { to: '/orang-tua', label: 'Orang Tua' },
+  { to: '/', label: label.daftar, end: true },
+  { to: '/main', label: label.peta },
+  { to: '/orang-tua', label: label.orangTua },
   { to: '/pengaturan', label: 'Pengaturan' },
 ]
 
 export default function Layout() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, search } = useLocation()
+  const params = new URLSearchParams(search)
+  const dariPilihan = pathname === '/orang-tua/paket'
+  const kePilihan = pathname === '/orang-tua' && !hash && (params.get('bagian') === 'pilih' ||
+    (!params.has('bagian') && params.has('cerita')))
   const { akses } = useAkses()
-  const tungguAkun = (hash === '#atur-nama' || hash === '#audio') && akses.status === 'memuat'
+  const akun = akses.status === 'siap' ? akses.idAkun : undefined
+  const sekarang = semuaCerita.find(c => c.rute === pathname && bisaMain(c, akses))
+  const [terakhir, simpan] = useState<{ akun?: string, rute: string }>()
+  useEffect(() => {
+    if (sekarang && akses.status === 'siap') simpan({ akun, rute: sekarang.rute })
+  }, [sekarang, akun, akses.status])
+  const peta = sekarang ?? semuaCerita.find(c => terakhir?.akun === akun && terakhir?.rute === c.rute && bisaMain(c, akses))
+  const tungguAkun = (kePilihan || hash === '#masukan' || hash === '#atur-nama' || hash === '#audio') && akses.status === 'memuat'
   const utama = useRef<HTMLElement>(null)
-  const sebelumnya = useRef(pathname)
+  const sebelumnya = useRef('')
   useEffect(() => {
     if (tungguAkun) return
     if ((pathname === '/orang-tua' && ['#masukan', '#atur-nama'].includes(hash)) ||
         (pathname === '/orang-tua/paket' && hash === '#audio')) {
       sebelumnya.current = pathname
-      const judul = document.getElementById(hash.slice(1))
-      judul?.focus({ preventScroll: true })
-      judul?.scrollIntoView({ block: 'start' })
+      fokusBagian(hash.slice(1))
+      return
+    }
+    if (kePilihan && sebelumnya.current !== pathname) {
+      sebelumnya.current = pathname
+      fokusBagian('pilih-cerita')
       return
     }
     if (sebelumnya.current === pathname) return
     sebelumnya.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
-  }, [pathname, hash, tungguAkun])
+  }, [pathname, hash, tungguAkun, kePilihan])
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -43,14 +61,18 @@ export default function Layout() {
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-4 px-3 py-2 min-[640px]:justify-between">
         <Link to="/" className="flex min-h-11 items-center gap-1 font-judul text-2xl font-extrabold"><span aria-hidden="true"><Kiko className="w-10" senang /></span>Petualangan Kata</Link>
         <nav aria-label="Menu utama">
-          <ul className="flex flex-wrap justify-center text-sm lg:text-lg font-bold">
+          <ul className="grid grid-cols-2 text-center min-[460px]:flex min-[460px]:flex-wrap justify-center text-sm lg:text-lg font-bold">
             {nav.map((n) => (
               <li key={n.to}>
                 <NavLink
-                  to={n.to}
+                  onClick={() => {
+                    if (n.to === '/' && pathname === '/') fokusBagian('utama')
+                  }}
+                  to={n.to === '/main' && peta ? peta.rute
+                    : n.to === '/orang-tua' && dariPilihan ? kembaliKePilihan(params) : n.to}
                   end={n.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-full px-2 max-[350px]:px-1 lg:px-4 ${isActive ? 'bg-surya' : 'hover:bg-surya/40'}`
+                    `inline-flex min-h-11 items-center justify-center rounded-full px-2 max-[350px]:px-1 lg:px-4 ${isActive ? 'bg-surya' : 'hover:bg-surya/40'}`
                   }
                 >
                   {n.label}

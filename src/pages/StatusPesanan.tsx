@@ -1,25 +1,29 @@
 import { useEffect, useState } from 'react'
+import { Bantuan, Kembali, label } from '../components/Navigasi'
 import { Link, useParams } from 'react-router-dom'
+import { Mainkan } from '../components/CeritaOrangTua'
+import { namaStatus } from '../lib/statusPesanan'
 import Akun from '../components/Akun'
 import { Bubu } from '../components/Karakter'
 import { cerita } from '../components/DaftarSampul'
 import { useAkses } from '../lib/AksesProvider'
-import { simulasi, tersedia } from '../lib/layanan'
+import { pilihanPesanan, simulasi, tersedia } from '../lib/layanan'
 import { rupiah } from '../lib/penawaran'
 import { bacaStatus, ruteKasir, type Pesanan } from '../lib/pesanan'
 import './orang-tua.css'
 import './paket.css'
 
 const tampilan = {
-  menunggu: ['Menunggu pembayaran', 'Belum ada konfirmasi. Jika sudah membayar, jangan bayar lagi. Halaman ini akan mengecek otomatis.', '#fff0c0', 'M12 6v6l4 2'],
-  berhasil: ['Pembayaran berhasil', 'Pembayaran sudah dikonfirmasi. Gunakan akun Google yang sama saat berganti perangkat.', '#d9f4c6', 'M6 12l4 4 8-8'],
-  gagal: ['Pembayaran gagal', 'Pesanan ini tidak membuka akses. Jika saldo sudah terpotong, hubungi bantuan sebelum membayar lagi.', '#ffdcd1', 'M8 8l8 8M8 16l8-8'],
-  kedaluwarsa: ['Pesanan kedaluwarsa', 'Batas waktu pembayaran sudah lewat. Jangan gunakan lagi tautan pembayaran ini.', '#ffe1c2', 'M7 6h10L7 18h10z'],
-  dikembalikan: ['Dana dikembalikan', 'Dana untuk pesanan ini sudah dikembalikan. Periksa rekening atau metode pembayaran yang Anda gunakan.', '#dae8ff', 'M10 7l-4 4 4 4M6 11h8q4 0 4 5'],
+  menunggu: ['Belum ada konfirmasi. Jika sudah membayar, jangan bayar lagi. Halaman ini akan mengecek otomatis.', '#fff0c0', 'M12 6v6l4 2'],
+  berhasil: ['Pembayaran sudah dikonfirmasi. Gunakan akun Google yang sama saat berganti perangkat.', '#d9f4c6', 'M6 12l4 4 8-8'],
+  gagal: ['Pesanan ini tidak membuka akses. Jika saldo sudah terpotong, hubungi bantuan sebelum membayar lagi.', '#ffdcd1', 'M8 8l8 8M8 16l8-8'],
+  kedaluwarsa: ['Batas waktu pembayaran sudah lewat. Jangan gunakan lagi tautan pembayaran ini.', '#ffe1c2', 'M7 6h10L7 18h10z'],
+  dikembalikan: ['Dana untuk pesanan ini sudah dikembalikan. Periksa rekening atau metode pembayaran yang Anda gunakan.', '#dae8ff', 'M10 7l-4 4 4 4M6 11h8q4 0 4 5'],
 } as const
 
 function Rincian({ isi }: { isi: Pesanan }) {
-  const [judul, pesan, warna, ikon] = tampilan[isi.status]
+  const { akses } = useAkses()
+  const [pesan, warna, ikon] = tampilan[isi.status]
   return <>
     <div className="flex items-center gap-3 p-5 sm:p-7" style={{ background: warna }}>
       <div>
@@ -27,7 +31,7 @@ function Rincian({ isi }: { isi: Pesanan }) {
           <svg className="size-8 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="11" fill="white" /><path d={ikon} />
           </svg>
-          {judul}
+          {namaStatus[isi.status]}
         </h2>
         <p>{pesan}</p>
       </div>
@@ -37,7 +41,9 @@ function Rincian({ isi }: { isi: Pesanan }) {
       <p className="mb-3 flex flex-wrap justify-between gap-x-4">Nomor pesanan <strong className="wrap-anywhere">{isi.id}</strong></p>
       <ul className="space-y-2 font-extrabold">
         {cerita.filter(c => isi.cerita.includes(c.main.nomor)).map(({ main, Gambar, langit }) =>
-          <li className="flex items-center gap-3" key={main.nomor}>
+          isi.status === 'berhasil' && akses.status === 'siap' && akses.koleksi[main.nomor] === 'aktif'
+          ? <li key={main.nomor}><Mainkan cerita={main} akun={akses.idAkun} /></li>
+          : <li className="flex items-center gap-3" key={main.nomor}>
             <svg className="w-14 shrink-0 rounded-xl" viewBox="0 0 260 210" style={{ background: langit }} aria-hidden="true"><Gambar /></svg>
             {main.judul} · {isi.bulan} bulan
           </li>)}
@@ -112,7 +118,10 @@ function Pemeriksaan({ akun, id }: { akun: string, id: string }) {
       </p>}
     </div>
     <div className="flex flex-wrap justify-center gap-4 p-5 pb-7">
-      {adaNama && <Link className="tombol" to="/orang-tua?bagian=nama#atur-nama">Atur Nama Sapaan</Link>}
+      {adaNama && <Link className="tombol" to="/orang-tua?bagian=nama#atur-nama">{label.nama}</Link>}
+      {lunas && <Link className="tombol polos" to={'/orang-tua/pembelian?bukti=' + id}>Bukti pembayaran</Link>}
+      {isi && (isi.status === 'gagal' || isi.status === 'kedaluwarsa') &&
+        <Link className="tombol polos" to={pilihanPesanan(isi)}>{label.pilih}</Link>}
       {isi?.bisaLanjut && <Link className="tombol polos" to={ruteKasir + id}>Buka kasir uji</Link>}
       <button className={'tombol ' + (lunas ? 'polos' : '')} aria-disabled={sibuk}
         onClick={() => { if (!sibuk) setPutaran(n => n + 1) }}>
@@ -125,7 +134,7 @@ function Pemeriksaan({ akun, id }: { akun: string, id: string }) {
 
 export default function StatusPesanan() {
   const { id = '' } = useParams()
-  const { akses, cobaLagi } = useAkses()
+  const { akses } = useAkses()
   const akun = akses.status === 'siap' ? akses.idAkun : undefined
   return <div className="orang-tua mx-auto max-w-xl">
     <title>Status pesanan · Petualangan Kata</title>
@@ -136,9 +145,9 @@ export default function StatusPesanan() {
         : <Akun untukBeli pesanan={id} />}
     </div>
     <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-      <Link to="/" className="tombol" onClick={() => { if (tersedia) cobaLagi() }}>Kembali ke beranda</Link>
-      {akun && <Link className="py-3 font-extrabold underline" to="/orang-tua/pembelian">Pembelian saya</Link>}
-      <Link className="py-3 font-extrabold underline" to="/orang-tua#masukan">Butuh bantuan?</Link>
+      <Kembali />
+      {akun && <Link className="py-3 font-extrabold underline" to="/orang-tua/pembelian">{label.pembelian}</Link>}
+      <Bantuan />
     </div>
   </div>
 }

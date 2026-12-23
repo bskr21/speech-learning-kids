@@ -4,6 +4,7 @@ import { semuaCerita } from '../data/cerita'
 import { useAkses } from '../lib/AksesProvider'
 import { idValid, rutePesanan, type StatusPesanan } from '../lib/statusPesanan'
 import type { Ringkasan } from '../lib/pesanan'
+import { pilihanPesanan } from '../lib/layanan'
 import { rupiah } from '../lib/penawaran'
 
 export default function Kasir() {
@@ -17,7 +18,6 @@ export default function Kasir() {
     <p className="my-4">Simulasi saja. Tidak ada tagihan dan cerita belum dibuka.</p>
     {akun && idValid(id) ? <Pesanan key={akun + ':' + id} akun={akun} id={id} />
       : <p>{akses.status === 'memuat' ? 'Memeriksa akun…' : 'Masuk kembali dengan akun yang membuat pesanan.'}</p>}
-    <Link className="inline-block py-4 font-bold underline" to="/orang-tua/paket">Kembali ke pilihan cerita</Link>
   </div>
 }
 
@@ -57,7 +57,7 @@ function Pesanan({ akun, id }: { akun: string, id: string }) {
   }
 
   return <div className="kartu space-y-3 p-5">
-    <Link className="inline-block py-3 font-bold underline" to={tujuan}>Cek status pesanan</Link>
+    <Link className="inline-block py-3 font-bold underline" replace to={tujuan}>Cek status</Link>
     {pesan && <p role="alert">{pesan}</p>}
     {!isi && !pesan && <p role="status">Memeriksa pesanan…</p>}
     {isi && <>
@@ -73,5 +73,6 @@ function Pesanan({ akun, id }: { akun: string, id: string }) {
         <button className="tombol polos" disabled={sibuk} onClick={() => selesaikan('gagal')}>Batalkan pesanan uji (gagal)</button>
       </div>
     </>}
+    <Link className="inline-block py-4 font-bold underline" replace to={isi ? pilihanPesanan(isi) : '/orang-tua/paket'}>Pilih cerita baru</Link>
   </div>
 }

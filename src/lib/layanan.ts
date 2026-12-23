@@ -14,11 +14,25 @@ export function tujuanMasuk(params: URLSearchParams, untukBeli = false) {
   const tujuan = new URLSearchParams()
   if (!untukBeli && params.has('pulihkan')) tujuan.set('pulihkan', '1')
   else for (const c of ceritaDariUrl(params)) tujuan.append('cerita', String(c.nomor))
-  if (untukBeli && params.get('audio') === '1') tujuan.set('audio', '1')
+  if (!tujuan.has('pulihkan') && params.get('audio') === '1') tujuan.set('audio', '1')
   if (untukBeli) return '/orang-tua/paket' + (tujuan.size ? '?' + tujuan : '')
   const bagian = params.get('bagian')
   if (bagian && ['pilih', 'paket', 'nama', 'pembelian'].includes(bagian)) tujuan.set('bagian', bagian)
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')
+}
+
+export function kembaliKePilihan(params: URLSearchParams) {
+  const pilihan = new URLSearchParams(params)
+  pilihan.delete('pulihkan')
+  pilihan.set('bagian', 'pilih')
+  return tujuanMasuk(pilihan)
+}
+
+export function pilihanPesanan(isi: { cerita: number[], audio: boolean }) {
+  const query = new URLSearchParams()
+  for (const id of isi.cerita) query.append('cerita', String(id))
+  if (isi.audio) query.set('audio', '1')
+  return tujuanMasuk(query, true)
 }
 
 export interface TujuanAkun {

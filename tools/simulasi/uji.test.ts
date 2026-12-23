@@ -206,6 +206,10 @@ it('membatasi riwayat pada akun pemilik dan menyimpan bukti setelah pesanan beri
     { id: nomor, status: 'dikembalikan', cerita: [4], total: 15000 },
     { id, status: 'berhasil', cerita: [3], total: 15000 },
   ])
+  expect(await (await kirim('status&id=' + id, refund)).json()).toMatchObject({
+    id, status: 'berhasil', cerita: [3], total: 15000, bisaLanjut: false,
+  })
+  expect((await kirim('kasir&id=' + id, refund)).status).toBe(404)
   expect(data.transaksi[0].hingga).toBeUndefined()
   expect(data.transaksi[1].hingga).toBeGreaterThan(data.transaksi[1].dibayar)
   const lain = cookie(await kirim('masuk&akun=nama', '', {}))

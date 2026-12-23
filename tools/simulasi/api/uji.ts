@@ -70,14 +70,15 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
   const proses = 'uji_audio_' + idAkun
   const kunci = 'uji_pesanan_' + idAkun
   const riwayat = (ambil(kunci) ?? '').split('|').map(bacaPesanan).filter(p => p !== undefined)
-  const pesanan = riwayat.at(0)
+  const awal = bawaan(akun, Object.keys(contoh[akun].koleksi).map(Number), !!contoh[akun].audio)
+  const transaksi = [...riwayat, ...awal]
+  const pesanan = transaksi.at(0)
   function catat(order: NonNullable<typeof pesanan>) {
     const lama = riwayat.filter(p => p.id !== order.id).slice(0, 11)
     cookie(kunci, [order, ...lama].map(simpan).join('|'))
   }
   if (aksi === 'pembelian' && req.method === 'GET') {
-    const awal = bawaan(akun, Object.keys(contoh[akun].koleksi).map(Number), !!contoh[akun].audio)
-    return jawab(200, { idAkun, transaksi: [...riwayat, ...awal].map(bukti) })
+    return jawab(200, { idAkun, transaksi: transaksi.map(bukti) })
   }
   const dibeli = (ambil(pembelian) ?? '').split('-').filter(Boolean)
   // Simulasikan notifikasi terlambat tanpa timer klien atau perubahan pada GET.
@@ -144,12 +145,14 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
     catat(order)
     return jawab(201, { id: order.id, idAkun })
   }
-  if (!pesanan || params.get('id') !== pesanan.id) return jawab(404)
   if (aksi === 'status' && req.method === 'GET') {
-    const { id, status, cerita, audio, bulan, total } = pesanan
+    const cocok = transaksi.find(item => item.id === params.get('id'))
+    if (!cocok) return jawab(404)
+    const { id, status, cerita, audio, bulan, total } = cocok
     return jawab(200, { id, idAkun, status, cerita, audio, bulan, total,
-      bisaLanjut: status === 'menunggu' && !pesanan.lunasPada })
+      bisaLanjut: cocok === pesanan && status === 'menunggu' && !cocok.lunasPada })
   }
+  if (!pesanan || params.get('id') !== pesanan.id) return jawab(404)
   if (aksi !== 'kasir') return jawab(404)
   if (pesanan.status !== 'menunggu' || pesanan.lunasPada) return jawab(409)
   if (req.method === 'GET') return jawab(200, { ...pesanan, idAkun })

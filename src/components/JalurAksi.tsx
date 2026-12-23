@@ -19,7 +19,7 @@ import { Jeda } from './Jeda'
 import { Perayaan } from './Perayaan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
-import { progresCerita } from '../lib/progres'
+import { labelMain, progresCerita } from '../lib/progres'
 import type { FaseSuara } from '../lib/pemutarSapaan'
 import type { Nada } from '../lib/nada'
 import { Adegan, durasiLintasan } from './Adegan'
@@ -43,7 +43,7 @@ export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
         <p>{cerita.tujuan}</p>
         <strong>{jumlah}/{aksi.length} misi</strong>
       </div>
-      <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{!berikut ? 'Main lagi' : jumlah ? 'Lanjut bermain' : 'Mulai bermain'} →</button>
+      <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{labelMain({ jumlah, berikut })} <span aria-hidden="true">→</span></button>
       <div className="tingkat">
         {wilayah.map((nama, i) => (
           <div key={nama}>

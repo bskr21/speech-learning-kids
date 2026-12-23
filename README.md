@@ -2,7 +2,11 @@
 
 Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan Bubu (burung hantu).
 
-## Pilih cerita
+## Daftar cerita
+
+Di menu utama, **Peta misi** membuka cerita terakhir yang masih bisa dimainkan oleh akun yang sama selama halaman belum dimuat ulang. Jika belum bermain, peta dimulai dari Berburu Kue. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
+
+Untuk regresi enam halaman, jalankan `npm run dev -- --mode simulasi --host 127.0.0.1 --port 4371 --strictPort`, lalu `python3 tools/simulasi/navigasi.py` dengan Python Playwright, Chrome dan WebKit. Uji memakai akun contoh, simulasi notifikasi 15 detik dan respons gagal pembuatan sapaan tiruan. Centang di halaman harga ikut dibawa saat kembali lewat tombol browser menggunakan `sessionStorage` tab tersebut. Jika penyimpanan dibatasi, gunakan tautan **Untuk orang tua** di halaman harga.
 
 Daftar cerita di `/` mempertahankan ketujuh sampul berurutan. **Main gratis** menampilkan Berburu Kue dan Layangan Merah, keduanya berpanduan teks. **Cerita saya** menampilkan judul dengan hak aktif. Paus Kecil, Bintang Kecil, Kereta Cegukan, Konser Tetes Hujan, dan Surat untuk Naga berpanduan teks. Status terkunci mengantar orang tua ke penjelasan di `/orang-tua`.
 
@@ -25,21 +29,21 @@ Buka `/orang-tua/paket` atau **Pilih cerita baru → Lihat contoh dan harga**. T
 3. Gunakan tombol suara di permainan atau peta tiap judul yang dibeli. Sapaan sama untuk semua judul yang aktif, termasuk judul yang dibeli kemudian. Panduan misi tetap teks. Akun 1 memiliki hak audio dan lima cerita. Akun 3 punya Paus Kecil. Akun 4 hanya memiliki hak nama di layar. Nama lokal tetap terpisah dan dapat disunting tanpa mengubah audio.
 
 4. Untuk langsung mencoba hasilnya, masuk dengan **Akun 5 · Sapaan siap** dan buka **Atur Nama Sapaan**. Periksa nama lengkap, panggilan dan rekaman. Pilih **Jangan gunakan nama**, muat ulang dan putar suara di Paus Kecil. Sapaan bawaan terdengar tanpa nama dan teks permainan juga netral. **Gunakan nama lagi** memulihkan sapaan tanpa biaya atau pembuatan ulang. Pratinjau di pengaturan orang tua tetap bisa diputar saat nama dinonaktifkan.
-5. Pilih **Hapus nama kustom**. Batal dan Escape mempertahankan sapaan. Konfirmasi permanen menghapus hak sapaan dan mengembalikan orang tua ke pilihan paket dengan total Rp0. Membuat sapaan baru memerlukan pembelian Rp50.000 lagi. Cerita yang dibeli dan pengaturan khusus teks lokal tetap terpisah.
+5. Pilih **Hapus nama kustom**. Batal dan Escape mempertahankan sapaan. Konfirmasi permanen menghapus hak sapaan dan mengembalikan orang tua ke pilihan cerita dengan total Rp0. Membuat sapaan baru memerlukan pembelian Rp50.000 lagi. Cerita yang dibeli dan pengaturan khusus teks lokal tetap terpisah.
 
 ### Status pesanan (BLSS-338)
 
 Hanya mode simulasi memiliki kasir. POST `/api/uji?aksi=pesan` memeriksa sesi, wali, judul, durasi, audio dan total. Satu akun contoh hanya bisa memiliki satu pesanan yang menunggu. Pilihan identik sebelum membayar membuka kasir yang sama. Pilihan lain atau pembayaran yang sedang diproses mengarah ke status pesanan yang ada.
 
 1. Di `/orang-tua/paket?cerita=3&cerita=4&audio=1`, pilih Akun 2, konfirmasi wali dan lanjut ke kasir. Pilih **Notifikasi terlambat**. Server simulasi mencatat waktu aktivasi 15 detik ke depan. Halaman mengecek setiap 5 detik selama menunggu dan terlihat. Matikan jaringan, pilih **Cek status**, lalu sambungkan lagi. Membuka `/orang-tua/pesanan/:id?status=berhasil` tidak mempercepat aktivasi.
-2. Tutup tab lalu buka **Orang Tua → Status pesanan terakhir** di browser yang sama. Setelah berhasil, coba **Atur Nama Sapaan** atau **Kembali ke beranda → Cerita saya**. Masuk sebagai Akun 3 dan buka URL tadi. Rincian harus tersembunyi. Masuk kembali sebagai Akun 2 untuk melihatnya lagi.
-3. Pilih judul lain. Di kasir, coba batal (gagal), kedaluwarsa atau dana dikembalikan. Buat pesanan uji baru untuk tiap skenario. Ketiganya tidak menambah hak. Simulasi pengembalian langsung menampilkan hasil akhir, tanpa pengajuan refund. **Butuh bantuan?** membuka formulir masukan. Pilih Masalah teknis dan jangan masukkan data anak.
+2. Tutup tab lalu buka **Untuk orang tua → Status pesanan terakhir** di browser yang sama. Setelah berhasil, pilih **Main** atau **Lanjut** langsung dari pesanan, **Bukti pembayaran** untuk membuka transaksi yang sesuai, atau **Atur Nama Sapaan**. Masuk sebagai Akun 3 dan buka URL tadi. Rincian harus tersembunyi. Masuk kembali sebagai Akun 2 untuk melihatnya lagi.
+3. Pilih judul lain. Di kasir, coba batal (gagal), kedaluwarsa atau dana dikembalikan. Buat pesanan uji baru untuk tiap skenario. Ketiganya tidak menambah hak. Simulasi pengembalian langsung menampilkan hasil akhir, tanpa pengajuan refund. **Minta bantuan** membuka formulir masukan. Pilih Masalah teknis dan jangan masukkan data anak.
 
 GET `/api/uji?aksi=kasir&id=…` hanya tersedia sebelum diproses. POST ke kasir dengan `hasil` menyimulasikan satu hasil. GET `/api/uji?aksi=status&id=…` hanya membaca. Respons ganda setelah hasil tersimpan ditolak dengan 409. Cookie HttpOnly menyimpan hingga 12 pesanan uji terbaru per akun selama 30 menit sejak perubahan terakhir di satu browser. Halaman status hanya melayani pesanan terakhir. Tidak ada uang atau hak nyata. Cookie uji bukan bukti identitas atau catatan transaksi permanen. Konflik penulisan bersamaan, notifikasi asli, konsistensi lintas perangkat dan riwayat lengkap perlu layanan server.
 
 ### Pembelian saya dan pemulihan (BLSS-339)
 
-Buka **Sudah pernah beli?** atau **Orang Tua → Pembelian saya**. Coba Akun 5 di dua browser untuk melihat dua cerita, kustom nama dan bukti contoh yang sama. Akun 4 hanya memiliki hak nama di layar. Coba juga **Masa main habis**. Akun 2 mulai kosong. Pesanan baru pada pratinjau biasa hanya tersimpan dalam browser tersebut. Memilih **Perbarui pembelian** memuat ulang sesi dan riwayat tanpa membuat pesanan.
+Buka **Sudah pernah beli?** atau **Untuk orang tua → Pembelian saya**. Coba Akun 5 di dua browser untuk melihat dua cerita, kustom nama dan bukti contoh yang sama. Akun 4 hanya memiliki hak nama di layar. Coba juga **Masa main habis**. Akun 2 mulai kosong. Pesanan baru pada pratinjau biasa hanya tersimpan dalam browser tersebut. Memilih **Perbarui pembelian** memuat ulang sesi dan riwayat tanpa membuat pesanan.
 
 Untuk regresi otomatis dengan pesanan baru lintas profil, jalankan `node tools/simulasi/dua-profil.mjs` dengan Node 26. Di terminal lain jalankan `python3 tools/simulasi/pemulihan.py` dengan Python Playwright dan Chrome. Gunakan server baru setiap kali. Server khusus localhost menyimpan data transaksi dan penanda sapaan di memori per akun. Tutup dengan Ctrl+C. Jangan deploy server ini.
 
