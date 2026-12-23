@@ -80,3 +80,12 @@ body:has(.orang-tua) { background: linear-gradient(#b9eaff, #effbf3 53%, #ffe6ac
 .hasil-sapaan.jeda h3 span { background: #365876; }
 .hasil-sapaan dl { border-top: 1px solid #3f315632; padding-top: .6rem; }
 .hasil-sapaan dd { font: 800 1.3rem/1.3 var(--font-judul); }
+
+.daftar-beli { container-type: inline-size; }
+@container (max-width: 21rem) {
+  .main-langsung svg { width: 2.5rem; }
+  .main-langsung > span { padding-inline: .65rem; }
+}
+@container (max-width: 18rem) {
+  .main-langsung svg { display: none; }
+}

@@ -21,8 +21,16 @@ export function tujuanMasuk(params: URLSearchParams, untukBeli = false) {
   return '/orang-tua' + (tujuan.size ? '?' + tujuan : '')
 }
 
-export function loginGoogle(params: URLSearchParams, ganti: boolean, untukBeli = false, pesanan?: string) {
-  const tujuan = new URLSearchParams({ kembali: idValid(pesanan) ? rutePesanan + pesanan : tujuanMasuk(params, untukBeli) })
+export interface TujuanAkun {
+  untukBeli?: boolean
+  pesanan?: string
+  pembelian?: boolean
+}
+
+export function loginGoogle(params: URLSearchParams, ganti: boolean, opsi: TujuanAkun = {}) {
+  const kembali = idValid(opsi.pesanan) ? rutePesanan + opsi.pesanan
+    : opsi.pembelian ? '/orang-tua/pembelian' : tujuanMasuk(params, opsi.untukBeli)
+  const tujuan = new URLSearchParams({ kembali })
   if (ganti) tujuan.set('ganti', '1')
   return '/api/auth/google?' + tujuan
 }

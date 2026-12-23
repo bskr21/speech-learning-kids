@@ -21,8 +21,8 @@ export function Privasi() {
       <p>Browser Anda menyimpan pilihan huruf, nama panggilan jika diisi, kata yang selesai, dan bintang. Kami tidak menerima data ini. Anda bisa menghapusnya lewat pengaturan browser, misalnya Chrome atau Safari.</p>
       {tersedia && <>
         <H>Akun orang tua dan masukan</H>
-        {simulasi ? <p>Di versi uji, browser mengingat akun contoh yang dipilih selama 30 menit. Pilihan cerita dan jumlah pembayaran uji dikirim ke server simulasi. Browser menyimpan nomor pesanan uji selama 30 menit atau sampai Anda membatalkannya. Saat Anda mencoba mengirim masukan, kami hanya menerima tanda bahwa tombol kirim sudah ditekan. Komentar dan email tetap di browser Anda.</p> :
-          <p>Saat Anda masuk dengan Google, kami memakai cookie untuk mengenali akun dan mengecek cerita yang bisa dimainkan. Email Anda muncul di bagian akun. Jika HP atau komputer dipakai bersama, pilih Keluar setelah selesai.</p>}
+        {simulasi ? <p>Di versi uji, browser mengingat akun contoh yang dipilih selama 30 menit. Pilihan cerita dan jumlah pembayaran uji dikirim ke server simulasi. Browser menyimpan hingga 12 pesanan uji terakhir per akun selama 30 menit sejak perubahan terakhir. Saat Anda mencoba mengirim masukan, kami hanya menerima tanda bahwa tombol kirim sudah ditekan. Komentar dan email tetap di browser Anda.</p> :
+          <p>Saat Anda masuk dengan Google, kami memakai cookie untuk mengenali akun dan mengecek cerita yang bisa dimainkan serta riwayat pembelian Anda. Email Anda muncul di bagian akun. Jika HP atau komputer dipakai bersama, pilih Keluar setelah selesai.</p>}
         {!simulasi && <p>Anda dapat memberi masukan tanpa masuk. Kami menerima kategori, komentar serta cerita dan misi jika dipilih. Email balasan hanya dikirim jika Anda mengisinya.</p>}
         <p>Jangan sertakan nama atau data pribadi anak. Isian yang belum terkirim akan hilang saat Anda meninggalkan halaman.</p>
       </>}

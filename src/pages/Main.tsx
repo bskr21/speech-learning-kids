@@ -18,17 +18,18 @@ import '../components/jalur.css'
 
 export default function Main({ cerita }: { cerita: Cerita }) {
   const { akses } = useAkses()
-  if (bisaMain(cerita, akses)) return <Permainan cerita={cerita} />
+  const akun = akses.status === 'siap' ? akses.idAkun : undefined
+  if (bisaMain(cerita, akses)) return <Permainan key={akun} cerita={cerita} akun={akun} />
   if (akses.status === 'memuat') return <p role="status">Sebentar, kami sedang mengecek ceritamu…</p>
   return <Navigate replace to={akses.status === 'gagal' ? '/' : infoCerita(cerita)} />
 }
 
-function Permainan({ cerita }: { cerita: Cerita }) {
+function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
   const { akses } = useAkses()
   const { aksi, judul: nama, rute } = cerita
   const judulCerita = `Cerita ${cerita.nomor} · ${nama}`
   const { p, set } = usePengaturan()
-  const [selesai, setSelesai] = useState(() => bacaProgres(cerita))
+  const [selesai, setSelesai] = useState(() => bacaProgres(cerita, akun))
   const { jumlah } = progresCerita(selesai, cerita)
   const sapaan = akses.status === 'siap' ? akses.sapaan : undefined
   const gunakanNama = sapaan?.digunakan ?? true
@@ -94,7 +95,7 @@ function Permainan({ cerita }: { cerita: Cerita }) {
           namaAnak={namaAnak} namaSapa={keluarga?.nama} ulang={() => ulang(n => n + 1)}
           lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {
-            setSelesai(tuntaskan(selesai, gerak.kata, cerita))
+            setSelesai(tuntaskan(selesai, gerak.kata, cerita, akun))
             if (p.suara && ![paus, kereta, konser].includes(cerita)) nada.mainkan(2, 4, 5, 7)
           }}
           bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />

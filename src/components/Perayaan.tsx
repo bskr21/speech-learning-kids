@@ -10,7 +10,7 @@ import { Parade } from './Kereta'
 import { UlangTahun } from './Naga'
 import { ceritaBerikut } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
-import { ruteLanjut } from '../lib/progres'
+import { progresLokal, ruteLanjut } from '../lib/progres'
 import { semuaCerita, surat, kereta, konser, bintang, paus, layangan, type Cerita } from '../data/cerita'
 import { Layangan } from './Kebun'
 import { Kue } from './Rintangan'
@@ -75,6 +75,7 @@ function MainLayangan() {
 
 export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; cerita: Cerita }) {
   const { akses } = useAkses()
+  const akun = akses.status === 'siap' ? akses.idAkun : undefined
   const berikut = ceritaBerikut(semuaCerita, cerita, akses)
   const laut = cerita === paus
   const malam = cerita === bintang
@@ -107,7 +108,7 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
       </>}
       <div className="pilihan-pesta">
         {berikut && <button className="tombol" disabled={!aktif}
-          onClick={() => navigasi(ruteLanjut(berikut), { replace: true })}>
+          onClick={() => navigasi(ruteLanjut(berikut, progresLokal(berikut, akun)), { replace: true })}>
           {berikut.judul} →
         </button>}
         <button className="tombol polos" disabled={!aktif} onClick={() => navigasi(cerita.rute + '#ketik', { replace: true })}>

@@ -189,3 +189,25 @@ it('menunggu notifikasi dengan kasir terkunci dan membuka hak sekali walau tab s
     expect((await kirim('pesan', tunggu, isi)).status).toBe(409)
   } finally { waktu.mockRestore() }
 })
+
+it('membatasi riwayat pada akun pemilik dan menyimpan bukti setelah pesanan berikutnya', async () => {
+  expect((await kirim('pembelian')).status).toBe(401)
+  const { sesi, awal, id, kasir } = await buat()
+  const lunas = terapkan(sesi, await kirim(kasir + 'berhasil', awal, isi))
+  const kedua = await kirim('pesan', lunas, { ...isi, cerita: [4] })
+  const nomor = (await kedua.json()).id
+  const dua = sesi + '; ' + cookie(kedua)
+  const refund = terapkan(sesi, await kirim('kasir&id=' + nomor + '&hasil=dikembalikan', dua, isi))
+  const res = await kirim('pembelian', refund)
+  expect(res.headers.get('cache-control')).toBe('no-store')
+  const data = await res.json()
+  expect(data.idAkun).toBe('uji2')
+  expect(data.transaksi).toMatchObject([
+    { id: nomor, status: 'dikembalikan', cerita: [4], total: 15000 },
+    { id, status: 'berhasil', cerita: [3], total: 15000 },
+  ])
+  expect(data.transaksi[0].hingga).toBeUndefined()
+  expect(data.transaksi[1].hingga).toBeGreaterThan(data.transaksi[1].dibayar)
+  const lain = cookie(await kirim('masuk&akun=nama', '', {}))
+  expect(await (await kirim('pembelian', lain + '; ' + refund)).json()).toEqual({ idAkun: 'uji4', transaksi: [] })
+})

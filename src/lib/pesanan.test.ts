@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('hanya membaca tujuan pesanan yang valid, tanpa parameter hasil atau redirect', async () => {
   const params = new URLSearchParams('status=berhasil&kembali=//example.org&audio=1')
-  const url = new URL(loginGoogle(params, false, false, data.id), 'https://example.test')
+  const url = new URL(loginGoogle(params, false, { pesanan: data.id }), 'https://example.test')
   expect(url.searchParams.get('kembali')).toBe('/orang-tua/pesanan/P_1')
   const fetch = vi.fn().mockResolvedValue(Response.json({ ...data, email: 'lain', bisaLanjut: true }))
   vi.stubGlobal('fetch', fetch)

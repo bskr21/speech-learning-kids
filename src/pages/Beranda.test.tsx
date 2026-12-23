@@ -35,8 +35,8 @@ it('menampilkan tujuh sampul berurutan dengan jenis panduan yang sesuai', () => 
 it('menyediakan jalur keluarga dan pemulihan tanpa tautan ke kasir', () => {
   const html = galeri()
   expect(html).toContain('href="/orang-tua"')
-  expect(html).toContain('href="/orang-tua?pulihkan"')
-  expect(html).not.toContain('href="/orang-tua/')
+  expect(html).toContain('href="/orang-tua/pembelian"')
+  expect(html).not.toContain('href="/orang-tua/paket')
   expect(html).not.toContain('Ken!')
 })
 
