@@ -20,3 +20,13 @@ it('menjaga progres lama tanpa menghitung bintang dari latihan lain atau aksi be
 it('bisa bermain tanpa penyimpanan', () => {
   expect(progresCerita(tuntaskan(bacaProgres(), 'dorong')).jumlah).toBe(1)
 })
+
+it('memisahkan bintang tamu dan tiap akun tanpa menimpa data lama', () => {
+  const data = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key), setItem: (key: string, isi: string) => data.set(key, isi) })
+  tuntaskan([], 'dorong')
+  tuntaskan([], 'lompat', undefined, 'satu')
+  expect(bacaProgres()).toEqual(['dorong'])
+  expect(bacaProgres(undefined, 'satu')).toEqual(['lompat'])
+  expect(bacaProgres(undefined, 'dua')).toEqual([])
+})

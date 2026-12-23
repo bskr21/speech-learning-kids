@@ -68,7 +68,7 @@ export default function Paket() {
         {akun && daftar.map(({ main, Gambar, langit }) => {
           const id = main.nomor
           const hak = akun.koleksi[id]
-          if (hak === 'aktif') return <Mainkan key={id} cerita={main} />
+          if (hak === 'aktif') return <Mainkan key={id} cerita={main} akun={akun.idAkun} />
           const dipilih = isi.cerita.includes(id)
           return <label key={id} className="pilih-judul pilihan-beli">
             <input type="checkbox" checked={dipilih} onChange={() => pilih(dipilih

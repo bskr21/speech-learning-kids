@@ -10,6 +10,7 @@ import { PengaturanProvider } from './lib/settings'
 import Beranda from './pages/Beranda'
 import { semuaCerita } from './data/cerita'
 import Main from './pages/Main'
+import PembelianSaya from './pages/PembelianSaya'
 import Paket from './pages/Paket'
 import StatusPesanan from './pages/StatusPesanan'
 import Kasir from './simulasi/Kasir'
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
               <Route index element={<Beranda />} />
               {semuaCerita.map(c => <Route key={c.rute} path={c.rute} element={<Main key={c.rute} cerita={c} />} />)}
               <Route path="orang-tua" element={<OrangTua />} />
+              {!keluarga && <Route path="orang-tua/pembelian" element={<PembelianSaya />} />}
               <Route path="orang-tua/paket" element={<Paket />} />
               {!keluarga && <Route path="orang-tua/pesanan/:id" element={<StatusPesanan />} />}
               {simulasi && <Route path="orang-tua/kasir-uji/:id" element={<Kasir />} />}

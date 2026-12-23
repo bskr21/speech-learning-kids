@@ -2,7 +2,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { HakKeluarga } from '../../../src/lib/akses'
 import { penawaran, rincian } from '../../../src/lib/penawaran.ts'
-import { bacaPesanan, barang, baru, simpan } from '../pesanan.ts'
+import { bacaPesanan, barang, baru, bawaan, bukti, simpan } from '../pesanan.ts'
 import { statusValid } from '../../../src/lib/statusPesanan.ts'
 
 const contoh: Record<string, HakKeluarga> = {
@@ -11,7 +11,7 @@ const contoh: Record<string, HakKeluarga> = {
   satuan: { idAkun: 'uji3', email: 'tiga@example.test', koleksi: { 3: 'aktif' } },
   nama: { idAkun: 'uji4', email: 'empat@example.test', koleksi: {}, hakNama: 'aktif' },
   siap: { idAkun: 'uji6', email: 'lima@example.test', koleksi: { 3: 'aktif', 4: 'aktif' }, audio: 'siap' },
-  kedaluwarsa: { idAkun: 'uji5', email: 'satu@example.test', koleksi: Object.fromEntries(penawaran.judul.map(n => [n, 'kedaluwarsa'])), hakNama: 'kedaluwarsa' },
+  kedaluwarsa: { idAkun: 'uji5', email: 'enam@example.test', koleksi: Object.fromEntries(penawaran.judul.map(n => [n, 'kedaluwarsa'])), hakNama: 'kedaluwarsa' },
 }
 
 async function baca(req: IncomingMessage & { body?: unknown }) {
@@ -69,7 +69,16 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
   const pembelian = 'uji_beli_' + idAkun
   const proses = 'uji_audio_' + idAkun
   const kunci = 'uji_pesanan_' + idAkun
-  const pesanan = bacaPesanan(ambil(kunci))
+  const riwayat = (ambil(kunci) ?? '').split('|').map(bacaPesanan).filter(p => p !== undefined)
+  const pesanan = riwayat.at(0)
+  function catat(order: NonNullable<typeof pesanan>) {
+    const lama = riwayat.filter(p => p.id !== order.id).slice(0, 11)
+    cookie(kunci, [order, ...lama].map(simpan).join('|'))
+  }
+  if (aksi === 'pembelian' && req.method === 'GET') {
+    const awal = bawaan(akun, Object.keys(contoh[akun].koleksi).map(Number), !!contoh[akun].audio)
+    return jawab(200, { idAkun, transaksi: [...riwayat, ...awal].map(bukti) })
+  }
   const dibeli = (ambil(pembelian) ?? '').split('-').filter(Boolean)
   // Simulasikan notifikasi terlambat tanpa timer klien atau perubahan pada GET.
   const aktif = dibeli.flatMap(item => {
@@ -125,7 +134,7 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
       return jawab(sama && !pesanan.lunasPada ? 200 : 412, { id: pesanan.id, idAkun })
     }
     const order = baru(isi)
-    cookie(kunci, simpan(order))
+    catat(order)
     return jawab(201, { id: order.id, idAkun })
   }
   if (!pesanan || params.get('id') !== pesanan.id) return jawab(404)
@@ -151,7 +160,8 @@ export default async function uji(req: IncomingMessage, res: ServerResponse) {
     cookie(pembelian, [...new Set([...dibeli, ...tambahan])].join('-'))
     if (pesanan.audio) cookie(proses, '')
   }
+  if (hasil === 'berhasil' || hasil === 'dikembalikan') pesanan.lunasPada = Date.now()
   pesanan.status = hasil
-  cookie(kunci, simpan(pesanan))
+  catat(pesanan)
   jawab(204)
 }

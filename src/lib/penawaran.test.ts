@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('mempertahankan pilihan untuk login tanpa meneruskan nama atau tujuan asing', () => {
   const query = new URLSearchParams('cerita=4&cerita=4&cerita=99&cerita=3&nama=Uji&kembali=//example.org')
-  const url = new URL(loginGoogle(query, false, true), 'https://example.test')
+  const url = new URL(loginGoogle(query, false, { untukBeli: true }), 'https://example.test')
   expect(url.searchParams.get('kembali')).toBe('/orang-tua/paket?cerita=3&cerita=4')
 })
 

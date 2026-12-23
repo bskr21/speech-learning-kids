@@ -5,7 +5,7 @@ import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
 import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
-import { Pembelian, PilihCerita } from '../components/CeritaOrangTua'
+import { PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
 import NamaPanggilan from '../components/NamaPanggilan'
 import './orang-tua.css'
@@ -13,7 +13,7 @@ import './orang-tua.css'
 const menu = [
   ['pilih', 'Pilih cerita baru', 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
   ['nama', 'Atur Nama Sapaan', 'M3 21l5-1L21 7l-4-4L4 16z M14 6l4 4'],
-  ['pembelian', 'Cerita yang dibeli', 'M5 2h14v20l-4-2-3 2-3-2-4 2z M9 8h6M9 13h4'],
+  ['pembelian', 'Pembelian saya', 'M5 2h14v20l-4-2-3 2-3-2-4 2z M9 8h6M9 13h4'],
   ['masukan', 'Beri masukan', 'M3 4h18v13H10l-5 4v-4H3z M8 9h8M8 13h4'],
 ]
 
@@ -32,9 +32,7 @@ function Rincian({ bagian }: { bagian: string }) {
   const [params] = useSearchParams()
   if (akses.status === 'memuat') return <p>Sebentar, kami sedang mengecek cerita Anda…</p>
   if (akses.status !== 'siap') return <p>Cerita belum bisa ditampilkan. Coba lagi dari bagian akun.</p>
-  if (bagian === 'pembelian') return keluarga
-    ? <p>Semua cerita bisa dimainkan tanpa membeli di versi keluarga.</p>
-    : <Pembelian akses={akses} />
+  if (bagian === 'pembelian') return <p>Semua cerita bisa dimainkan tanpa membeli di versi keluarga.</p>
   if (bagian === 'pilih') return <PilihCerita akses={akses} />
   if (keluarga) return <p>Nama sudah diatur di versi keluarga.</p>
   if (!akses.audio) return <Navigate replace to={tujuanMasuk(params, true) + '#audio'} />
@@ -58,6 +56,9 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
     {menu.map(([id, label, path]) => {
       const buka = aktif === id
       const ikon = <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
+      if (id === 'pembelian' && !keluarga) return <Link className="baris" key={id} to="/orang-tua/pembelian">
+        {ikon}{label}<span aria-hidden="true">→</span>
+      </Link>
       if (id === 'masukan') return <a className="baris" href="#masukan" key={id} onClick={event => {
         event.preventDefault()
         const judul = document.getElementById(id)
@@ -87,7 +88,7 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
 }
 
 const faq = [
-  ['Pembelian belum muncul?', 'Coba Ganti akun, lalu pilih akun Google yang dipakai saat membeli. Buka lagi bagian Cerita yang dibeli.'],
+  ['Pembelian belum muncul?', 'Coba Ganti akun, lalu pilih akun Google yang dipakai saat membeli. Buka lagi Pembelian saya.'],
   ['Untuk usia berapa?', 'Untuk anak usia 3–8 tahun. Anak berlatih dengan kata-kata pendek yang sering dipakai sehari-hari.'],
   ['Apakah ini terapi wicara?', 'Bukan. Ini game belajar yang menyenangkan. Jika Anda khawatir dengan perkembangan bicara anak, hubungi terapis wicara atau dokter anak.'],
   ['Bagaimana kalau anak kesulitan?', 'Pilih Petunjuk untuk menyorot satu huruf. Bintang anak tetap aman meski salah ketik.'],
@@ -98,6 +99,10 @@ const faq = [
 export default function OrangTua() {
   const { akses } = useAkses()
   const [params] = useSearchParams()
+  if (!keluarga && (params.get('bagian') === 'pembelian' || (params.has('pulihkan') && !params.has('bagian')))) {
+    const login = params.get('login')
+    return <Navigate replace to={'/orang-tua/pembelian' + (login === 'batal' || login === 'gagal' ? '?login=' + login : '')} />
+  }
   const cerita = ceritaDariUrl(params)
   return <div className="orang-tua">
     <title>Untuk orang tua · Petualangan Kata</title>

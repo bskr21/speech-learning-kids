@@ -1,12 +1,13 @@
 import { cerita } from '../components/DaftarSampul'
 import { punyaNaskahSuara, type Cerita } from '../data/cerita'
+import { tersedia } from '../lib/layanan'
 import { keluarga } from '../simulasi/keluarga'
 import { rekaman } from '../lib/audio'
 import { useRef, useState } from 'react'
 import { aksesCerita, infoCerita, type Akses } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
-import { Link } from 'react-router-dom'
-import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
+import { Link, useLocation } from 'react-router-dom'
+import { progresLokal, ruteLanjut } from '../lib/progres'
 import './beranda.css'
 
 function Panduan({ cerita }: { cerita: Cerita }) {
@@ -24,8 +25,8 @@ function Panduan({ cerita }: { cerita: Cerita }) {
 
 type Status = ReturnType<typeof aksesCerita>
 
-function Mainkan({ cerita, hak }: { cerita: Cerita, hak: Status }) {
-  const { jumlah, berikut } = progresCerita(bacaProgres(cerita), cerita)
+function Mainkan({ cerita, hak, akun }: { cerita: Cerita, hak: Status, akun?: string }) {
+  const { jumlah, berikut } = progresLokal(cerita, akun)
   const lanjut = jumlah > 0 && berikut
   const terkunci = hak === 'terkunci' || hak === 'kedaluwarsa'
   const tujuan = terkunci ? infoCerita(cerita) : ruteLanjut(cerita, { jumlah, berikut })
@@ -53,7 +54,8 @@ export default function Beranda() {
 const pilihan = ['Semua', 'Main gratis', 'Cerita saya'] as const
 
 export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void }) {
-  const [filter, setFilter] = useState<typeof pilihan[number]>('Semua')
+  const { state } = useLocation()
+  const [filter, setFilter] = useState<typeof pilihan[number]>(state?.milik ? 'Cerita saya' : 'Semua')
   const pilihanAktif = useRef<HTMLButtonElement>(null)
   const semua = cerita.map(item => ({ ...item, hak: aksesCerita(item.main, akses) } as const))
   const daftar = semua.filter(({ hak }) =>
@@ -81,19 +83,19 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
         cobaLagi()
       }}>Coba lagi</button>}
       {!!daftar.length && <ul className="film">
-        {daftar.map(item => <Sampul key={item.main.nomor} {...item} />)}
+        {daftar.map(item => <Sampul akun={akses.status === 'siap' ? akses.idAkun : undefined} key={item.main.nomor} {...item} />)}
       </ul>}
       {!!daftar.length && <p className="cara">Pilih gambar cerita untuk bermain. Kalau pakai HP, putar ke samping, ya!</p>}
       <div className="bantuan-rak">
         <Link to="/orang-tua">Untuk orang tua</Link>
-        <Link to="/orang-tua?pulihkan">Sudah pernah beli? <strong>Lihat cerita yang dibeli</strong></Link>
+        {!keluarga && <Link to="/orang-tua/pembelian">Sudah pernah beli? <strong>{!tersedia || (akses.status === 'siap' && akses.idAkun) ? 'Pembelian saya' : 'Masuk dengan Google'}</strong></Link>}
       </div>
       {import.meta.env.MODE === 'simulasi' && <p className="text-sm font-bold">Versi uji · Tanpa pembayaran</p>}
     </section>
   )
 }
 
-function Sampul({ main, langit, dasar, Gambar, hak }: typeof cerita[number] & { hak: Status }) {
+function Sampul({ main, langit, dasar, Gambar, hak, akun }: typeof cerita[number] & { hak: Status, akun?: string }) {
   const i = main.nomor
   return (
     <li style={{ background: dasar }}>
@@ -119,7 +121,7 @@ function Sampul({ main, langit, dasar, Gambar, hak }: typeof cerita[number] & { 
       </span>
       <h2 className={main.judul.length > 14 ? 'judul-panjang' : undefined}>{main.judul}</h2>
       <Panduan cerita={main} />
-      <Mainkan cerita={main} hak={hak} />
+      <Mainkan cerita={main} hak={hak} akun={akun} />
     </li>
   )
 }

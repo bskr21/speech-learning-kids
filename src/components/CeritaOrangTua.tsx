@@ -1,37 +1,46 @@
+import { cerita as sampul } from './DaftarSampul'
+import { tanggal, type Transaksi } from '../lib/pembelian'
 import { Link, useSearchParams } from 'react-router-dom'
 import { semuaCerita, type Cerita } from '../data/cerita'
 import { aksesCerita, bisaMain, type HakKeluarga } from '../lib/akses'
 import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
-import { bacaProgres, progresCerita, ruteLanjut } from '../lib/progres'
+import { progresLokal, ruteLanjut } from '../lib/progres'
 
 type Akun = HakKeluarga & { status: 'siap' }
 
-export function Mainkan({ cerita }: { cerita: Cerita }) {
-  const progres = progresCerita(bacaProgres(cerita), cerita)
+export function Mainkan({ cerita, akun, hingga }: { cerita: Cerita, akun?: string, hingga?: number }) {
+  const progres = progresLokal(cerita, akun)
   const label = !progres.berikut ? 'Main lagi' : progres.jumlah ? 'Lanjut' : 'Main'
+  const cover = sampul.find(c => c.main === cerita)
   return <Link className="main-langsung" to={ruteLanjut(cerita, progres)}>
-    <strong>{cerita.judul}</strong>
+    <div className="flex flex-1 items-center gap-3">
+      {cover && <svg className="w-14 shrink-0 rounded-xl" aria-hidden="true" viewBox="0 0 260 240" style={{ background: cover.langit }}><cover.Gambar /></svg>}
+      <div>
+        <strong>{cerita.judul}</strong>
+        {hingga && <p className="text-sm">Aktif sampai {tanggal(hingga)}</p>}
+      </div>
+    </div>
     <span>{label} <span aria-hidden="true">▶</span></span>
   </Link>
 }
 
-export function Pembelian({ akses }: { akses: Akun }) {
+export function Pembelian({ akses, transaksi = [] }: { akses: Akun, transaksi?: Transaksi[] }) {
   if (!akses.email) return <p>Masuk dengan akun Google yang dipakai saat membeli untuk melihat cerita Anda.</p>
   const dibeli = semuaCerita.filter(c => {
     const hak = aksesCerita(c, akses)
     return hak === 'dimiliki' || hak === 'kedaluwarsa'
   })
-  if (!dibeli.length) return <p>Belum ada pembelian di akun ini. Jika pernah membeli dengan akun lain, pilih <strong>Ganti akun</strong>.</p>
+  if (!dibeli.length) return <p>Belum ada cerita aktif di akun ini.</p>
 
-  return <>
-    <ul className="daftar-beli">{dibeli.map(c => <li key={c.nomor}>
-      {bisaMain(c, akses) ? <Mainkan cerita={c} /> :
+  return <ul className="daftar-beli">{dibeli.map(c => {
+    const hingga = transaksi.find(t => t.status === 'berhasil' && t.cerita.includes(c.nomor))?.hingga
+    return <li key={c.nomor}>
+      {bisaMain(c, akses) ? <Mainkan cerita={c} akun={akses.idAkun} hingga={hingga} /> :
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-          <strong>{c.judul}</strong><span>Masa main habis</span>
+          <strong>{c.judul}</strong><span>Masa main habis{hingga && ' · ' + tanggal(hingga)}</span>
         </div>}
-    </li>)}</ul>
-    <p>Bintang dan nama panggilan hanya tersimpan di browser yang dipakai saat bermain.</p>
-  </>
+    </li>
+  })}</ul>
 }
 
 export function PilihCerita({ akses }: { akses: Akun }) {
@@ -53,7 +62,7 @@ export function PilihCerita({ akses }: { akses: Akun }) {
   }
 
   return <>
-    {terbuka.map(c => <Mainkan key={c.nomor} cerita={c} />)}
+    {terbuka.map(c => <Mainkan key={c.nomor} cerita={c} akun={akses.idAkun} />)}
     {!pilihan.length ? <p>Semua cerita sudah bisa dimainkan.</p> : <>
       <fieldset>
         <legend className="mb-2">Centang satu atau beberapa cerita yang ingin Anda beli.</legend>

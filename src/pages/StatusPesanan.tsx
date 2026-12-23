@@ -136,7 +136,8 @@ export default function StatusPesanan() {
         : <Akun untukBeli pesanan={id} />}
     </div>
     <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-      <Link to="/" className="tombol" onClick={() => { if (tersedia) cobaLagi() }}>Kembali ke rak</Link>
+      <Link to="/" className="tombol" onClick={() => { if (tersedia) cobaLagi() }}>Kembali ke beranda</Link>
+      {akun && <Link className="py-3 font-extrabold underline" to="/orang-tua/pembelian">Pembelian saya</Link>}
       <Link className="py-3 font-extrabold underline" to="/orang-tua#masukan">Butuh bantuan?</Link>
     </div>
   </div>
