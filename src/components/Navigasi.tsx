@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 export const label = {
   daftar: 'Daftar cerita',
@@ -16,6 +16,18 @@ export function Kembali({ replace = false }: { replace?: boolean }) {
   return <Link to="/" className="tombol polos" replace={replace}>
     <span aria-hidden="true">←</span> Kembali ke beranda
   </Link>
+}
+
+export function KembaliKePeta() {
+  const { pathname, state } = useLocation()
+  const navigasi = useNavigate()
+  function kembali() {
+    if (state?.dariPeta) navigasi(-1)
+    else navigasi(pathname, { replace: true })
+  }
+  return <button className="tombol polos" onClick={kembali}>
+    <span aria-hidden="true">←</span> {label.peta}
+  </button>
 }
 
 export function Bantuan() {

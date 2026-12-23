@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Kembali, label } from './Navigasi'
+import { Kembali, KembaliKePeta } from './Navigasi'
 
 interface JedaProps {
   namaAnak?: string
@@ -10,7 +9,6 @@ interface JedaProps {
 }
 
 export function Jeda({ namaAnak, judul, lanjut, ulang }: JedaProps) {
-  const { pathname } = useLocation()
   const dialog = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const panel = dialog.current!
@@ -24,7 +22,7 @@ export function Jeda({ namaAnak, judul, lanjut, ulang }: JedaProps) {
       <p>{judul}</p>
       <button className="tombol" onClick={lanjut}><span aria-hidden="true">▶</span> Lanjut</button>
       <button className="tombol polos" onClick={ulang}><span aria-hidden="true">↻</span> Ulangi misi</button>
-      <Link className="tombol polos" to={pathname} replace>{label.peta}</Link>
+      <KembaliKePeta />
       <Kembali replace />
     </dialog>
   )

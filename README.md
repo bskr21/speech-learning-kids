@@ -4,7 +4,7 @@ Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan 
 
 ## Daftar cerita
 
-Di menu utama, **Peta misi** membuka cerita terakhir yang masih bisa dimainkan oleh akun yang sama selama halaman belum dimuat ulang. Jika belum bermain, peta dimulai dari Berburu Kue. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
+**Peta misi** menampilkan semua cerita yang bisa dimainkan dalam satu halaman. Setiap sampul disertai judul, tujuan cerita, progres dan tiga bagian berisi sembilan kata. Pilih kata untuk mengulang misi tertentu. **Lanjut** menuju misi pertama yang belum selesai. Kembali dari misi melalui tombol **Peta misi** atau menu jeda untuk menemukan lagi cerita yang sama. Tautan lama ke peta per judul tetap berlaku. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
 
 Untuk regresi enam halaman, jalankan `npm run dev -- --mode simulasi --host 127.0.0.1 --port 4371 --strictPort`, lalu `python3 tools/simulasi/navigasi.py` dengan Python Playwright, Chrome dan WebKit. Uji memakai akun contoh, simulasi notifikasi 15 detik dan respons gagal pembuatan sapaan tiruan. Centang di halaman harga ikut dibawa saat kembali lewat tombol browser menggunakan `sessionStorage` tab tersebut. Jika penyimpanan dibatasi, gunakan tautan **Untuk orang tua** di halaman harga.
 

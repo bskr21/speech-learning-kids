@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { hurufKetik, langkahKetik, perintah } from '../lib/ketik'
+import { hurufKetik, langkahKetik } from '../lib/ketik'
 import { lanskap, useLanskap } from '../lib/layar'
 import { dialog as dialogBatu } from '../data/aksi'
 import { hitungNada } from '../data/paus'
@@ -19,49 +19,11 @@ import { Jeda } from './Jeda'
 import { Perayaan } from './Perayaan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
-import { labelMain, progresCerita } from '../lib/progres'
 import type { FaseSuara } from '../lib/pemutarSapaan'
 import type { Nada } from '../lib/nada'
 import { Adegan, durasiLintasan } from './Adegan'
 
 const dialog = { ...dialogBatu, ...dialogLayangan }
-
-interface JalurProps {
-  cerita: Cerita
-  tuntas: string[]
-  pilih: (gerak: Gerak) => void
-}
-
-export function PetaAksi({ cerita, tuntas, pilih }: JalurProps) {
-  const { tampil } = usePengaturan()
-  const { wilayah, aksi } = cerita
-  const { jumlah, berikut } = progresCerita(tuntas, cerita)
-  return (
-    <section className="jalur kartu" aria-labelledby="jalur">
-      <div className="pengantar">
-        <h2 className="judul-bab" id="jalur">Peta misi</h2>
-        <p>{cerita.tujuan}</p>
-        <strong>{jumlah}/{aksi.length} misi</strong>
-      </div>
-      <button className="tombol mb-4" onClick={() => pilih(berikut ?? aksi[0])}>{labelMain({ jumlah, berikut })} <span aria-hidden="true">→</span></button>
-      <div className="tingkat">
-        {wilayah.map((nama, i) => (
-          <div key={nama}>
-            <h3>{i + 1} · {nama}</h3>
-            <div className="daftar-aksi">
-              {aksi.slice(i * 3, i * 3 + 3).map(a => (
-                <button key={a.kata} onClick={() => pilih(a)}>
-                  {tampil(perintah(a))}
-                  {tuntas.includes(a.kata) && <span aria-label="selesai"> ✓</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 interface TantanganProps {
   faseSuara: FaseSuara

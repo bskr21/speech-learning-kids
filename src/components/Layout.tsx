@@ -31,8 +31,21 @@ export default function Layout() {
   const tungguAkun = (kePilihan || hash === '#masukan' || hash === '#atur-nama' || hash === '#audio') && akses.status === 'memuat'
   const utama = useRef<HTMLElement>(null)
   const sebelumnya = useRef('')
+  const misi = useRef<number | undefined>(undefined)
   useEffect(() => {
     if (tungguAkun) return
+    // Kembali lewat jeda, tombol permainan, atau riwayat browser.
+    const asal = misi.current
+    misi.current = hash ? sekarang?.nomor : undefined
+    if (!hash && sekarang && asal) {
+      sebelumnya.current = pathname
+      const judul = document.getElementById('peta-' + asal)
+      if (judul) {
+        judul.focus({ preventScroll: true })
+        judul.closest('section')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      } else fokusBagian('peta')
+      return
+    }
     if ((pathname === '/orang-tua' && ['#masukan', '#atur-nama'].includes(hash)) ||
         (pathname === '/orang-tua/paket' && hash === '#audio')) {
       sebelumnya.current = pathname
@@ -48,7 +61,7 @@ export default function Layout() {
     sebelumnya.current = pathname
     window.scrollTo(0, 0)
     utama.current?.focus({ preventScroll: true })
-  }, [pathname, hash, tungguAkun, kePilihan])
+  }, [pathname, hash, tungguAkun, kePilihan, sekarang])
 
   return (
     <div className="flex min-h-dvh flex-col">

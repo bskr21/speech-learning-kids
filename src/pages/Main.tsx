@@ -6,10 +6,11 @@ import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
 import { bisaMain, infoCerita } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
-import { Kembali, label } from '../components/Navigasi'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { PetaAksi, Tantangan } from '../components/JalurAksi'
-import { semuaCerita, paus, kereta, konser, type Cerita } from '../data/cerita'
+import { Kembali, KembaliKePeta } from '../components/Navigasi'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import PetaMisi from '../components/PetaMisi'
+import { Tantangan } from '../components/JalurAksi'
+import { paus, kereta, konser, type Cerita } from '../data/cerita'
 import { useLanskap } from '../lib/layar'
 import { Nada } from '../lib/nada'
 import { bacaProgres, kataTerkini, progresCerita, tuntaskan } from '../lib/progres'
@@ -40,7 +41,7 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
   const mendatar = useLanskap()
-  const { hash } = useLocation()
+  const { hash, state } = useLocation()
   const navigasi = useNavigate()
   const kata = kataTerkini(hash.slice(1), cerita)
   const indeks = kata === 'ketik' ? 0 : aksi.findIndex(a => kata === a.kata)
@@ -53,65 +54,57 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
   useEffect(() => () => nada.tutup(), [nada])
 
   useLayoutEffect(() => {
+    if (!gerak) return
     judul.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [gerak, ulangan, mendatar])
 
+  const alat = <>
+    <button
+      type="button"
+      className="tombol polos kapital"
+      aria-label="Huruf besar"
+      aria-pressed={p.kapital === 'KAPITAL'}
+      onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
+    >
+      {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
+    </button>
+    {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
+      onClick={() => {
+        if (p.suara) nada.tutup()
+        else nada.mainkan(2, 5)
+        set({ suara: !p.suara })
+      }}>
+      <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
+    </button>}
+  </>
+  if (!gerak) return <PetaMisi aktif={cerita} selesai={selesai} namaAnak={namaAnak} alat={alat} />
+
   return (
-    <BatasLayar mendatar={mendatar || !gerak}>
+    <BatasLayar mendatar={mendatar}>
       <title>{judulCerita}</title>
       <div className="baris-atas">
-        {gerak
-          ? <button className="tombol polos" onClick={() => navigasi(rute, { replace: true })}><span aria-hidden="true">←</span> {label.peta}</button>
-          : <Kembali replace />}
+        <KembaliKePeta />
         <h1 tabIndex={-1} ref={judul} className="font-judul font-extrabold">
-          {gerak ? `${nama} · ${indeks + 1}/${aksi.length}` : judulCerita}
+          {`${nama} · ${indeks + 1}/${aksi.length}`}
         </h1>
         <div className="alat">
           <span className="skor"><span aria-hidden="true">★</span> {jumlah}<span className="sr-only"> bintang</span></span>
-          <button
-            type="button"
-            className="tombol polos kapital"
-            aria-label="Huruf besar"
-            aria-pressed={p.kapital === 'KAPITAL'}
-            onClick={() => set({ kapital: p.kapital === 'KAPITAL' ? 'kecil' : 'KAPITAL' })}
-          >
-            {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
-          </button>
-          {!keluarga && (mendatar || !gerak) &&
-            <SuaraNama cerita={cerita} pembuka={!gerak || indeks === 0} ubahFase={ubahFase}
+          {alat}
+          {!keluarga && mendatar &&
+            <SuaraNama cerita={cerita} pembuka={indeks === 0} ubahFase={ubahFase}
               key={[cerita.nomor, kata, ulangan].join(':')} />}
-          {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
-            onClick={() => {
-              if (p.suara) nada.tutup()
-              else nada.mainkan(2, 5)
-              set({ suara: !p.suara })
-            }}>
-            <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
-          </button>}
         </div>
       </div>
 
-      {gerak ? (
-        <Tantangan faseSuara={faseSuara} cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
-          namaAnak={namaAnak} namaSapa={keluarga?.nama} ulang={() => ulang(n => n + 1)}
-          lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
-          hadiah={() => {
-            setSelesai(tuntaskan(selesai, gerak.kata, cerita, akun))
-            if (p.suara && ![paus, kereta, konser].includes(cerita)) nada.mainkan(2, 4, 5, 7)
-          }}
-          bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />
-      ) : (
-        <>
-          <nav className="mb-4 flex flex-wrap gap-3 font-bold" aria-label={label.peta}>
-            {semuaCerita.filter(c => bisaMain(c, akses)).map(c => <Link key={c.rute} to={c.rute} replace
-              aria-current={cerita === c ? 'page' : undefined}
-              className="rounded-full px-4 py-3 underline aria-[current=page]:bg-surya">{c.judul}</Link>)}
-          </nav>
-          {namaAnak && <p className="mb-3 text-xl font-bold">Ayo main, {namaAnak}!</p>}
-          <PetaAksi cerita={cerita} tuntas={selesai} pilih={a => navigasi(rute + '#' + a.kata, { replace: true })} />
-        </>
-      )}
+      <Tantangan faseSuara={faseSuara} cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
+        namaAnak={namaAnak} namaSapa={keluarga?.nama} ulang={() => ulang(n => n + 1)}
+        lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true, state })}
+        hadiah={() => {
+          setSelesai(tuntaskan(selesai, gerak.kata, cerita, akun))
+          if (p.suara && ![paus, kereta, konser].includes(cerita)) nada.mainkan(2, 4, 5, 7)
+        }}
+        bunyi={n => { if (p.suara) nada.mainkan(n % 6 + 1) }} />
     </BatasLayar>
   )
 }
