@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import SuaraNama from '../components/SuaraNama'
-import { layananAudio } from '../lib/audioNama'
+import type { FaseSuara } from '../lib/pemutarSapaan'
 import { rekaman } from '../lib/audio'
 import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
@@ -34,6 +34,7 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
   const sapaan = akses.status === 'siap' ? akses.sapaan : undefined
   const gunakanNama = sapaan?.digunakan ?? true
   const namaAnak = keluarga ? keluarga.panggilan : gunakanNama ? namaLokal(akses) : undefined
+  const [faseSuara, ubahFase] = useState<FaseSuara>('diam')
   const [ulangan, ulang] = useState(0)
   const [nada] = useState(() => new Nada())
   const judul = useRef<HTMLHeadingElement>(null)
@@ -76,9 +77,9 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
           >
             {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
           </button>
-          {layananAudio && akses.status === 'siap' && akses.audio === 'siap' &&
-            akses.koleksi[cerita.nomor] === 'aktif' && (mendatar || !gerak) &&
-            <SuaraNama gunakanNama={gunakanNama} key={[akses.idAkun, sapaan?.id, gunakanNama, cerita.nomor, kata].join(':')} />}
+          {!keluarga && (mendatar || !gerak) &&
+            <SuaraNama cerita={cerita} pembuka={!gerak || indeks === 0} ubahFase={ubahFase}
+              key={[cerita.nomor, kata, ulangan].join(':')} />}
           {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
             onClick={() => {
               if (p.suara) nada.tutup()
@@ -91,7 +92,7 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
       </div>
 
       {gerak ? (
-        <Tantangan cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
+        <Tantangan faseSuara={faseSuara} cerita={cerita} key={gerak.kata + ulangan} gerak={gerak} nada={nada}
           namaAnak={namaAnak} namaSapa={keluarga?.nama} ulang={() => ulang(n => n + 1)}
           lanjut={() => navigasi(aksi[indeks + 1] ? rute + '#' + aksi[indeks + 1].kata : rute, { replace: true })}
           hadiah={() => {

@@ -74,7 +74,7 @@ function FormAudio({ idAkun }: { idAkun: string }) {
       <label className="izin-audio">
         <input type="checkbox" required checked={setuju} onChange={e => setSetuju(e.target.checked)} />
         {simulasi ? 'Saya wali dan sudah memeriksa kedua nama contoh.' :
-          'Saya wali dan menyetujui penggunaan kedua nama untuk membuat suara sapaan sesuai kebijakan privasi.'}
+          'Saya wali dan menyetujui penyimpanan kedua nama di akun serta pengiriman nama panggilan ke HeyGen untuk membuat sapaan.'}
       </label>
       {pesan && <p role="alert">{pesan}</p>}
       <button className="tombol" disabled={!setuju || sibuk}>{sibuk ? 'Mengirim…' : simulasi ? 'Simulasikan pembuatan sapaan' : 'Buat sapaan'}</button>
