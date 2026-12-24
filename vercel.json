@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/main/:path*", "destination": "/index.html" },
+    { "source": "/orang-tua", "destination": "/index.html" },
+    { "source": "/orang-tua/paket", "destination": "/index.html" },
+    { "source": "/orang-tua/pembelian", "destination": "/index.html" },
+    { "source": "/pengaturan", "destination": "/index.html" },
+    { "source": "/privasi", "destination": "/index.html" },
+    { "source": "/ketentuan", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "microphone=(), camera=(), payment=()" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

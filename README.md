@@ -2,6 +2,12 @@
 
 Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan Bubu (burung hantu).
 
+## Rilis tamu di Vercel
+
+`npm ci && npm run build` menghasilkan situs statis di `dist/`. Hanya rute permainan, orang tua, katalog, pembelian, pengaturan, privasi dan ketentuan yang ditulis ulang ke HTML. Biarkan kasir, status dan API mengembalikan 404. Jangan unggah arsip keluarga atau hasil build simulasi. Tautan permainan memeriksa akses di klien. Data dan ilustrasi masih berada di bundel publik sehingga konten berbayar perlu dipisahkan dan dilindungi di server sebelum penjualan.
+
+Uji build dengan `npm run preview -- --port 4374 --strictPort` dan `python3 tools/produksi.py http://localhost:4374` menggunakan Playwright, Chrome dan WebKit. Untuk memeriksa rute publik termasuk penolakan POST kosong, gunakan `python3 tools/produksi.py https://speech-learning-kids.vercel.app` selama transaksi belum diaktifkan. Argumen kedua opsional berupa direktori bukti layar dan video.
+
 ## Daftar cerita
 
 **Peta misi** menampilkan semua cerita yang bisa dimainkan dalam satu halaman. Setiap sampul disertai judul, tujuan cerita, progres dan tiga bagian berisi sembilan kata. Pilih kata untuk mengulang misi tertentu. **Lanjut** menuju misi pertama yang belum selesai. Kembali dari misi melalui tombol **Peta misi** atau menu jeda untuk menemukan lagi cerita yang sama. Tautan lama ke peta per judul tetap berlaku. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
@@ -51,7 +57,7 @@ Pengujian memakai dua konteks Chrome terpisah. Tamu menyelesaikan satu misi grat
 
 ### Kontrak usulan WEB-BE
 
-Aktifkan adaptor dengan `VITE_API_ORANG_TUA=aktif` saat build setelah server tersedia di origin yang sama. Pertahankan fallback SPA ke `index.html` untuk rute halaman saja. Jangan arahkan `/api/*` ke HTML. Mode keluarga luring mengabaikan opsi ini. `tools/simulasi/api/uji.ts` hanya untuk pengujian, menggunakan cookie buatan tanpa bukti identitas.
+Uji adaptor di mode development dengan `VITE_API_ORANG_TUA=aktif` setelah server tersedia di origin yang sama. Build produksi mengabaikan opsi ini selama layanan belum terintegrasi. Pertahankan fallback SPA ke `index.html` untuk rute halaman saja. Jangan arahkan `/api/*` ke HTML. Mode keluarga luring mengabaikan opsi ini. `tools/simulasi/api/uji.ts` hanya untuk pengujian, menggunakan cookie buatan tanpa bukti identitas.
 
 | Permintaan | Perilaku yang dibutuhkan |
 | --- | --- |
@@ -96,7 +102,7 @@ Hak nama di layar terpisah dari judul dan audio. Hanya hak aktif dengan ID akun 
 
 Untuk kasir penyedia sandbox, WEB-BE perlu menyediakan katalog berversi dan POST `/api/pesanan` dengan `Idempotency-Key`. Cocokkan akun penerima dengan sesi. Validasi konfirmasi wali, hitung ulang harga, durasi dan hak dari katalog, tolak perubahan dengan 409, sesi habis dengan 401. Simpan pesanan secara atomik sebelum membuka kasir, gunakan ulang pesanan tertunda saat permintaan diulang dan cegah pesanan tumpang tindih lintas perangkat. Kembalikan ID pesanan dan alamat kasir sandbox yang diizinkan. Integrasikan adaptor hanya setelah penyedia dan kontrak disepakati. Hak per judul dan hak nama baru berubah setelah server memverifikasi notifikasi dan nominal. Proses ulang notifikasi tidak boleh menggandakan hak.
 
-Untuk status pembayaran, adaptor baca memakai `VITE_API_ORANG_TUA=aktif`. Kasir nyata tetap nonaktif. Kontrak yang diuji dengan respons tiruan meliputi hal berikut.
+Rute status pembayaran hanya terdaftar dalam mode simulasi. Kasir nyata tetap nonaktif. Kontrak yang diuji dengan respons tiruan meliputi hal berikut.
 
 - Sertakan `pesananTerakhir` opsional di GET `/api/sesi`. Gunakan ID acak buram 1–80 karakter huruf ASCII, angka, garis bawah atau tanda hubung. Izinkan callback Google ke `/orang-tua/pesanan/:id` setelah memvalidasi seluruh path. Abaikan parameter hasil kasir.
 - GET `/api/pesanan/:id` harus memeriksa sesi dan kepemilikan, tanpa efek samping. Balas 401 untuk sesi habis, 404 identik untuk ID asing atau hilang, 5xx saat belum dapat memastikan status. Gunakan `Cache-Control: private, no-store`. Contoh respons 200 berupa `{"id":"P_1","idAkun":"contoh-1","status":"menunggu","cerita":[3,4],"audio":true,"bulan":12,"total":80000}`. Kembalikan rincian saat pesan, total rupiah bulat, dan status `menunggu`, `berhasil`, `gagal`, `kedaluwarsa` atau `dikembalikan`. Jangan kirim identitas anak, data kartu atau token kasir.

@@ -3,7 +3,7 @@ import { tanggal, type Transaksi } from '../lib/pembelian'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { semuaCerita, type Cerita } from '../data/cerita'
 import { aksesCerita, bisaMain, type HakKeluarga } from '../lib/akses'
-import { ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
+import { simulasi, ceritaDariUrl, tujuanMasuk } from '../lib/layanan'
 import { penawaran, rupiah } from '../lib/penawaran'
 import { labelMain, progresLokal, ruteLanjut } from '../lib/progres'
 
@@ -67,7 +67,7 @@ export function PilihCerita({ akses }: { akses: Akun }) {
     {terbuka.map(c => <Mainkan key={c.nomor} cerita={c} akun={akses.idAkun} />)}
     {!pilihan.length ? <p>Semua cerita sudah bisa dimainkan.</p> : <>
       <fieldset>
-        <legend className="mb-2">Centang satu atau beberapa judul. <strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {penawaran.bulan} bulan.</legend>
+        <legend className="mb-2">Centang satu atau beberapa judul. <strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong>{simulasi ? ` untuk ${penawaran.bulan} bulan.` : '. Pembayaran segera tersedia.'}</legend>
         {pilihan.map(c => <label key={c.nomor} className="pilih-judul">
           <input type="checkbox" name="judul" value={c.nomor} checked={terpilih.includes(c)}
             onChange={e => pilih(c, e.currentTarget.checked)} />

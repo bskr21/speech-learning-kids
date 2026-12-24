@@ -144,9 +144,15 @@ export default function PembelianSaya() {
       : <div className="kartu buku-keluarga">
         <Akun pembelian />
         <div className="self-center p-6">
-          <h2>Buka lagi cerita Anda</h2>
-          <p>{tersedia ? 'Setelah masuk, pilih cerita untuk langsung bermain atau lihat bukti pembayaran di sini.' : 'Untuk sementara, pilih cerita gratis dari beranda.'}</p>
-          <MintaBantuan />
+          {tersedia ? <>
+            <h2>Buka lagi cerita Anda</h2>
+            <p>Setelah masuk, pilih cerita untuk langsung bermain atau lihat bukti pembayaran di sini.</p>
+            <MintaBantuan />
+          </> : <>
+            <h2>Riwayat pembelian</h2>
+            <p>Riwayat dan pemulihan pembelian belum tersedia.</p>
+            <Link className="tombol mt-4" to="/?filter=gratis">Main gratis</Link>
+          </>}
         </div>
       </div>}
   </div>

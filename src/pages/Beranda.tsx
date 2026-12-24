@@ -78,7 +78,8 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
           : akses.status === 'gagal' ? 'Cerita yang dibeli belum muncul. Kamu tetap bisa main gratis.'
           : habis && filter !== 'gratis' ? 'Masa main beberapa cerita sudah habis. Bintangmu tetap tersimpan di sini.'
           : !daftar.length ? akses.status === 'siap' && akses.idAkun ? 'Belum ada cerita aktif di akun ini. Yuk, main gratis!'
-            : 'Masuk dengan akun Google yang dipakai saat membeli untuk melihat Cerita saya.'
+            : tersedia ? 'Masuk dengan akun Google yang dipakai saat membeli untuk melihat Cerita saya.'
+            : 'Belum ada cerita milikmu di sini. Pilih Main gratis untuk bermain!'
           : <span className="sr-only">{daftar.length} cerita ditampilkan.</span>}
       </div>
       {akses.status === 'gagal' && <button className="tombol mb-5" onClick={() => {
@@ -91,7 +92,7 @@ export function Rak({ akses, cobaLagi }: { akses: Akses, cobaLagi: () => void })
       {!!daftar.length && <p className="cara">Pilih gambar cerita untuk bermain. Kalau pakai HP, putar ke samping, ya!</p>}
       <div className="bantuan-rak">
         <Link to="/orang-tua">{label.orangTua}</Link>
-        {!keluarga && <Link to="/orang-tua/pembelian">Sudah pernah beli? <strong>{!tersedia || (akses.status === 'siap' && akses.idAkun) ? label.pembelian : 'Masuk dengan Google'}</strong></Link>}
+        {!keluarga && <Link to="/orang-tua/pembelian">{tersedia && 'Sudah pernah beli? '}<strong>{!tersedia || (akses.status === 'siap' && akses.idAkun) ? label.pembelian : 'Masuk dengan Google'}</strong></Link>}
       </div>
       {import.meta.env.MODE === 'simulasi' && <p className="text-sm font-bold">Versi uji · Tanpa pembayaran</p>}
     </section>

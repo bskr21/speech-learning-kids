@@ -32,7 +32,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="orang-tua" element={<OrangTua />} />
               {!keluarga && <Route path="orang-tua/pembelian" element={<PembelianSaya />} />}
               <Route path="orang-tua/paket" element={<Paket />} />
-              {!keluarga && <Route path="orang-tua/pesanan/:id" element={<StatusPesanan />} />}
+              {simulasi && <Route path="orang-tua/pesanan/:id" element={<StatusPesanan />} />}
               {simulasi && <Route path="orang-tua/kasir-uji/:id" element={<Kasir />} />}
               <Route path="pengaturan" element={<Pengaturan />} />
               <Route path="privasi" element={<Privasi />} />

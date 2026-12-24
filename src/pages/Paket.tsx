@@ -8,7 +8,7 @@ import ContohSapaan from '../components/ContohSapaan'
 import Akun from '../components/Akun'
 import Konfirmasi from '../components/Konfirmasi'
 import { useAkses } from '../lib/AksesProvider'
-import { ceritaDariUrl, kembaliKePilihan, simulasi } from '../lib/layanan'
+import { tersedia, ceritaDariUrl, kembaliKePilihan, simulasi } from '../lib/layanan'
 import { penawaran, rincian, rupiah } from '../lib/penawaran'
 import { keluarga } from '../simulasi/keluarga'
 import './orang-tua.css'
@@ -57,8 +57,8 @@ export default function Paket() {
       <h1>{label.pilih}</h1>
       <Link className="tombol polos" replace to={kembaliKePilihan(params)}><span aria-hidden="true">←</span> {label.orangTua}</Link>
     </div>
-    <p><strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong> untuk {isi.bulan} bulan. Kustom nama bisa ditambahkan seharga <strong>{rupiah(penawaran.hargaAudio)}</strong>.</p>
-    <p>Simulasi tanpa tagihan.</p>
+    <p className="mt-4"><strong>{rupiah(penawaran.hargaSatuan)} per cerita</strong>{simulasi && ` untuk ${isi.bulan} bulan`}. Kustom nama <strong>{rupiah(penawaran.hargaAudio)}</strong>.</p>
+    {simulasi ? <p>Simulasi tanpa tagihan.</p> : <p className="font-extrabold">Pembayaran segera tersedia. Pilih judul untuk melihat total harga.</p>}
     <Cuplikan />
     <div className="buku-beli">
       <section className="kartu isi-beli" aria-labelledby="daftar">
@@ -85,19 +85,20 @@ export default function Paket() {
           </label>
         })}
         {!keluarga && <section className="audio-nama" aria-labelledby="audio">
-          <h2 id="audio" tabIndex={-1}>Order Nama Kustom</h2>
+          <h2 id="audio" tabIndex={-1}>{simulasi ? 'Order Nama Kustom' : 'Nama sapaan kustom'}</h2>
           {akun?.idAkun && state?.dihapus === akun.idAkun && !akun.audio && <p role="status" className="font-extrabold">Nama kustom dan rekaman sudah dihapus. Cerita Anda tetap tersedia.</p>}
           {akun?.audio ? <>
             <p>{akun.sapaan?.digunakan === false ? 'Nama tersimpan. Gunakan lagi kapan saja secara gratis.' : 'Akun ini sudah memiliki kustom nama.'}</p>
             <Link className="tombol mt-3" to="/orang-tua?bagian=nama#atur-nama">{label.nama}</Link>
           </> : <>
-            <p>Cukup order 1x dan bisa langsung digunakan di seluruh cerita yang dibeli.</p>
+            {simulasi ? <p>Cukup order 1x dan bisa langsung digunakan di seluruh cerita yang dibeli.</p> :
+              <p>Pembuatan sapaan belum tersedia. Anda bisa mendengarkan contoh di atas.</p>}
             <label className="pilih-judul my-2">
               <input type="checkbox" checked={isi.audio} disabled={!akun}
                 onChange={e => pilih(isi.cerita, e.target.checked)} />
               <span>Tambah kustom nama</span><strong className="ml-auto">{rupiah(penawaran.hargaAudio)}</strong>
             </label>
-            <p>Siapkan nama lengkap dan nama panggilan si Kecil untuk didaftarkan setelah pembayaran.</p>
+            {simulasi && <p>Siapkan nama lengkap dan nama panggilan si Kecil untuk didaftarkan setelah pembayaran.</p>}
           </>}
         </section>}
       </section>
@@ -111,14 +112,14 @@ export default function Paket() {
             <p className="total">{isi.total ? 'Total' : 'Belum ada pilihan'} <strong>{rupiah(isi.total)}</strong></p>
             {isi.audio && <p>Termasuk 1 nama lengkap dan 1 nama panggilan. Cerita dibeli terpisah.</p>}
           </div>
-          <p>Akses cerita berlaku {isi.bulan} bulan sejak pembayaran berhasil, tanpa perpanjangan otomatis. Gunakan akun Google yang sama saat pindah HP.</p>
+          {simulasi ? <p>Akses cerita berlaku {isi.bulan} bulan sejak pembayaran berhasil, tanpa perpanjangan otomatis. Gunakan akun Google yang sama saat pindah HP.</p> :
+            <button type="button" className="tombol w-full" disabled>Pembayaran segera tersedia</button>}
           <div className="flex flex-wrap gap-x-5 font-bold underline [&>a]:py-3">
             <Link to="/ketentuan">Ketentuan</Link><Link to="/privasi">Privasi</Link>
-            <Bantuan />
+            {tersedia && <Bantuan />}
           </div>
-          {!simulasi && <p>Kasir belum tersedia di versi ini.</p>}
         </div>
-        <Akun untukBeli key={akun?.idAkun ?? akses.status} />
+        {tersedia && <Akun untukBeli key={akun?.idAkun ?? akses.status} />}
         {simulasi && akun?.email && akun.idAkun && isi.total > 0 &&
           <div className="isi-beli space-y-4">
             <Konfirmasi key={JSON.stringify([akun.idAkun, akun.email, isi])} idAkun={akun.idAkun} email={akun.email} isi={isi} />
