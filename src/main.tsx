@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AksesProvider } from './lib/AksesProvider'
 import { keluarga } from './simulasi/keluarga'
@@ -28,6 +28,7 @@ createRoot(document.getElementById('root')!).render(
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Beranda />} />
+              <Route path="gratis" element={<Navigate replace to="/?filter=gratis" />} />
               {semuaCerita.map(c => <Route key={c.rute} path={c.rute} element={<Main key={c.rute} cerita={c} />} />)}
               <Route path="orang-tua" element={<OrangTua />} />
               {!keluarga && <Route path="orang-tua/pembelian" element={<PembelianSaya />} />}

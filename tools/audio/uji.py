@@ -101,6 +101,21 @@ def cek_naga(page):
     print('Dialog sembilan misi Naga, ulang, instruksi jembatan dan kejutan lulus', flush=True)
 
 
+def cek_gratis(page, url):
+    for judul, rute, kata in [('Berburu Kue', '/main', 'dorong'),
+                              ('Layangan Merah', '/main/layangan', 'cari')]:
+        page.goto(url + '/gratis', wait_until='networkidle')
+        expect(page.get_by_role('button', name='Main gratis')).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.film h2')).to_have_text(['Berburu Kue', 'Layangan Merah'])
+        expect(page.locator('.panduan-cerita')).to_have_text(['Panduan suara', 'Panduan suara'])
+        page.locator('.main-cerita', has_text=judul).click()
+        expect(page).to_have_url(url + rute + '#ketik')
+        page.wait_for_function('rekam.some(k => k.laju === 1 && k.offset === 0)')
+        buka_papan(page)
+        expect(page.locator('.ejaan')).to_have_text(kata.upper())
+    print('Kedua cerita gratis terbuka dengan suara tanpa login', flush=True)
+
+
 def cek_web(page, url):
     page.goto(url + '/main/layangan', wait_until='networkidle')
     expect(page.locator('.peta-misi')).to_be_visible()
@@ -150,6 +165,7 @@ if __name__ == '__main__':
                 errors = []
                 page.on('pageerror', lambda err: errors.append(str(err)))
                 print(mesin, flush=True)
+                cek_gratis(page, sys.argv[1].rstrip('/'))
                 cek_web(page, sys.argv[1].rstrip('/'))
                 cek_efek(page)
                 cek_naga(page)
