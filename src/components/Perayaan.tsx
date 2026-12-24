@@ -1,3 +1,4 @@
+import { usePengaturan } from '../lib/settings'
 import { Kembali } from './Navigasi'
 import { pujianAkhir } from '../simulasi/keluarga'
 import { useEffect, useRef } from 'react'
@@ -82,6 +83,12 @@ export function Perayaan({ aktif, cerita, nada }: { nada: Nada; aktif: boolean; 
   const malam = cerita === bintang
   const judul = malam ? 'Bintang Kecil sudah pulang!' : laut ? 'Paus Kecil bertemu Ibu!' : undefined
   const terbang = cerita === layangan
+  const { p } = usePengaturan()
+  useEffect(() => {
+    if (!aktif || !p.suara || !p.panduan || cerita.nomor > 2) return
+    nada.ucap(terbang ? 'selamatLayang' : 'selamatKue')
+    return () => nada.pemandu.diam()
+  }, [aktif, cerita, nada, p.suara, p.panduan, terbang])
   const navigasi = useNavigate()
   const wadah = useRef<HTMLElement>(null)
   useEffect(() => { wadah.current?.focus({ preventScroll: true }) }, [])

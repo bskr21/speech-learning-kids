@@ -7,14 +7,18 @@ import { aksiBintang, penutupBintang, posisiAwan } from './bintang'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('menampilkan ejaan dan suku kata Draf 2 tanpa rekaman di kesembilan misi', () => {
+it('menampilkan ejaan dan suku kata Draf 2 dengan audio huruf di kesembilan misi', () => {
   expect(aksiBintang.map(a => a.suku.join('-'))).toEqual([
     'bu-ka', 'bin-tang', 'li-hat', 'tang-ga', 'pun-cak', 'pang-gil', 'na-ik', 'ti-up', 'ber-si-nar',
   ])
   for (const a of aksiBintang) {
     expect(a.suku.join('')).toBe(a.kata)
     const baca = bacaan(a)
-    expect(baca.every(b => b.nama === null)).toBe(true)
+    expect(baca[0].nama).toBe('ikutiAku')
+    expect(baca.slice(1, 1 + a.kata.length).map(b => b.nama)).toEqual([...a.kata])
+    const sukuBersuara = baca.filter(b => b.sukuKata && b.nama).map(b => b.nama)
+    expect(sukuBersuara).toEqual(a.kata === 'tiup' || a.kata === 'naik' ? a.suku : [])
+    expect(baca.at(-1)?.nama).toBeNull()
     expect(baca.flatMap(b => b.indeks === undefined ? [] : [b.kotak?.[b.indeks]])).toEqual([...a.kata, ...a.suku])
     expect(baca.at(-1)?.teks).toBe(a.kalimat)
     for (const [i,h] of [...a.kata].entries()) expect(langkahKetik(a,i).target).toBe(h)

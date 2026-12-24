@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const { output } = await build({
   mode: 'keluarga',
-  build: { write: false, cssCodeSplit: false, modulePreload: false },
+  build: { write: false, assetsInlineLimit: 5000000, cssCodeSplit: false, modulePreload: false },
 })
 const scripts = output.filter(item => item.type === 'chunk')
 const style = output.find(item => item.fileName.endsWith('.css'))
@@ -18,7 +18,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src data:; media-src data:">
 <title>Eja Kata · Uji keluarga</title>
 <style>${css}</style>
 </head>

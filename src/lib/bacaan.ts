@@ -17,6 +17,23 @@ const contoh = {
   menari: [['me', 'na', 'ri'], 'contohMenari', 'Kiko dan Bubu menari di pesta kue!'],
 } as const satisfies Record<Aksi['kata'], [Klip[], Klip, string]>
 
+// Ketiga instruksi ini berlaku di beberapa cerita, tanpa kalimat contoh dari cerita lain.
+export function instruksiBersama(kata: Gerak['kata']) {
+  if (kata === 'jembatan') return 'menyeberang'
+  if (kata === 'tiup' || kata === 'naik') return kata
+  return null
+}
+
+// Gunakan hanya potongan yang cocok dengan bunyi suku kata, bukan nama huruf.
+const sukuTersedia = new Map<string, Klip>(
+  (['ti', 'up', 'na', 'ik', 'jem', 'ba', 'tan', 'ber', 'de', 'kat', 'tang', 'kan', 'i', 'u'] as const)
+    .map(k => [k, k]),
+)
+
+export function rekamanSuku(teks: string) {
+  return sukuTersedia.get(teks)
+}
+
 export interface Bagian {
   nama: Klip | null
   tokoh?: string
@@ -34,10 +51,15 @@ export function bacaan(gerak: Gerak): Bagian[] {
   const [suku, kalimat, teks] = tanpaRekaman
     ? [gerak.suku, null, gerak.kalimat] as const
     : 'suku' in gerak ? [gerak.suku, gerak.contoh, gerak.kalimat] as const : contoh[gerak.kata]
+  // Jangan putar separuh kata bila salah satu suku belum direkam.
+  const lengkap = !kalimat && suku.every(s => rekamanSuku(s))
   const bagian: Bagian[] = [
-    { nama: tanpaRekaman ? null : 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
-    ...abjad.map((nama, indeks) => ({ nama: tanpaRekaman ? null : nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
-    ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku, sukuKata: true })),
+    { nama: 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
+    ...abjad.map((nama, indeks) => ({ nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
+    ...suku.map((s, indeks) => ({
+      nama: kalimat ? suku[indeks] : lengkap ? rekamanSuku(s) ?? null : null,
+      indeks, teks: 'Baca per suku kata', kotak: suku, sukuKata: true,
+    })),
     { nama: kalimat, teks },
   ]
   if ('reaksi' in gerak) bagian.unshift(...gerak.reaksi.map(dialog => ({ nama: null, ...dialog })))

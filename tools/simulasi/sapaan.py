@@ -18,7 +18,7 @@ def potong(awal, durasi):
 
 async def uji(browser):
     # “Hai, Kenzra!” dan “Mau ikut, Ken?” dari dua bagian rekaman yang sama.
-    berkas = {'a': potong(0, 1.15), 'b': potong(3.90, 1.09)}
+    berkas = {'a': potong(0, 1.15), 'b': potong(4.59, 1.09)}
     akun, kondisi = 'a', 'ready'
     permintaan, unduhan, kesalahan = [], [], []
     page = await browser.new_page(viewport={'width': 1280, 'height': 800})
@@ -27,7 +27,8 @@ async def uji(browser):
         window.putaran = [];
         const asli = AudioBufferSourceNode.prototype.start;
         AudioBufferSourceNode.prototype.start = function(waktu, mulai, ...args) {
-            putaran.push([this.buffer.duration, mulai]);
+            // Klip misi memakai durasi eksplisit. Hitung hanya pemutar sapaan.
+            if (!args.length) putaran.push([this.buffer.duration, mulai]);
             this.playbackRate.value = 4;
             return asli.call(this, waktu, mulai, ...args);
         };
@@ -79,13 +80,14 @@ async def uji(browser):
         tombol = page.get_by_role('button', name='Putar sapaan nama')
         await tombol.click()
         await page.wait_for_function('putaran.length >= 2', timeout=6500)
-        await expect(tombol).to_be_visible()
         if len(permintaan) == 1:
-            await expect(page.locator('.ucapan')).to_contain_text('Kabutnya tebal')
+            await expect(page.locator('.ucapan')).to_contain_text('Kabutnya tebal', timeout=900)
+            await expect(page.get_by_role('button', name='Hentikan sapaan')).to_be_visible()
+        await expect(tombol).to_be_visible()
         bunyi = await page.evaluate('putaran')
         assert permintaan[-1] == ['POST', {'idAkun': akun, 'idSapaan': 's-'+akun}]
-        assert len(bunyi) == 2 and bunyi[0][1] == 0 and bunyi[1][1] == 3.3, bunyi
-        durasi = {'a': 1.15, 'b': 1.09}[akun] if kondisi == 'ready' else 3.32
+        assert len(bunyi) == 2 and bunyi[0][1] == 0 and bunyi[1][1] == 3.88, bunyi
+        durasi = {'a': 1.15, 'b': 1.09}[akun] if kondisi == 'ready' else 3.45
         assert abs(bunyi[0][0] - durasi) < .025, bunyi
         print(akun, kondisi, bunyi)
     assert len(permintaan) == 6 and unduhan == ['a', 'a', 'b'] and not kesalahan

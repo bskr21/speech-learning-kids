@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { rekaman } from './audio'
 
 export type Kapital = 'kecil' | 'KAPITAL'
 export interface Pengaturan {
   kapital: Kapital
   suara: boolean
+  panduan: boolean
 }
 const KUNCI = 'pk:pengaturan'
-const awal: Pengaturan = { kapital: 'KAPITAL', suara: true }
+const awal: Pengaturan = { kapital: 'KAPITAL', suara: true, panduan: true }
 
 function baca(): Pengaturan {
   try {
@@ -31,7 +31,7 @@ export function PengaturanProvider({ children }: { children: ReactNode }) {
   }, [p])
   const v = useMemo<Ctx>(
     () => ({
-      p: { ...p, suara: Boolean(rekaman && p.suara) },
+      p,
       set: (u) => setP((x) => ({ ...x, ...u })),
       tampil: (s) => (p.kapital === 'KAPITAL' ? s.toLocaleUpperCase('id-ID') : s.toLocaleLowerCase('id-ID')),
     }),

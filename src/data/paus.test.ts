@@ -7,13 +7,17 @@ import { aksiPaus, hitungNada } from './paus'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('mengeja kesembilan kata dan suku kata tanpa memakai rekaman, termasuk TIUP', () => {
+it('mengeja kesembilan kata dan suku kata dengan audio huruf, termasuk TIUP', () => {
   const suku = ['de-ngar', 'da-yung', 'nya-nyi', 'ti-up', 'ka-nan', 'be-lok', 'i-ku-ti', 'pang-gil', 'sem-prot']
   aksiPaus.forEach((a, i) => {
     expect(a.suku.join('-')).toBe(suku[i])
     expect(a.suku.join('')).toBe(a.kata)
     const urutan = bacaan(a)
-    expect(urutan.every(b => b.nama === null)).toBe(true)
+    expect(urutan[0].nama).toBe('ikutiAku')
+    expect(urutan.slice(1, 1 + a.kata.length).map(b => b.nama)).toEqual([...a.kata])
+    const sukuBersuara = urutan.filter(b => b.sukuKata && b.nama).map(b => b.nama)
+    expect(sukuBersuara).toEqual(a.kata === 'tiup' ? a.suku : [])
+    expect(urutan.at(-1)?.nama).toBeNull()
     expect(urutan.flatMap(b => b.indeks === undefined ? [] : [b.kotak?.[b.indeks]])).toEqual([...a.kata, ...a.suku])
     expect(urutan.at(-1)?.teks).toBe(a.kalimat)
     for (const [j, h] of [...a.kata].entries()) expect(langkahKetik(a,j).target).toBe(h)

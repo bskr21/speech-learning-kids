@@ -52,6 +52,7 @@ export class Nada {
         sumber.connect(volume).connect(ctx.destination)
         sumber.start(waktu)
         sumber.stop(waktu + 0.5)
+        if (!this.pemandu.berbicara) this.pemandu.tungguEfek(ctx, waktu + 0.5)
       })
     } catch { /* Permainan tetap berjalan jika audio diblokir. */ }
   }
@@ -98,6 +99,7 @@ export class Nada {
     if (!ctx) return
     const t = ctx.currentTime
     const panjang = cegukan ? .16 : .82
+    this.pemandu.tungguEfek(ctx, t + panjang)
     for (const hz of cegukan ? [380] : [523, 659]) {
       const pipa = ctx.createOscillator()
       const volume = ctx.createGain()
@@ -121,6 +123,7 @@ export class Nada {
     if (!ctx) return
     const t = ctx.currentTime + tunda
     const durasi = indeks === 2 ? .85 : .28
+    this.pemandu.tungguEfek(ctx, t + durasi)
     const hz = [392, 493.88, 440][indeks] / (ibu ? 2 : 1)
     const nada = ctx.createOscillator()
     const volume = ctx.createGain()
@@ -162,6 +165,7 @@ export class Nada {
       osilator.connect(gain).connect(ctx.destination)
       osilator.start(mulai)
       osilator.stop(mulai + durasi)
+      if (jenis === 'papan') this.pemandu.tungguEfek(ctx, mulai + durasi)
     })
   }
 

@@ -101,7 +101,7 @@ export async function putarSapaan(pemilik: Pemilik | undefined, cerita: Cerita, 
     const isi = await narasi
     signal.throwIfAborted()
     lanjut(isi ? 'narasi' : 'diam')
-    if (isi) await bunyikan(ctx, isi, signal, 3.30)
+    if (isi) await bunyikan(ctx, isi, signal, 3.88)
     if (!salam || (narasi && !isi)) throw new Error('Suara tidak lengkap')
   } finally {
     signal.removeEventListener('abort', tutup)

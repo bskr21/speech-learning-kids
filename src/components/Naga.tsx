@@ -321,6 +321,11 @@ export function UlangTahun({ aktif, nada }: { aktif: boolean; nada: Nada }) {
     return () => window.clearTimeout(timer)
   }, [aktif, bab])
   useEffect(() => {
+    if (!aktif || !p.suara || !p.panduan || bab !== 3) return
+    nada.ucap('kejutan')
+    return () => nada.pemandu.diam()
+  }, [aktif, bab, nada, p.suara, p.panduan])
+  useEffect(() => {
     if (!aktif || !p.suara) return
     if (musik === 3) return nada.musik(true)
     if (musik === 1) nada.mainkan(5, 4, 2)
