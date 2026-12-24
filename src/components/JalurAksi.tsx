@@ -17,6 +17,7 @@ import { huruf, type Respons } from '../lib/panduan'
 import { sapaAwal } from '../lib/nama'
 import { Jeda } from './Jeda'
 import { Perayaan } from './Perayaan'
+import { instruksiBersama } from '../lib/bacaan'
 import { useBacaan } from './useBacaan'
 import { usePengaturan } from '../lib/settings'
 import type { FaseSuara } from '../lib/pemutarSapaan'
@@ -62,11 +63,14 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   const rel = diKereta(gerak)
   const gua = diGua(gerak)
   const bernaskah = punyaNaskahSuara(gerak)
-  const instruksi = !bernaskah ? null : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
+  const instruksi = !bernaskah ? instruksiBersama(gerak.kata) : 'instruksi' in gerak ? gerak.instruksi : gerak.kata
   const lintasan = laut && gerak.kata === 'dengar' && urutan === 3
   const pesta = gerak === aksi.at(-1)
   const nomor = aksi.indexOf(gerak)
   const teksPembuka = typeof pengantar === 'object' ? pengantar.teks : dialog[pengantar]
+  const suaraPembuka = typeof pengantar === 'string' ? pengantar
+    : teksPembuka === dialog.sapa ? 'sapa'
+    : pengantar && 'suara' in pengantar ? pengantar.suara : undefined
   const pembuka = nomor === 0 && urutan === 0 ? sapaAwal(teksPembuka, namaSapa ?? namaAnak) : teksPembuka
   const [jeda, setJeda] = useState(false)
   const [tersembunyi, setTersembunyi] = useState(document.hidden)
@@ -161,7 +165,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   useEffect(() => {
     if (!aktif || !pengantar || menyapa) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
-    const durasiSuara = panduan && typeof pengantar === 'string' ? klip[pengantar][1] + 350 : 0
+    const durasiSuara = panduan && suaraPembuka ? klip[suaraPembuka][1] + 350 : 0
     const waktuBaca = Math.max(2500, pembuka.length * 82, durasiSuara)
     const durasi = Math.max(waktuBaca, lintasan || pengantar === 'kue' || pengantar === 'tujuanLayang' ? durasiLintasan : 0)
     const batas = performance.now() + durasi + 2000
@@ -171,15 +175,15 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
     }
     let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, menyapa, nada, pengantar, pembuka, lintasan, putarUlang, panduan])
+  }, [aktif, menyapa, nada, pengantar, pembuka, suaraPembuka, lintasan, putarUlang, panduan])
 
   const pandu = useEffectEvent(() => {
     if (selesai) return
     if (denting) nada.konser(0)
     if (lintasan) nada.laguPaus(false)
     if (!panduan) return
-    if (instruksi && typeof pengantar !== 'object') nada.ucap(pengantar ?? instruksi)
-    else if (teksPembuka === dialog.sapa) nada.ucap('sapa')
+    if (suaraPembuka) nada.ucap(suaraPembuka)
+    else if (!pengantar && instruksi) nada.ucap(instruksi)
   })
 
   useEffect(() => {
@@ -267,7 +271,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
               </li>)}
             </ol>
           </div>
-          {pengantar && (bernaskah || teksPembuka === dialog.sapa) && panduan && (
+          {pengantar && suaraPembuka && panduan && (
             <button className="tombol polos" disabled={!aktif} aria-label="Ulangi suara" onClick={() => putar(n => n + 1)}>
               ↻ Ulangi
             </button>

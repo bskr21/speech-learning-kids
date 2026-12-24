@@ -158,5 +158,19 @@ export const klipLayangan = {
   selamatLayang: [96625, 2520],
 } as const
 
-export const klip = { ...klipUtama, ...klipLayangan }
+export const klipNaga = {
+  amplopBasah: [0, 2429],
+  perangko: [2529, 5131],
+  keringkanDulu: [7760, 1707],
+  cocokkanCap: [9567, 2790],
+  intipGua: [12457, 2373],
+  papanGua: [14930, 2483],
+  lewatJembatan: [17513, 1909],
+  pintuKecil: [19522, 1789],
+  suratNaga: [21411, 2631],
+  ulangTahun: [24142, 3840],
+  kejutan: [28082, 1557],
+} as const
+
+export const klip = { ...klipUtama, ...klipLayangan, ...klipNaga }
 export type Klip = keyof typeof klip

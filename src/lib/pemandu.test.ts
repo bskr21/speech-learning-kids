@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { aksi } from '../data/aksi'
-import { klip, klipUtama, klipLayangan } from '../data/suara'
+import { klip, klipUtama, klipLayangan, klipNaga } from '../data/suara'
 import { Pemandu } from './pemandu'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
@@ -15,13 +15,13 @@ function pemutar() {
     buat.mock.results.at(-1)?.value.onended?.()
     await Promise.resolve()
   }
-  return { p: new Pemandu({ panduan: 'uji-a', layangan: 'uji-b' }), ctx, putar, stop, lanjut }
+  return { p: new Pemandu({ panduan: 'uji-a', layangan: 'uji-b', naga: 'uji-c' }), ctx, putar, stop, lanjut }
 }
 
 it('menyediakan klip yang terpisah untuk setiap instruksi dan huruf', () => {
   for (const gerak of aksi) expect(klip).toHaveProperty(gerak.kata)
   for (const huruf of 'abcdefghijklmnopqrstuvwxyz') expect(klip).toHaveProperty(huruf)
-  for (const rekaman of [klipUtama, klipLayangan]) {
+  for (const rekaman of [klipUtama, klipLayangan, klipNaga]) {
     let akhir = 0
     for (const [mulai, durasi] of Object.values(rekaman)) {
       expect(mulai).toBeGreaterThanOrEqual(akhir)
@@ -222,4 +222,17 @@ it('membatalkan koreksi selama denting dan tidak membawa jeda ke konteks baru', 
   await vi.advanceTimersByTimeAsync(1000)
   expect(mulai).not.toHaveBeenCalled()
   expect(putar.mock.calls[1][0]).toBe(0)
+})
+
+it('memuat berkas Naga hanya saat ada dialognya dan memakai ulang untuk kejutan', async () => {
+  const { p, ctx, putar, lanjut } = pemutar()
+  p.ucap(ctx, 'amplopBasah', 'kejutan', 'menyeberang')
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledOnce())
+  await lanjut()
+  await lanjut()
+  await vi.waitFor(() => expect(putar).toHaveBeenCalledTimes(3))
+  expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual(['uji-c', 'uji-a'])
+  expect(putar.mock.calls.map(([, offset]) => Math.round(offset * 1000))).toEqual(
+    [klip.amplopBasah[0], klip.kejutan[0], klip.menyeberang[0]],
+  )
 })

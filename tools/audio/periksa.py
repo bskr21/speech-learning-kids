@@ -10,7 +10,7 @@ naskah = json.loads((root / 'tools/audio/naskah.json').read_text())
 sumber = (root / 'src/data/suara.ts').read_text()
 indeks = {k: (int(a), int(b)) for k, a, b in
           re.findall(r'^  (\w+): \[(\d+), (\d+)\]', sumber, re.M)}
-assert set(indeks) == set(naskah['panduan']) | set(naskah['layangan'])
+assert set(indeks) == {k for daftar in naskah.values() for k in daftar}
 
 for nama, daftar in naskah.items():
     berkas = root / f'src/assets/{nama}.mp3'

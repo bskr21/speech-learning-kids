@@ -1,5 +1,6 @@
 """Uji audio web dan HTML keluarga dengan Playwright setelah kedua build selesai."""
 from pathlib import Path
+import re
 import sys
 from playwright.sync_api import expect, sync_playwright
 
@@ -55,6 +56,51 @@ def cek_efek(page):
         print(kata, round(klip['jarak'] * 1000), 'ms', flush=True)
 
 
+def cek_naga(page):
+    # Gunakan indeks hasil kemas agar perubahan batas klip ikut diuji.
+    sumber = (Path(__file__).resolve().parents[2] / 'src/data/suara.ts').read_text()
+    indeks = {k: (int(a), int(b)) for k, a, b in
+              re.findall(r'^  (\w+): \[(\d+), (\d+)\]', sumber, re.M)}
+
+    def cek(nama):
+        for _ in range(50):
+            if page.evaluate('rekam.length'):
+                break
+            page.wait_for_timeout(50)
+        klip = page.evaluate('rekam.shift()')
+        assert klip and klip['laju'] == 1, (nama, klip)
+        assert (round(1000 * klip['offset']), round(1000 * klip['durasi'])) == indeks[nama], (nama, klip)
+
+    for kata, dialog in [
+        ('amplop', ['amplopBasah', 'perangko', None]), ('keringkan', [None, 'keringkanDulu']),
+        ('cocokkan', [None, 'cocokkanCap']), ('teropong', [None, 'intipGua']),
+        ('penunjuk', [None, 'papanGua']), ('jembatan', ['lewatJembatan', None]),
+        ('ketuklah', [None, 'pintuKecil']), ('serahkan', [None, 'suratNaga']),
+        ('rayakan', [None, 'ulangTahun']),
+    ]:
+        page.goto('about:blank')
+        page.goto(f'{KELUARGA}#/main/naga#{kata}', wait_until='networkidle')
+        for nama in dialog:
+            ulang = page.get_by_role('button', name='Ulangi suara')
+            if nama:
+                cek(nama)
+                if nama == 'perangko':
+                    ulang.click()
+                    cek(nama)
+            else:
+                expect(ulang).to_have_count(0)
+            page.locator('.jalur-cerita button').last.click()
+        expect(page.locator('.papan-ketik')).to_be_visible()
+        if kata == 'jembatan':
+            cek('menyeberang')
+    page.keyboard.type('rayakan')
+    page.locator('.perayaan').wait_for(timeout=40000)
+    page.evaluate('rekam = []')
+    expect(page.locator('#selamat')).to_contain_text('Kejutan!', timeout=10000)
+    cek('kejutan')
+    print('Dialog sembilan misi Naga, ulang, instruksi jembatan dan kejutan lulus', flush=True)
+
+
 def cek_web(page, url):
     page.goto(url + '/main/layangan', wait_until='networkidle')
     expect(page.locator('.peta-misi')).to_be_visible()
@@ -106,6 +152,7 @@ if __name__ == '__main__':
                 print(mesin, flush=True)
                 cek_web(page, sys.argv[1].rstrip('/'))
                 cek_efek(page)
+                cek_naga(page)
                 assert not errors, errors
             finally:
                 browser.close()

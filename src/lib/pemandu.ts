@@ -1,5 +1,5 @@
 import { rekaman, type Rekaman } from './audio'
-import { jedaEjaMs, klip, klipLayangan, type Klip } from '../data/suara'
+import { jedaEjaMs, klip, klipLayangan, klipNaga, type Klip } from '../data/suara'
 
 interface Pesan {
   nama: Klip
@@ -89,7 +89,8 @@ export class Pemandu {
     const { nama, mulai: tampil, selesai, jeda } = this.aktif
     const sumber = this.sumber = ctx.createBufferSource()
     try {
-      const url = nama in klipLayangan ? this.berkas.layangan : this.berkas.panduan
+      const bank = nama in klipNaga ? 'naga' : nama in klipLayangan ? 'layangan' : 'panduan'
+      const url = this.berkas[bank]
       let audio = this.rekaman.get(url)
       if (!audio) {
         audio = fetch(url, { signal: AbortSignal.timeout?.(10000) })

@@ -4,7 +4,7 @@ import { dialog } from '../data/aksi'
 import { dialogLayangan } from '../data/layangan'
 import naskah from '../../tools/audio/naskah.json'
 import { klip } from '../data/suara'
-import { bacaan } from './bacaan'
+import { bacaan, instruksiBersama, rekamanSuku } from './bacaan'
 import { bisaMain, ceritaBerikut, tamu, type Akses } from './akses'
 import { namaLokal, sapaAwal } from './nama'
 import { ruteLanjut } from './progres'
@@ -55,7 +55,7 @@ it('kembali ke sapaan umum jika nama tidak layak tampil atau penyimpanan dibloki
 })
 
 it('mencocokkan naskah rekaman dengan indeks dan teks dialog', () => {
-  const suara = { ...naskah.panduan, ...naskah.layangan }
+  const suara = { ...naskah.panduan, ...naskah.layangan, ...naskah.naga }
   expect(Object.keys(suara)).toEqual(Object.keys(klip))
   expect(suara).toMatchObject({ ...dialog, ...dialogLayangan })
   expect(JSON.stringify(suara)).not.toMatch(/\bken(zra)?\b/i)
@@ -113,19 +113,29 @@ it('menyediakan suara tiap huruf di semua misi, termasuk sesudah reaksi peluit',
 
 it('menjaga antrean rekaman sesuai dialog dan ejaan cerita 3–7', async () => {
   const { default: antrean } = await import('../../tools/audio/antrean.json')
-  const perCerita: Record<string, string[]> = antrean
+  const semua = Object.values(antrean).flat()
+  expect(new Set(semua).size).toBe(semua.length)
+  const tertunda = new Set(semua)
   for (const cerita of semuaCerita.slice(2)) {
-    const daftar = perCerita['cerita' + cerita.nomor]
     for (const aksi of cerita.aksi) {
       if (!('kalimat' in aksi)) throw new Error('Kalimat hilang')
-      for (const dialogBaru of [...aksi.pembuka, ...('reaksi' in aksi ? aksi.reaksi : [])]) {
-        if (typeof dialogBaru !== 'string' && dialogBaru.teks !== dialog.sapa) {
-          expect(daftar).toContain(dialogBaru.teks)
-        }
+      for (const baris of [...aksi.pembuka, ...('reaksi' in aksi ? aksi.reaksi : [])]) {
+        if (typeof baris === 'string' || baris.teks === dialog.sapa) continue
+        if ('suara' in baris && typeof baris.suara === 'string') {
+          expect(naskah.naga).toHaveProperty(baris.suara, baris.teks)
+          expect(tertunda.has(baris.teks)).toBe(false)
+        } else expect(tertunda.has(baris.teks)).toBe(true)
       }
-      expect(daftar).toContain('Ketik ' + aksi.kata + '!')
-      expect(daftar).toContain(aksi.kalimat)
-      for (const suku of aksi.suku) expect(antrean.suku).toContain(suku)
+      const perintah = instruksiBersama(aksi.kata)
+      const teks = 'Ketik ' + aksi.kata + '!'
+      expect(tertunda.has(teks)).toBe(!perintah)
+      if (perintah) expect(naskah.panduan[perintah].toLowerCase()).toContain(teks.toLowerCase())
+      expect(tertunda.has(aksi.kalimat)).toBe(true)
+      for (const suku of aksi.suku) {
+        expect(antrean.suku.includes(suku)).toBe(!rekamanSuku(suku))
+      }
+      const bersuara = bacaan(aksi).filter(b => b.sukuKata && b.nama).map(b => b.nama)
+      expect(bersuara).toEqual(aksi.suku.every(s => rekamanSuku(s)) ? aksi.suku : [])
     }
   }
 })
