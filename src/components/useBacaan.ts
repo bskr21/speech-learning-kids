@@ -4,7 +4,7 @@ import { jedaEjaMs, klip, type Klip } from '../data/suara'
 import { bacaan, type Bagian } from '../lib/bacaan'
 import type { Nada } from '../lib/nada'
 
-export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void, tunda = 0) {
+export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void) {
   const [bagian, setBagian] = useState<Bagian>()
   const tutup = useEffectEvent(selesai)
 
@@ -59,13 +59,12 @@ export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Na
       }, lanjut)
     }
 
-    if (tunda) timer = window.setTimeout(lanjut, tunda)
-    else lanjut()
+    lanjut()
     return () => {
       window.clearTimeout(timer)
       nada.pemandu.diam()
       setBagian(undefined)
     }
-  }, [gerak, aktif, suara, nada, tunda])
+  }, [gerak, aktif, suara, nada])
   return aktif ? bagian : undefined
 }

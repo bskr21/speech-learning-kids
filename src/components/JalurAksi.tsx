@@ -79,7 +79,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   const bagian = useBacaan(gerak, aktif && selesai && !merayakan && !menyapa, panduan, nada, () => {
     if (pesta) setMerayakan(true)
     else lanjut()
-  }, panduan && hujan ? 550 : panduan && laut ? (kata === 'nyanyi' ? 2750 : 950) : 0)
+  })
 
   const tokoh = typeof pengantar === 'object' ? pengantar.tokoh : bagian?.tokoh
 
@@ -145,16 +145,15 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   }, [])
 
   const tadiMenyapa = useRef(false)
-  const tadiNarasi = useRef(false)
   useEffect(() => {
     const usai = tadiMenyapa.current && !menyapa
     tadiMenyapa.current = menyapa
-    if (menyapa) tadiNarasi.current = faseSuara === 'narasi'
-    if (!aktif || !pengantar || menyapa) return
-    // Klip Paus Kecil meringkas pembuka langsung ke ajakan Kiko di dialog keempat.
-    if (usai && tadiNarasi.current && laut && nomor === 0 && urutan < 3) {
+    if (!aktif || !pengantar || nomor !== 0) return
+    // Tampilkan ajakan Kiko saat klip “Kabutnya…” mulai. Panduan otomatis
+    // dan efek paus tetap menunggu sampai pemutar sapaan selesai.
+    if (faseSuara === 'narasi' && laut && urutan < 3) {
       setUrutan(3)
-    } else if (usai && nomor === 0 && urutan === 0 && teksPembuka === dialog.sapa) {
+    } else if (usai && urutan === 0 && teksPembuka === dialog.sapa) {
       maju()
     }
   }, [aktif, menyapa, faseSuara, laut, nomor, urutan, teksPembuka, pengantar])

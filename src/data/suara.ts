@@ -154,8 +154,8 @@ export const klipLayangan = {
   kan: [86740, 520],
   contohTerbangkan: [87360, 2810],
   akhirLayang: [90270, 3845],
-  selamatKue: [94215, 3470],
-  selamatLayang: [97785, 2520],
+  selamatKue: [94215, 2310],
+  selamatLayang: [96625, 2520],
 } as const
 
 export const klip = { ...klipUtama, ...klipLayangan }

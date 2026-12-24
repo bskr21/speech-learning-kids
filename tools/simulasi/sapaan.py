@@ -80,9 +80,10 @@ async def uji(browser):
         tombol = page.get_by_role('button', name='Putar sapaan nama')
         await tombol.click()
         await page.wait_for_function('putaran.length >= 2', timeout=6500)
-        await expect(tombol).to_be_visible()
         if len(permintaan) == 1:
-            await expect(page.locator('.ucapan')).to_contain_text('Kabutnya tebal')
+            await expect(page.locator('.ucapan')).to_contain_text('Kabutnya tebal', timeout=900)
+            await expect(page.get_by_role('button', name='Hentikan sapaan')).to_be_visible()
+        await expect(tombol).to_be_visible()
         bunyi = await page.evaluate('putaran')
         assert permintaan[-1] == ['POST', {'idAkun': akun, 'idSapaan': 's-'+akun}]
         assert len(bunyi) == 2 and bunyi[0][1] == 0 and bunyi[1][1] == 3.88, bunyi

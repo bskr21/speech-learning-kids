@@ -14,11 +14,17 @@ export class Pemandu {
   laporGagal?: (gagal: boolean) => void
   private rekaman = new Map<string, Promise<AudioBuffer>>()
   private antrean: Pesan[] = []
+  private akhirEfek = new WeakMap<AudioContext, number>()
   private sumber?: AudioBufferSourceNode
   private aktif?: Pesan
   private jeda?: ReturnType<typeof setTimeout>
 
   constructor(private readonly berkas: Rekaman | null = rekaman) {}
+
+  // Waktu efek hanya berlaku di konteks asal. Rotasi bisa mengganti konteks.
+  tungguEfek(ctx: AudioContext, akhir: number) {
+    this.akhirEfek.set(ctx, Math.max(this.akhirEfek.get(ctx) ?? 0, akhir))
+  }
 
   get berbicara() {
     return this.aktif !== undefined
@@ -101,7 +107,10 @@ export class Pemandu {
       const buffer = await audio
       if (this.sumber !== sumber) return
       const [mulai, durasi] = klip[nama]
-      if (buffer.duration * 1000 + 30 < mulai + durasi) throw new Error('Rekaman terpotong')
+      if (buffer.duration * 1000 + 30 < mulai + durasi) {
+        this.rekaman.delete(url)
+        throw new Error('Rekaman terpotong')
+      }
       sumber.buffer = buffer
       sumber.connect(ctx.destination)
       sumber.onended = () => {
@@ -113,9 +122,17 @@ export class Pemandu {
           selesai?.()
         }
       }
-      sumber.start(0, mulai / 1000, durasi / 1000)
+      // Unduh selama efek berlangsung. Sisakan 50 ms sesudah bunyi terakhir.
+      const akhir = this.akhirEfek.get(ctx)
+      const waktu = akhir === undefined ? 0 : akhir + 0.05
+      const tunggu = waktu - ctx.currentTime
+      sumber.start(tunggu > 0 ? waktu : 0, mulai / 1000, durasi / 1000)
       this.laporGagal?.(false)
-      tampil?.()
+      if (tampil && tunggu > 0) {
+        this.jeda = setTimeout(() => {
+          if (this.sumber === sumber) tampil()
+        }, Math.ceil(tunggu * 1000))
+      } else tampil?.()
     } catch {
       // Jika unduhan gagal, permainan berjalan dan ketukan berikut dapat mencoba lagi.
       if (this.sumber === sumber) {

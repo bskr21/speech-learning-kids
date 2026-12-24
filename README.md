@@ -4,7 +4,7 @@ Game mengetik dan membaca untuk anak usia 3–8 tahun bersama Kiko (kancil) dan 
 
 ## Daftar cerita
 
-**Peta misi** menampilkan semua cerita yang bisa dimainkan dalam satu halaman. Setiap sampul disertai judul, tujuan cerita, progres dan tiga bagian berisi sembilan kata. Pilih kata untuk mengulang misi tertentu. **Lanjut** menuju misi pertama yang belum selesai. Kembali dari misi melalui tombol **Peta misi** atau menu jeda untuk menemukan lagi cerita yang sama. Tautan lama ke peta per judul tetap berlaku. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
+**Peta misi** menampilkan semua cerita yang bisa dimainkan dalam satu halaman. Setiap sampul disertai judul, tujuan cerita, progres dan tiga bagian berisi sembilan kata. Pilih kata untuk mengulang misi tertentu. **Lanjut** menuju misi pertama yang belum selesai. Kembali dari misi melalui tombol **Peta misi** atau menu jeda untuk menemukan lagi cerita yang sama. Tautan lama ke peta per judul tetap berlaku. Misalnya, `/main/layangan` membuka Peta misi, sedangkan `/main/layangan#ketik` langsung membuka misi pertama. **Kembali ke beranda** membuka seluruh daftar. **Cerita saya** menampilkan judul aktif milik akun di `/?filter=milik`. **Pembelian saya** memuat riwayat dan bukti. **Beri masukan** dan **Minta bantuan** memfokuskan kategori formulir.
 
 Untuk regresi enam halaman, jalankan `npm run dev -- --mode simulasi --host 127.0.0.1 --port 4371 --strictPort`, lalu `python3 tools/simulasi/navigasi.py` dengan Python Playwright, Chrome dan WebKit. Uji memakai akun contoh, simulasi notifikasi 15 detik dan respons gagal pembuatan sapaan tiruan. Centang di halaman harga ikut dibawa saat kembali lewat tombol browser menggunakan `sessionStorage` tab tersebut. Jika penyimpanan dibatasi, gunakan tautan **Untuk orang tua** di halaman harga.
 
@@ -140,12 +140,14 @@ Uji simulasi memakai Akun 5 dan rekaman contoh lama, tanpa HeyGen. Untuk menguji
 
 ## Rekaman yang tersedia
 
-Berburu Kue dan Layangan Merah menggunakan [naskah netral](tools/audio/naskah.json). Pemandu memuat MP3 lokal per kebutuhan. Sakelar 🔊 mengatur semua suara permainan. Di Pengaturan, matikan **Bacakan panduan** untuk tetap mendengar efek dan musik. Dalam Konser Tetes Hujan, ketikan benar membunyikan mangkuk. Ejaan dimulai 550 ms sesudah ketikan terakhir.
+Berburu Kue dan Layangan Merah menggunakan [naskah netral](tools/audio/naskah.json). Pemandu memuat MP3 lokal per kebutuhan. Sakelar 🔊 mengatur semua suara permainan. Di Pengaturan, matikan **Bacakan panduan** untuk tetap mendengar efek dan musik. Dalam Konser Tetes Hujan, ketikan benar membunyikan mangkuk. Koreksi dan ejaan menunggu setidaknya 50 ms sesudah akhir denting, peluit atau panggilan paus yang dijadwalkan di konteks audio yang sama.
 
 - `panduan.mp3` berisi 105 klip dari HeyGen Putri, termasuk alfabet dan respons ketikan bersama. `layangan.mp3` berisi 46 klip dari ElevenLabs Dayyana termasuk penutup kedua cerita. Untuk pelafalan `rong`, `up` dan `ca` dipakai potongan Dayyana dari versi lama. Posisi dalam `src/data/suara.ts` dihitung dalam milidetik pada hasil akhir.
 - Sapaan netral diambil dari panduan baru. Contoh sapaan Paus dan contoh nama lokal berasal dari aset sebelum revisi. Tempo suara 0,85× diterapkan sekali saat pembuatan atau dengan FFmpeg `atempo=0.85` pada aset lama. Putar hasil pada 1,0×. Klip nama dari server harus sudah memiliki tempo akhir.
 - [Antrean rekaman](tools/audio/antrean.json) memuat dialog, instruksi, reaksi, contoh, perayaan dan suku kata untuk cerita 3–7. Rekaman ini belum tersedia. Gunakan HeyGen terlebih dahulu, ElevenLabs hanya jika HeyGen gagal. Periksa kembali pelafalan, batas klip, sinkronisasi dan keseimbangan suara sebelum rilis.
-- Jalankan `python3 tools/audio/periksa.py` dengan FFmpeg untuk memeriksa kedua MP3 terhadap indeks dan naskah. Pemeriksaan ini mendeteksi potongan kosong dan berkas terpotong. QA tetap perlu mendengarkan hasilnya.
+- Jalankan `python3 tools/audio/periksa.py` dengan FFmpeg untuk memeriksa kedua MP3 terhadap indeks dan naskah. Pemeriksaan ini mendeteksi potongan kosong dan berkas terpotong. Untuk `sapaan.mp3`, laju asli 44,1 kHz dipertahankan. Pemutar memakai detik sehingga titik masuk 3,88 detik tetap berada di sela hening saat audio didekode pada 24, 44,1 maupun 48 kHz.
+- Setelah kedua build, jalankan `npm run preview -- --host 127.0.0.1 --port 4327` dan `python3 tools/audio/uji.py http://127.0.0.1:4327` dari terminal terpisah. Uji Chrome dan WebKit dengan Playwright mencakup rute, rotasi, kontrol, kegagalan HTTP, dan waktu pemutaran efek terhadap ejaan. Pengujian ini tidak menilai kualitas pelafalan.
+- Untuk QA dengar, cocokkan alfabet A–Z, CA, RONG, UP, TER–BANG–KAN, kalimat terakhir dan penutup kedua cerita dengan naskah. Uji tempo, suku kata dan keseimbangan suara bersama musik dalam permainan, termasuk setelah jeda dan rotasi.
 
 ## Pengembangan
 ```
