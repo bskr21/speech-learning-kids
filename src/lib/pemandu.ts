@@ -18,7 +18,7 @@ export class Pemandu {
   private aktif?: Pesan
   private jeda?: ReturnType<typeof setTimeout>
 
-  constructor(private readonly berkas: Rekaman | undefined = rekaman) {}
+  constructor(private readonly berkas: Rekaman | null = rekaman) {}
 
   get berbicara() {
     return this.aktif !== undefined
@@ -100,6 +100,8 @@ export class Pemandu {
       }
       const buffer = await audio
       if (this.sumber !== sumber) return
+      const [mulai, durasi] = klip[nama]
+      if (buffer.duration * 1000 + 30 < mulai + durasi) throw new Error('Rekaman terpotong')
       sumber.buffer = buffer
       sumber.connect(ctx.destination)
       sumber.onended = () => {
@@ -111,7 +113,6 @@ export class Pemandu {
           selesai?.()
         }
       }
-      const [mulai, durasi] = klip[nama]
       sumber.start(0, mulai / 1000, durasi / 1000)
       this.laporGagal?.(false)
       tampil?.()

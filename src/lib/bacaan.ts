@@ -35,8 +35,8 @@ export function bacaan(gerak: Gerak): Bagian[] {
     ? [gerak.suku, null, gerak.kalimat] as const
     : 'suku' in gerak ? [gerak.suku, gerak.contoh, gerak.kalimat] as const : contoh[gerak.kata]
   const bagian: Bagian[] = [
-    { nama: tanpaRekaman ? null : 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
-    ...abjad.map((nama, indeks) => ({ nama: tanpaRekaman ? null : nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
+    { nama: 'ikutiAku', teks: 'Berhasil! Ayo ikuti aku mengeja!', kotak: abjad },
+    ...abjad.map((nama, indeks) => ({ nama, indeks, teks: 'Ayo mengeja!', kotak: abjad })),
     ...suku.map((_, indeks) => ({ nama: kalimat ? suku[indeks] : null, indeks, teks: 'Baca per suku kata', kotak: suku, sukuKata: true })),
     { nama: kalimat, teks },
   ]

@@ -2,7 +2,6 @@ import { cerita } from '../components/DaftarSampul'
 import { punyaNaskahSuara, type Cerita } from '../data/cerita'
 import { tersedia } from '../lib/layanan'
 import { keluarga } from '../simulasi/keluarga'
-import { rekaman } from '../lib/audio'
 import { useRef } from 'react'
 import { aksesCerita, infoCerita, type Akses } from '../lib/akses'
 import { useAkses } from '../lib/AksesProvider'
@@ -12,14 +11,14 @@ import { labelMain, progresLokal, ruteLanjut } from '../lib/progres'
 import './beranda.css'
 
 function Panduan({ cerita }: { cerita: Cerita }) {
-  const suara = rekaman && cerita.aksi.every(punyaNaskahSuara)
+  const suara = cerita.aksi.every(punyaNaskahSuara)
   return (
     <span className="panduan-cerita" id={`panduan-${cerita.nomor}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {suara ? <path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14" />
           : <path d="M3 4h18v13H10l-5 4v-4H3z M7 9h10 M7 13h6" />}
       </svg>
-      {suara ? 'Panduan suara' : 'Panduan teks'}
+      {suara ? 'Panduan suara' : 'Teks dan ejaan'}
     </span>
   )
 }

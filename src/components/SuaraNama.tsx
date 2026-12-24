@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Cerita } from '../data/cerita'
+import { usePengaturan } from '../lib/settings'
 import { layananAudio } from '../lib/audioNama'
 import { useAkses } from '../lib/AksesProvider'
 import { pemilikSapaan, putarSapaan, type FaseSuara } from '../lib/pemutarSapaan'
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function SuaraNama({ cerita, pembuka, ubahFase, giliran }: Props) {
+  const { p } = usePengaturan()
   const { akses } = useAkses()
   const pemilik = layananAudio ? pemilikSapaan(cerita, akses) : undefined
   const putaran = useRef<{ controller: AbortController, id?: string } | null>(null)
@@ -46,6 +48,10 @@ export default function SuaraNama({ cerita, pembuka, ubahFase, giliran }: Props)
     }
   }, [])
 
+  useLayoutEffect(() => {
+    if (!p.suara) diam()
+  }, [p.suara])
+
   async function putar() {
     if (putaran.current) return diam()
     // Semua tombol sapaan di peta berbagi satu giliran putar.
@@ -65,10 +71,11 @@ export default function SuaraNama({ cerita, pembuka, ubahFase, giliran }: Props)
     }
   }
 
+  if (!p.suara) return null
   return <>
     <button aria-describedby={giliran ? `peta-${cerita.nomor}` : undefined} type="button" className="tombol polos" aria-label={main ? 'Hentikan sapaan' : pemilik ? 'Putar sapaan nama' : 'Putar sapaan tanpa nama'}
       onClick={putar}>
-      <span aria-hidden="true">{main ? '⏹' : '🔊'}</span>
+      <span aria-hidden="true">{main ? '⏹' : '👋'}</span>
     </button>
     {gagal && <span role="status">Ikuti teks, ya!</span>}
   </>

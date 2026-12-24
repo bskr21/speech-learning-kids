@@ -100,3 +100,32 @@ it('menyediakan profil keluarga hanya di build lokal terpisah', async () => {
     vi.resetModules()
   }
 })
+
+it('menyediakan suara tiap huruf di semua misi, termasuk sesudah reaksi peluit', () => {
+  for (const cerita of semuaCerita) {
+    for (const aksi of cerita.aksi) {
+      const ejaan = bacaan(aksi).filter(b => b.indeks !== undefined && !b.sukuKata)
+      expect(ejaan.map(b => b.nama).join('')).toBe(aksi.kata === 'menyeberang' ? 'jembatan' : aksi.kata)
+      expect(ejaan.every(b => b.nama && klip[b.nama][1] > 0)).toBe(true)
+    }
+  }
+})
+
+it('menjaga antrean rekaman sesuai dialog dan ejaan cerita 3–7', async () => {
+  const { default: antrean } = await import('../../tools/audio/antrean.json')
+  const perCerita: Record<string, string[]> = antrean
+  for (const cerita of semuaCerita.slice(2)) {
+    const daftar = perCerita['cerita' + cerita.nomor]
+    for (const aksi of cerita.aksi) {
+      if (!('kalimat' in aksi)) throw new Error('Kalimat hilang')
+      for (const dialogBaru of [...aksi.pembuka, ...('reaksi' in aksi ? aksi.reaksi : [])]) {
+        if (typeof dialogBaru !== 'string' && dialogBaru.teks !== dialog.sapa) {
+          expect(daftar).toContain(dialogBaru.teks)
+        }
+      }
+      expect(daftar).toContain('Ketik ' + aksi.kata + '!')
+      expect(daftar).toContain(aksi.kalimat)
+      for (const suku of aksi.suku) expect(antrean.suku).toContain(suku)
+    }
+  }
+})

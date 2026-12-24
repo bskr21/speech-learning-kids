@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { rekaman } from '../lib/audio'
 import { Nada } from '../lib/nada'
 import { usePengaturan, type Kapital } from '../lib/settings'
 
 export default function Pengaturan() {
   const { p, set, tampil } = usePengaturan()
   const [nada] = useState(() => new Nada())
-  useEffect(() => () => nada.tutup(), [nada, p.suara])
+  useEffect(() => () => nada.tutup(), [nada, p.suara, p.panduan])
   const opsi: Kapital[] = ['kecil', 'KAPITAL']
   return (
     <div className="max-w-2xl py-4">
@@ -27,16 +26,20 @@ export default function Pengaturan() {
         <p className="font-judul text-[clamp(2rem,9vw,3rem)] font-extrabold" aria-live="polite">{tampil('jembatan')}</p>
       </section>
 
-      {rekaman && <section aria-labelledby="sw" className="kartu mt-5 p-5">
+      <section aria-labelledby="sw" className="kartu mt-5 p-5">
         <h2 id="sw" className="font-judul text-2xl font-extrabold">Suara permainan</h2>
         <label className="mt-3 flex min-h-11 items-center gap-3 text-lg font-bold">
           <input type="checkbox" className="size-6 accent-koral" checked={p.suara} onChange={(e) => set({ suara: e.target.checked })} />
-          Aktifkan panduan, ejaan, cerita, dan nada permainan
+          Suara permainan, termasuk efek dan musik
         </label>
-        <button type="button" className="tombol polos mt-3" disabled={!p.suara} onClick={() => nada.ucap('sapa')}>
+        <label className="flex min-h-11 items-center gap-3 text-lg font-bold">
+          <input type="checkbox" className="size-6 accent-koral" disabled={!p.suara} checked={p.panduan} onChange={e => set({ panduan: e.target.checked })} />
+          Bacakan panduan dan ejaan jika tersedia
+        </label>
+        <button type="button" className="tombol polos mt-3" disabled={!p.suara || !p.panduan} onClick={() => nada.ucap('sapa')}>
           Coba suara
         </button>
-      </section>}
+      </section>
     </div>
   )
 }

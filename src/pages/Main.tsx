@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import SuaraNama from '../components/SuaraNama'
 import type { FaseSuara } from '../lib/pemutarSapaan'
-import { rekaman } from '../lib/audio'
 import { keluarga } from '../simulasi/keluarga'
 import { namaLokal } from '../lib/nama'
 import { bisaMain, infoCerita } from '../lib/akses'
@@ -69,14 +68,14 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
     >
       {p.kapital === 'KAPITAL' ? 'ABC' : 'abc'}
     </button>
-    {rekaman && <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
+    <button className="tombol polos" aria-label="Suara permainan" aria-pressed={p.suara}
       onClick={() => {
         if (p.suara) nada.tutup()
         else nada.mainkan(2, 5)
         set({ suara: !p.suara })
       }}>
       <span aria-hidden="true">{p.suara ? '🔊' : '🔇'}</span>
-    </button>}
+    </button>
   </>
   if (!gerak) return <PetaMisi aktif={cerita} selesai={selesai} namaAnak={namaAnak} alat={alat} />
 
@@ -91,8 +90,11 @@ function Permainan({ cerita, akun }: { cerita: Cerita, akun?: string }) {
         <div className="alat">
           <span className="skor"><span aria-hidden="true">★</span> {jumlah}<span className="sr-only"> bintang</span></span>
           {alat}
-          {!keluarga && mendatar &&
-            <SuaraNama cerita={cerita} pembuka={indeks === 0} ubahFase={ubahFase}
+          {!keluarga && mendatar && p.suara &&
+            <SuaraNama cerita={cerita} pembuka={indeks === 0} ubahFase={fase => {
+                if (fase !== 'diam') nada.tutup()
+                ubahFase(fase)
+              }}
               key={[cerita.nomor, kata, ulangan].join(':')} />}
         </div>
       </div>

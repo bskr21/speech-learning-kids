@@ -171,9 +171,19 @@ it('melaporkan kegagalan HTTP lalu mengunduh ulang saat panduan diulangi', async
 
 it('tidak membuat sumber suara atau permintaan saat berkas belum dipasang', () => {
   const { ctx } = pemutar()
-  const p = new Pemandu()
+  const p = new Pemandu(null)
   p.ucap(ctx, 'sapa')
   expect(p.berbicara).toBe(false)
   expect(ctx.createBufferSource).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('menolak potongan di luar rekaman yang terunduh', async () => {
+  const { ctx, p, putar } = pemutar()
+  const lapor = p.laporGagal = vi.fn()
+  ctx.decodeAudioData = vi.fn(async () => ({ duration: 1 })) as unknown as AudioContext['decodeAudioData']
+  p.ucap(ctx, 'ikutiAku')
+  await vi.waitFor(() => expect(lapor).toHaveBeenCalledWith(true))
+  expect(putar).not.toHaveBeenCalled()
+  expect(p.berbicara).toBe(false)
 })

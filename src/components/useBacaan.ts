@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { Gerak } from '../data/cerita'
-import { jedaEjaMs, klip } from '../data/suara'
+import { jedaEjaMs, klip, type Klip } from '../data/suara'
 import { bacaan, type Bagian } from '../lib/bacaan'
-import type { Klip } from '../data/suara'
 import type { Nada } from '../lib/nada'
 
-export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void) {
+export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Nada, selesai: () => void, tunda = 0) {
   const [bagian, setBagian] = useState<Bagian>()
   const tutup = useEffectEvent(selesai)
 
@@ -13,46 +12,60 @@ export function useBacaan(gerak: Gerak, aktif: boolean, suara: boolean, nada: Na
     if (!aktif) return
     const urutan = bacaan(gerak)
     let timer: number
-    let indeks = -1
-
-    function selesaiBaca() {
-      window.clearTimeout(timer)
-      setBagian(undefined)
-      tutup()
-    }
-
-    // Jika audio diblokir atau terputus, lanjutkan bagian yang tersisa secara visual.
-    function tanpaSuara() {
-      nada.pemandu.diam()
-      const item = urutan[++indeks]
-      if (!item) return selesaiBaca()
-      setBagian(item)
-      timer = window.setTimeout(tanpaSuara, item.indeks !== undefined ? 430 + jedaEjaMs : 2300)
-    }
-
-    // Selama antrean masih berkurang, tunggu sampai huruf terakhir dibaca.
+    let indeks = 0
+    let tersedia = suara
     let sisa = nada.pemandu.sisaHuruf
+
+    function gagal() {
+      nada.pemandu.diam()
+      tersedia = false
+      lanjut()
+    }
+
     function cekAntrean() {
-      if (nada.pemandu.sisaHuruf >= sisa || !nada.pemandu.berbicara) return tanpaSuara()
+      if (nada.pemandu.sisaHuruf >= sisa || !nada.pemandu.berbicara) return gagal()
       sisa = nada.pemandu.sisaHuruf
       timer = window.setTimeout(cekAntrean, 1500)
     }
 
-    const rekaman = urutan.map(b => b.nama)
-    if (suara && rekaman.every((n): n is Klip => n !== null)) {
-      timer = window.setTimeout(cekAntrean, 2500)
-      nada.baca(rekaman, i => {
+    // Bacakan bagian berurutan yang sudah direkam. Dialog atau suku kata
+    // yang belum ada tetap tampil tanpa menonaktifkan ejaan alfabet.
+    function lanjut() {
+      window.clearTimeout(timer)
+      const item = urutan[indeks]
+      if (!item) {
+        setBagian(undefined)
+        tutup()
+        return
+      }
+      if (!tersedia || !item.nama) {
+        setBagian(item)
+        indeks++
+        timer = window.setTimeout(lanjut, item.indeks !== undefined ? 430 + jedaEjaMs : 2300)
+        return
+      }
+      const awal = indeks
+      const audio: Klip[] = []
+      for (const bagian of urutan.slice(awal)) {
+        if (!bagian.nama) break
+        audio.push(bagian.nama)
+      }
+      timer = window.setTimeout(cekAntrean, 3000)
+      nada.baca(audio, i => {
         window.clearTimeout(timer)
-        indeks = i
-        setBagian(urutan[i])
-        timer = window.setTimeout(tanpaSuara, klip[rekaman[i]][1] + jedaEjaMs + 1000)
-      }, selesaiBaca)
-    } else tanpaSuara()
+        indeks = awal + i + 1
+        setBagian(urutan[awal + i])
+        timer = window.setTimeout(gagal, klip[audio[i]][1] + jedaEjaMs + 1000)
+      }, lanjut)
+    }
 
+    if (tunda) timer = window.setTimeout(lanjut, tunda)
+    else lanjut()
     return () => {
       window.clearTimeout(timer)
+      nada.pemandu.diam()
       setBagian(undefined)
     }
-  }, [gerak, aktif, suara, nada])
+  }, [gerak, aktif, suara, nada, tunda])
   return aktif ? bagian : undefined
 }

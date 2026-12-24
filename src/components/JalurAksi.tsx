@@ -73,21 +73,28 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   const aktif = mendatar && !jeda && !tersembunyi
   const { kata, posisi, selesai, target, progres } = langkahKetik(gerak, jumlah)
 
+  const menyapa = faseSuara !== 'diam'
+  const panduan = p.suara && p.panduan && !menyapa
   const [merayakan, setMerayakan] = useState(false)
-  const bagian = useBacaan(gerak, aktif && selesai && !merayakan, p.suara, nada, () => {
+  const bagian = useBacaan(gerak, aktif && selesai && !merayakan && !menyapa, panduan, nada, () => {
     if (pesta) setMerayakan(true)
     else lanjut()
-  })
+  }, panduan && hujan ? 550 : panduan && laut ? (kata === 'nyanyi' ? 2750 : 950) : 0)
 
   const tokoh = typeof pengantar === 'object' ? pengantar.tokoh : bagian?.tokoh
 
   function ketik(h: string) {
-    if (!aktif || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
+    if (!aktif || menyapa || !lanskap() || document.hidden || pengantar || selesai || !huruf(h)) return
     setPetunjuk(false)
     const jawaban = nada.panduan.ketik(h, target, kata[posisi + 1])
     setRespons(jawaban)
     const akhirKata = posisi + 1 === kata.length
-    if (p.suara && bernaskah) nada.tanggapi(jawaban)
+    // Sisakan ruang untuk bunyi mangkuk, peluit dan panggilan paus.
+    // Ejaan lengkap selalu menyusul setelah kata selesai.
+    if (panduan) {
+      if ((hujan || laut || rel) && h === target) nada.pemandu.diam()
+      else nada.tanggapi(jawaban)
+    }
     if (h !== target) return
     setJumlah(jumlah + 1)
     if (akhirKata) hadiah()
@@ -137,14 +144,15 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
     }
   }, [])
 
-  const menyapa = faseSuara === 'sapaan'
   const tadiMenyapa = useRef(false)
+  const tadiNarasi = useRef(false)
   useEffect(() => {
     const usai = tadiMenyapa.current && !menyapa
     tadiMenyapa.current = menyapa
+    if (menyapa) tadiNarasi.current = faseSuara === 'narasi'
     if (!aktif || !pengantar || menyapa) return
     // Klip Paus Kecil meringkas pembuka langsung ke ajakan Kiko di dialog keempat.
-    if (usai && faseSuara === 'narasi' && laut && nomor === 0 && urutan < 3) {
+    if (usai && tadiNarasi.current && laut && nomor === 0 && urutan < 3) {
       setUrutan(3)
     } else if (usai && nomor === 0 && urutan === 0 && teksPembuka === dialog.sapa) {
       maju()
@@ -154,7 +162,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   useEffect(() => {
     if (!aktif || !pengantar || menyapa) return
     // Biarkan teks terbaca juga tanpa suara. Batasi waktu jika audio diblokir.
-    const durasiSuara = p.suara && typeof pengantar === 'string' ? klip[pengantar][1] + 350 : 0
+    const durasiSuara = panduan && typeof pengantar === 'string' ? klip[pengantar][1] + 350 : 0
     const waktuBaca = Math.max(2500, pembuka.length * 82, durasiSuara)
     const durasi = Math.max(waktuBaca, lintasan || pengantar === 'kue' || pengantar === 'tujuanLayang' ? durasiLintasan : 0)
     const batas = performance.now() + durasi + 2000
@@ -164,23 +172,25 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
     }
     let timer = window.setTimeout(cek, durasi)
     return () => window.clearTimeout(timer)
-  }, [aktif, menyapa, nada, pengantar, pembuka, lintasan, putarUlang, p.suara])
+  }, [aktif, menyapa, nada, pengantar, pembuka, lintasan, putarUlang, panduan])
 
   const pandu = useEffectEvent(() => {
     if (selesai) return
     if (denting) nada.konser(0)
     if (lintasan) nada.laguPaus(false)
+    if (!panduan) return
     if (instruksi && typeof pengantar !== 'object') nada.ucap(pengantar ?? instruksi)
+    else if (teksPembuka === dialog.sapa) nada.ucap('sapa')
   })
 
   useEffect(() => {
     if (!aktif || !p.suara || merayakan || menyapa) return
     pandu()
     return () => nada.pemandu.diam()
-  }, [aktif, menyapa, p.suara, nada, pengantar, merayakan, putarUlang])
+  }, [aktif, menyapa, p.suara, nada, pengantar, merayakan, putarUlang, panduan])
 
   useEffect(() => {
-    if (!aktif || !p.suara) return
+    if (!aktif || !p.suara || menyapa) return
     if (hujan || rel || gua) return
     if (malam) {
       if (!merayakan) return
@@ -198,7 +208,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
     if (pesta) return nada.musik(merayakan)
     const timer = window.setInterval(() => nada.efek('burung'), 5100)
     return () => window.clearInterval(timer)
-  }, [aktif, p.suara, nada, pesta, merayakan, laut, malam, hujan, rel, gua])
+  }, [aktif, p.suara, nada, pesta, merayakan, laut, malam, hujan, rel, gua, menyapa])
 
   function pesan() {
     if (pengantar) return pembuka
@@ -224,7 +234,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
       </div>}
     </div>
   )
-  const permainan = merayakan ? <Perayaan nada={nada} aktif={aktif} cerita={cerita} /> : (
+  const permainan = merayakan ? <Perayaan nada={nada} aktif={aktif && !menyapa} cerita={cerita} /> : (
     <>
       {gua
         ? <SuratNaga kata={gerak.kata} jumlah={jumlah} tokoh={tokoh}>{balon}</SuratNaga>
@@ -258,12 +268,12 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
               </li>)}
             </ol>
           </div>
-          {pengantar && bernaskah && p.suara && (
+          {pengantar && (bernaskah || teksPembuka === dialog.sapa) && panduan && (
             <button className="tombol polos" disabled={!aktif} aria-label="Ulangi suara" onClick={() => putar(n => n + 1)}>
               ↻ Ulangi
             </button>
           )}
-          <button className="tombol" disabled={!aktif} onClick={() => pengantar ? setUrutan(urutan + 1) : setMerayakan(true)}>
+          <button className="tombol" disabled={!aktif || menyapa} onClick={() => pengantar ? setUrutan(urutan + 1) : setMerayakan(true)}>
             {pengantar ? 'Lanjut' : rel ? 'Parade' : hujan ? 'Konser' : malam ? 'Salam' : 'Pesta'} →
           </button>
         </div>
@@ -272,19 +282,19 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
         {baris.map(teks =>
           <div key={teks}>
             {[...teks].map(h =>
-              <button key={h} disabled={!aktif || selesai} onClick={() => ketik(h)}
+              <button key={h} disabled={!aktif || menyapa || selesai} onClick={() => ketik(h)}
                 className={petunjuk && h === target ? 'cari' : ''}>
                 {tampil(h)}
               </button>)}
           </div>)}
-        {p.suara && instruksi && <button className="bantuan ulang" disabled={!aktif || selesai}
+        {panduan && instruksi && <button className="bantuan ulang" disabled={!aktif || menyapa || selesai}
           aria-label="Ulangi panduan" onClick={() => nada.ucap(instruksi)}>
           <span aria-hidden="true">↻</span> Ulangi
         </button>}
-        <button className="bantuan petunjuk-ketik" disabled={!aktif || selesai}
+        <button className="bantuan petunjuk-ketik" disabled={!aktif || menyapa || selesai}
           aria-pressed={petunjuk} onClick={() => {
             setPetunjuk(true)
-            if (p.suara && bernaskah && huruf(target)) nada.ucap(target)
+            if (panduan && huruf(target)) nada.ucap(target)
           }}>
           <span aria-hidden="true">💡</span> Petunjuk
         </button>
@@ -295,7 +305,7 @@ export function Tantangan({ faseSuara, namaAnak, namaSapa, ulang, cerita, gerak,
   return (
     <section className={`tantangan ${aktif ? '' : 'jeda'}`} aria-label="Petualangan mengetik">
       {permainan}
-      {gagal && p.suara && !merayakan && <p role="status" className="gagal-suara">Suara belum tersedia. Ikuti teks, ya!</p>}
+      {gagal && panduan && !merayakan && <p role="status" className="gagal-suara">Suara belum tersedia. Ikuti teks, ya!</p>}
       <button className="kendali-jeda" aria-label="Jeda" aria-haspopup="dialog"
         onClick={() => { nada.tutup(); setJeda(true) }}>Ⅱ</button>
       {jeda && mendatar && <Jeda namaAnak={namaAnak} judul={`${cerita.judul} · Misi ${nomor + 1}`}

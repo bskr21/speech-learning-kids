@@ -77,13 +77,13 @@ it('memutar klip yang sesuai setiap akun, ulang hanya membaca dengan ID tanpa me
   expect(permintaan.mock.calls.map(([init]) => JSON.parse(init.body))).toEqual([satu, satu, dua])
   expect(unduh.mock.calls.every(([, init]) => init.cache === 'no-store' && !init.method)).toBe(true)
   expect(urutan.map(([url, mulai]) => mulai ? mulai : url)).toEqual([
-    'https://contoh.test/privat/1', 3.3, 'https://contoh.test/privat/1', 3.3,
-    'https://contoh.test/privat/2', 3.3,
+    'https://contoh.test/privat/1', 3.88, 'https://contoh.test/privat/1', 3.88,
+    'https://contoh.test/privat/2', 3.88,
   ])
 })
 
 function cekUmum() {
-  expect(urutan).toEqual([[expect.stringContaining('sapaan-netral'), 0], [expect.stringContaining('sapaan.mp3'), 3.3]])
+  expect(urutan).toEqual([[expect.stringContaining('sapaan-netral'), 0], [expect.stringContaining('sapaan.mp3'), 3.88]])
   expect(lanjut).toHaveBeenCalledOnce()
 }
 
