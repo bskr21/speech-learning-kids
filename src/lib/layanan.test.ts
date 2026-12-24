@@ -94,3 +94,19 @@ it.each([null, { id: '', digunakan: false }, { id: '1', digunakan: 'false' }])('
   balas(Response.json({ ...akun, audio: 'siap', sapaan }))
   await expect(muat()).rejects.toThrow()
 })
+
+it('menjaga rilis tamu meskipun opsi layanan pengembangan aktif', async () => {
+  try {
+    vi.stubEnv('MODE', 'production')
+    vi.stubEnv('VITE_API_ORANG_TUA', 'aktif')
+    vi.stubEnv('VITE_AUDIO_NAMA', 'aktif')
+    vi.resetModules()
+    const layanan = await import('./layanan')
+    expect(layanan.simulasi).toBe(false)
+    expect(layanan.tersedia).toBe(false)
+    expect((await import('./audioNama')).layananAudio).toBe(false)
+  } finally {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  }
+})

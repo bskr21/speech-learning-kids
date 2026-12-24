@@ -42,3 +42,6 @@
   background: var(--color-kartu); font-weight: 800; border-radius: 2rem; border: 2px solid;
 }
 .pilih-sapaan button[aria-pressed=true] { background: var(--color-tinta); color: white; border-color: var(--color-tinta); }
+.beli .tombol:disabled {
+  background: #eee9df; opacity: 1; box-shadow: none; transform: none;
+}

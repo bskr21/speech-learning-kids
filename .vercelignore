@@ -1,0 +1,5 @@
+uji-lokal/
+dist/
+*.zip
+*.tar*
+*.env*

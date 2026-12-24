@@ -4,3 +4,6 @@ dist
 .DS_Store
 
 uji-lokal/
+
+.vercel/
+.env*.local

@@ -3,7 +3,7 @@ import { semuaCerita } from '../data/cerita'
 import { statusAudio, type HakKeluarga } from './akses'
 
 export const simulasi = import.meta.env.MODE === 'simulasi'
-export const tersedia = simulasi || (import.meta.env.MODE !== 'keluarga' && import.meta.env.VITE_API_ORANG_TUA === 'aktif')
+export const tersedia = simulasi || (import.meta.env.MODE === 'development' && import.meta.env.VITE_API_ORANG_TUA === 'aktif')
 
 export function ceritaDariUrl(params: URLSearchParams) {
   const nomor = new Set(params.getAll('cerita'))

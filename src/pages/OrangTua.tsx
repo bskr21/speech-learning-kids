@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import AudioNama from '../components/AudioNama'
 import Akun from '../components/Akun'
 import Masukan from '../components/Masukan'
-import { ceritaDariUrl, kembaliKePilihan, tujuanMasuk } from '../lib/layanan'
+import { tersedia, ceritaDariUrl, kembaliKePilihan, tujuanMasuk } from '../lib/layanan'
 import { useAkses } from '../lib/AksesProvider'
 import { PilihCerita } from '../components/CeritaOrangTua'
 import { keluarga } from '../simulasi/keluarga'
@@ -102,8 +102,12 @@ function Pilihan({ adaCerita }: { adaCerita: boolean }) {
 }
 
 const faq = [
-  ['Di mana cerita saya?', 'Daftar cerita menampilkan semua judul. Cerita saya hanya berisi judul aktif milik akun Anda. Buka Pembelian saya untuk melihat riwayat dan bukti pembayaran.'],
-  ['Pembelian belum muncul?', 'Coba Ganti akun, lalu pilih akun Google yang dipakai saat membeli. Buka lagi Pembelian saya.'],
+  ...(!tersedia ? [
+    ['Cerita apa yang bisa dimainkan?', 'Pilih Main gratis di beranda untuk bermain Berburu Kue dan Layangan Merah. Lima cerita lainnya masih terkunci.'],
+  ] : [
+    ['Di mana cerita saya?', 'Daftar cerita menampilkan semua judul. Cerita saya hanya berisi judul aktif milik akun Anda. Buka Pembelian saya untuk melihat riwayat dan bukti pembayaran.'],
+    ['Pembelian belum muncul?', 'Coba Ganti akun, lalu pilih akun Google yang dipakai saat membeli. Buka lagi Pembelian saya.'],
+  ]),
   ['Untuk usia berapa?', 'Untuk anak usia 3–8 tahun. Anak berlatih dengan kata-kata pendek yang sering dipakai sehari-hari.'],
   ['Apakah ini terapi wicara?', 'Bukan. Ini game belajar yang menyenangkan. Jika Anda khawatir dengan perkembangan bicara anak, hubungi terapis wicara atau dokter anak.'],
   ['Bagaimana kalau anak kesulitan?', 'Pilih Petunjuk untuk menyorot satu huruf. Bintang anak tetap aman meski salah ketik.'],
@@ -138,7 +142,7 @@ export default function OrangTua() {
           <summary className="min-h-11 cursor-pointer py-3 font-extrabold">{q}</summary>
           <p className="pb-3">{a}</p>
         </details>)}
-        <p className="mt-4"><button className="min-h-11 cursor-pointer font-extrabold underline" onClick={() => fokusBagian('masukan')}>Minta bantuan</button> · Pilih <strong>Masalah teknis</strong>.</p>
+        {tersedia && <p className="mt-4"><button className="min-h-11 cursor-pointer font-extrabold underline" onClick={() => fokusBagian('masukan')}>Minta bantuan</button> · Pilih <strong>Masalah teknis</strong>.</p>}
       </section>
     </div>
   </div>

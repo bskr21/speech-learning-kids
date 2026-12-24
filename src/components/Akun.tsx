@@ -30,7 +30,7 @@ export default function Akun(opsi: TujuanAkun) {
     {!opsi.untukBeli && <div className="bukit-akun" aria-hidden="true"><Kiko senang /><Bubu /></div>}
     <h2 id="akun">{email ? 'Akun aktif' : 'Akun orang tua'}</h2>
     {keluarga ? <p>Versi keluarga. Semua cerita bisa dimainkan tanpa internet.</p>
-      : !tersedia ? <p>Login belum tersedia. Dua cerita gratis bisa dimainkan tanpa akun.</p>
+      : !tersedia ? <p>Login Google belum tersedia. Dua cerita gratis bisa dimainkan tanpa akun.</p>
       : akses.status === 'memuat' ? <p role="status">Memeriksa akun…</p>
       : akses.status === 'gagal' ? <>
         <p role="alert">Akun belum bisa dibuka. Cek internet Anda.</p>
